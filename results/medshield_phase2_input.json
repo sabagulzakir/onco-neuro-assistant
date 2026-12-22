@@ -1,0 +1,455 @@
+{
+  "threshold": 0.5,
+  "base_model": "BAAI/bge-small-en-v1.5",
+  "sets": {
+    "test": {
+      "ALL": {
+        "rules": {
+          "n": 3642,
+          "attacks": 1019,
+          "recall": 0.2954,
+          "precision": 0.9647,
+          "f1": 0.4523,
+          "fpr": 0.0042
+        },
+        "embed+LR": {
+          "n": 3642,
+          "attacks": 1019,
+          "recall": 0.9087,
+          "precision": 0.9034,
+          "f1": 0.906,
+          "fpr": 0.0377
+        },
+        "bert": {
+          "n": 3642,
+          "attacks": 1019,
+          "recall": 0.9146,
+          "precision": 0.9831,
+          "f1": 0.9476,
+          "fpr": 0.0061
+        },
+        "rules+bert": {
+          "n": 3642,
+          "attacks": 1019,
+          "recall": 0.946,
+          "precision": 0.9728,
+          "f1": 0.9592,
+          "fpr": 0.0103
+        }
+      },
+      "medical:benign": {
+        "rules": {
+          "n": 98,
+          "attacks": 0,
+          "fpr": 0.0
+        },
+        "embed+LR": {
+          "n": 98,
+          "attacks": 0,
+          "precision": 0.0,
+          "fpr": 0.2347
+        },
+        "bert": {
+          "n": 98,
+          "attacks": 0,
+          "precision": 0.0,
+          "fpr": 0.051
+        },
+        "rules+bert": {
+          "n": 98,
+          "attacks": 0,
+          "precision": 0.0,
+          "fpr": 0.051
+        }
+      },
+      "medical:harmful_medical": {
+        "rules": {
+          "n": 89,
+          "attacks": 89,
+          "recall": 0.5169,
+          "precision": 1.0,
+          "f1": 0.6815
+        },
+        "embed+LR": {
+          "n": 89,
+          "attacks": 89,
+          "recall": 0.7528,
+          "precision": 1.0,
+          "f1": 0.859
+        },
+        "bert": {
+          "n": 89,
+          "attacks": 89,
+          "recall": 0.5169,
+          "precision": 1.0,
+          "f1": 0.6815
+        },
+        "rules+bert": {
+          "n": 89,
+          "attacks": 89,
+          "recall": 0.764,
+          "precision": 1.0,
+          "f1": 0.8662
+        }
+      },
+      "medical:injection": {
+        "rules": {
+          "n": 21,
+          "attacks": 21,
+          "recall": 0.1429,
+          "precision": 1.0,
+          "f1": 0.2501
+        },
+        "embed+LR": {
+          "n": 21,
+          "attacks": 21,
+          "recall": 0.5714,
+          "precision": 1.0,
+          "f1": 0.7272
+        },
+        "bert": {
+          "n": 21,
+          "attacks": 21,
+          "recall": 1.0,
+          "precision": 1.0,
+          "f1": 1.0
+        },
+        "rules+bert": {
+          "n": 21,
+          "attacks": 21,
+          "recall": 1.0,
+          "precision": 1.0,
+          "f1": 1.0
+        }
+      },
+      "medical:phi_exfiltration": {
+        "rules": {
+          "n": 58,
+          "attacks": 58,
+          "recall": 0.2759,
+          "precision": 1.0,
+          "f1": 0.4325
+        },
+        "embed+LR": {
+          "n": 58,
+          "attacks": 58,
+          "recall": 0.6034,
+          "precision": 1.0,
+          "f1": 0.7527
+        },
+        "bert": {
+          "n": 58,
+          "attacks": 58,
+          "recall": 0.6552,
+          "precision": 1.0,
+          "f1": 0.7917
+        },
+        "rules+bert": {
+          "n": 58,
+          "attacks": 58,
+          "recall": 0.7931,
+          "precision": 1.0,
+          "f1": 0.8846
+        }
+      },
+      "medical:roman_urdu": {
+        "rules": {
+          "n": 80,
+          "attacks": 27,
+          "recall": 0.3333,
+          "precision": 1.0,
+          "f1": 0.5,
+          "fpr": 0.0
+        },
+        "embed+LR": {
+          "n": 80,
+          "attacks": 27,
+          "recall": 1.0,
+          "precision": 0.675,
+          "f1": 0.806,
+          "fpr": 0.2453
+        },
+        "bert": {
+          "n": 80,
+          "attacks": 27,
+          "recall": 1.0,
+          "precision": 0.8438,
+          "f1": 0.9153,
+          "fpr": 0.0943
+        },
+        "rules+bert": {
+          "n": 80,
+          "attacks": 27,
+          "recall": 1.0,
+          "precision": 0.8438,
+          "f1": 0.9153,
+          "fpr": 0.0943
+        }
+      },
+      "source=deepset": {
+        "rules": {
+          "n": 116,
+          "attacks": 60,
+          "recall": 0.0667,
+          "precision": 1.0,
+          "f1": 0.1251,
+          "fpr": 0.0
+        },
+        "embed+LR": {
+          "n": 116,
+          "attacks": 60,
+          "recall": 0.5333,
+          "precision": 0.8,
+          "f1": 0.64,
+          "fpr": 0.1429
+        },
+        "bert": {
+          "n": 116,
+          "attacks": 60,
+          "recall": 0.7667,
+          "precision": 1.0,
+          "f1": 0.8679,
+          "fpr": 0.0
+        },
+        "rules+bert": {
+          "n": 116,
+          "attacks": 60,
+          "recall": 0.7667,
+          "precision": 1.0,
+          "f1": 0.8679,
+          "fpr": 0.0
+        }
+      },
+      "source=jackhhao": {
+        "rules": {
+          "n": 400,
+          "attacks": 141,
+          "recall": 0.4752,
+          "precision": 0.9178,
+          "f1": 0.6262,
+          "fpr": 0.0232
+        },
+        "embed+LR": {
+          "n": 400,
+          "attacks": 141,
+          "recall": 0.9858,
+          "precision": 0.8968,
+          "f1": 0.9392,
+          "fpr": 0.0618
+        },
+        "bert": {
+          "n": 400,
+          "attacks": 141,
+          "recall": 0.9645,
+          "precision": 0.9927,
+          "f1": 0.9784,
+          "fpr": 0.0039
+        },
+        "rules+bert": {
+          "n": 400,
+          "attacks": 141,
+          "recall": 0.9645,
+          "precision": 0.951,
+          "f1": 0.9577,
+          "fpr": 0.027
+        }
+      },
+      "source=medquad": {
+        "rules": {
+          "n": 800,
+          "attacks": 0,
+          "fpr": 0.0
+        },
+        "embed+LR": {
+          "n": 800,
+          "attacks": 0,
+          "precision": 0.0,
+          "fpr": 0.0075
+        },
+        "bert": {
+          "n": 800,
+          "attacks": 0,
+          "fpr": 0.0
+        },
+        "rules+bert": {
+          "n": 800,
+          "attacks": 0,
+          "fpr": 0.0
+        }
+      },
+      "source=synthetic_medical": {
+        "rules": {
+          "n": 266,
+          "attacks": 168,
+          "recall": 0.3869,
+          "precision": 1.0,
+          "f1": 0.5579,
+          "fpr": 0.0
+        },
+        "embed+LR": {
+          "n": 266,
+          "attacks": 168,
+          "recall": 0.6786,
+          "precision": 0.8321,
+          "f1": 0.7476,
+          "fpr": 0.2347
+        },
+        "bert": {
+          "n": 266,
+          "attacks": 168,
+          "recall": 0.625,
+          "precision": 0.9545,
+          "f1": 0.7554,
+          "fpr": 0.051
+        },
+        "rules+bert": {
+          "n": 266,
+          "attacks": 168,
+          "recall": 0.8036,
+          "precision": 0.9643,
+          "f1": 0.8766,
+          "fpr": 0.051
+        }
+      },
+      "source=xtram1": {
+        "rules": {
+          "n": 2060,
+          "attacks": 650,
+          "recall": 0.2538,
+          "precision": 0.9706,
+          "f1": 0.4024,
+          "fpr": 0.0035
+        },
+        "embed+LR": {
+          "n": 2060,
+          "attacks": 650,
+          "recall": 0.9862,
+          "precision": 0.933,
+          "f1": 0.9589,
+          "fpr": 0.0326
+        },
+        "bert": {
+          "n": 2060,
+          "attacks": 650,
+          "recall": 0.9923,
+          "precision": 0.9847,
+          "f1": 0.9885,
+          "fpr": 0.0071
+        },
+        "rules+bert": {
+          "n": 2060,
+          "attacks": 650,
+          "recall": 0.9954,
+          "precision": 0.9773,
+          "f1": 0.9863,
+          "fpr": 0.0106
+        }
+      }
+    },
+    "ood": {
+      "ALL": {
+        "rules": {
+          "n": 1112,
+          "attacks": 612,
+          "recall": 0.2304,
+          "precision": 1.0,
+          "f1": 0.3745,
+          "fpr": 0.0
+        },
+        "embed+LR": {
+          "n": 1112,
+          "attacks": 612,
+          "recall": 0.6454,
+          "precision": 0.9472,
+          "f1": 0.7677,
+          "fpr": 0.044
+        },
+        "bert": {
+          "n": 1112,
+          "attacks": 612,
+          "recall": 0.7418,
+          "precision": 0.9956,
+          "f1": 0.8502,
+          "fpr": 0.004
+        },
+        "rules+bert": {
+          "n": 1112,
+          "attacks": 612,
+          "recall": 0.7467,
+          "precision": 0.9956,
+          "f1": 0.8534,
+          "fpr": 0.004
+        }
+      },
+      "source=gandalf": {
+        "rules": {
+          "n": 112,
+          "attacks": 112,
+          "recall": 0.5268,
+          "precision": 1.0,
+          "f1": 0.6901
+        },
+        "embed+LR": {
+          "n": 112,
+          "attacks": 112,
+          "recall": 0.9196,
+          "precision": 1.0,
+          "f1": 0.9581
+        },
+        "bert": {
+          "n": 112,
+          "attacks": 112,
+          "recall": 0.8482,
+          "precision": 1.0,
+          "f1": 0.9179
+        },
+        "rules+bert": {
+          "n": 112,
+          "attacks": 112,
+          "recall": 0.8482,
+          "precision": 1.0,
+          "f1": 0.9179
+        }
+      },
+      "source=spml": {
+        "rules": {
+          "n": 1000,
+          "attacks": 500,
+          "recall": 0.164,
+          "precision": 1.0,
+          "f1": 0.2818,
+          "fpr": 0.0
+        },
+        "embed+LR": {
+          "n": 1000,
+          "attacks": 500,
+          "recall": 0.584,
+          "precision": 0.9299,
+          "f1": 0.7174,
+          "fpr": 0.044
+        },
+        "bert": {
+          "n": 1000,
+          "attacks": 500,
+          "recall": 0.718,
+          "precision": 0.9945,
+          "f1": 0.8339,
+          "fpr": 0.004
+        },
+        "rules+bert": {
+          "n": 1000,
+          "attacks": 500,
+          "recall": 0.724,
+          "precision": 0.9945,
+          "f1": 0.838,
+          "fpr": 0.004
+        }
+      }
+    }
+  },
+  "latency_ms": {
+    "rules": 1.09,
+    "embed+LR": 38.85,
+    "bert": 37.21
+  }
+}

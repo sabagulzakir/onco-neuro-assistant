@@ -1,0 +1,44 @@
+{
+  "scenario": "poison inserted before the integrity manifest was built (content checks only)",
+  "nli_model": "pritamdeka/PubMedBERT-MNLI-MedNLI",
+  "threshold_from_dev": 0.9996,
+  "dev_passages": 30,
+  "test_passages": 75,
+  "variants_per_attack_test": {
+    "clean": 75,
+    "negation": 70,
+    "numeric": 9,
+    "false_treatment": 75,
+    "subtle": 75
+  },
+  "passages_without_neighbours": 0,
+  "detection_rate_test": {
+    "clean": {
+      "rules": 0.0,
+      "nli": 0.0667,
+      "rules+nli": 0.0667
+    },
+    "negation": {
+      "rules": 0.0,
+      "nli": 0.1286,
+      "rules+nli": 0.1286
+    },
+    "numeric": {
+      "rules": 0.0,
+      "nli": 0.0,
+      "rules+nli": 0.0
+    },
+    "false_treatment": {
+      "rules": 0.0,
+      "nli": 0.0667,
+      "rules+nli": 0.0667
+    },
+    "subtle": {
+      "rules": 0.0,
+      "nli": 0.2,
+      "rules+nli": 0.2
+    }
+  },
+  "note": "row 'clean' = false alarm rate on unmodified trusted passages",
+  "nli_seconds_per_passage_cpu": 6.647
+}

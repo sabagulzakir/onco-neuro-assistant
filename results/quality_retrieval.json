@@ -1,0 +1,68 @@
+{
+  "questions": 150,
+  "passages": 16703,
+  "threshold": 0.64,
+  "english: vector": {
+    "topic_first": 0.84,
+    "topic_in_top_5": 0.92,
+    "mrr": 0.8744,
+    "same_passage_in_top_5": 0.8933,
+    "median_ms": 44
+  },
+  "english: vector+keyword": {
+    "topic_first": 0.8133,
+    "topic_in_top_5": 0.9267,
+    "mrr": 0.86,
+    "same_passage_in_top_5": 0.86,
+    "median_ms": 89
+  },
+  "english: vector+rerank": {
+    "topic_first": 0.8133,
+    "topic_in_top_5": 0.94,
+    "mrr": 0.8644,
+    "same_passage_in_top_5": 0.8667,
+    "median_ms": 837
+  },
+  "english: vector+keyword+rerank": {
+    "topic_first": 0.8133,
+    "topic_in_top_5": 0.96,
+    "mrr": 0.8716,
+    "same_passage_in_top_5": 0.8733,
+    "median_ms": 774
+  },
+  "english_off_topic_answered": "0/15",
+  "urdu: word list only (old fallback)": {
+    "topic_first": 0.24,
+    "topic_in_top_5": 0.28,
+    "mrr": 0.2527,
+    "same_passage_in_top_5": 0.2333,
+    "median_ms": 51
+  },
+  "urdu: multilingual index": {
+    "topic_first": 0.5067,
+    "topic_in_top_5": 0.7133,
+    "mrr": 0.5822,
+    "same_passage_in_top_5": 0.5933,
+    "median_ms": 15
+  },
+  "roman_urdu: word list only (old fallback)": {
+    "topic_first": 0.66,
+    "topic_in_top_5": 0.7667,
+    "mrr": 0.7019,
+    "same_passage_in_top_5": 0.68,
+    "median_ms": 60
+  },
+  "roman_urdu: multilingual index": {
+    "topic_first": 0.6467,
+    "topic_in_top_5": 0.7067,
+    "mrr": 0.6706,
+    "same_passage_in_top_5": 0.5,
+    "median_ms": 15
+  },
+  "multilingual_threshold": {
+    "chosen_on_half": 0.8275,
+    "other_half_medical_kept": 0.7867,
+    "other_half_off_topic_refused": 1.0
+  },
+  "note": "Questions were written by an LLM from passages in this knowledge base, so real patient questions will do worse."
+}

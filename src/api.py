@@ -2,20 +2,39 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import inspect
+import json
 import logging
+import threading
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from fastapi.responses import PlainTextResponse, StreamingResponse
+from pydantic import BaseModel, Field, ValidationError
 
 from src.config import Settings, get_settings
 from src.dataset import process_medquad_directory, save_records_jsonl
 from src.embeddings import BAAIEmbedder, EmbeddingProvider, create_embedder
-from src.language import prepare_retrieval_query
+from src.feedback import feedback_summary, save_feedback
+from src.grounding import unsupported_numbers
+from src.interview import InterviewRequest, InterviewResponse, run_interview
+from src.kb_gate import KnowledgeGate, save_held, waiting_documents
+from src.language import fallback_medical_keywords_to_english, prepare_retrieval_query
+from src.medshield import (
+    FirewallReport,
+    InputGuard,
+    MedShield,
+    PHIGuard,
+    RAGGuard,
+    create_firewall,
+    summarize_audit,
+)
 from src.llm import (
     MEDICAL_DISCLAIMER,
     LLMConfigurationError,
@@ -23,9 +42,14 @@ from src.llm import (
     LLMServiceError,
     create_llm_client,
 )
-from src.rag import RAGPipeline, RetrievedSource
+from src.rag import RAGPipeline, RAGResult, RetrievedSource, build_rag_pipeline
+from src.report_reader import ReportError, ReportResponse, explain_report
 from src.safety import UNSUPPORTED_MEDICAL_MESSAGES, detect_emergency, validate_and_screen_input
+from src.security import AuthError, RateLimiter, UserStore, is_admin
+from src.streaming import masked_stream
 from src.vector_store import ChromaVectorStore
+from src.voice import SpeechError, clean_for_speech, synthesize
+from src.whatsapp import WhatsAppBot, valid_signature
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +101,43 @@ class ChatResponse(BaseModel):
     response_type: str = "medical_answer"
     is_emergency: bool = False
     emergency_category: Optional[str] = None
+    firewall: Optional[dict] = None
+    unsupported_numbers: list[str] = Field(default_factory=list)  # numbers in the answer that no source contains
+
+
+class FirewallScanRequest(BaseModel):
+    """Text to run through the MedShield input and PHI guards."""
+
+    text: str = Field(..., min_length=1, max_length=8000)
+
+
+class FirewallScanResponse(BaseModel):
+    """MedShield verdict for one piece of text."""
+
+    input: dict
+    phi_masked_text: str
+    phi_findings: list[dict]
+
+
+class TranscribeRequest(BaseModel):
+    """A short voice recording, base64 encoded."""
+
+    audio_base64: str = Field(..., min_length=1, max_length=14_000_000)  # about 5 minutes of 16 kHz WAV
+    mime_type: str = Field(default="audio/wav", pattern=r"^audio/[\w.+-]+$")
+    language: str = Field(default="auto", max_length=32)
+
+
+class TranscribeResponse(BaseModel):
+    """Text heard in a recording (empty when there was no clear speech)."""
+
+    text: str
+
+
+class SpeakRequest(BaseModel):
+    """Text to read aloud."""
+
+    text: str = Field(..., min_length=1, max_length=12_000)
+    language: str = Field(default="english", pattern="^(english|urdu|roman_urdu)$")
 
 
 class IngestRequest(BaseModel):
@@ -94,6 +155,43 @@ class IngestResponse(BaseModel):
     indexed_count: int
     total_collection_count: int
     source_dir: str
+    held_for_review: int = 0
+    unchanged_count: int = 0
+
+
+class Credentials(BaseModel):
+    username: str = Field(..., min_length=1, max_length=64)
+    password: str = Field(..., min_length=1, max_length=200)
+
+
+class FeedbackRequest(BaseModel):
+    """A thumbs up or down on one answer."""
+
+    helpful: bool
+    question: str = Field(default="", max_length=2000)
+    answer: str = Field(default="", max_length=12_000)
+    comment: str = Field(default="", max_length=1000)
+    language: str = Field(default="english", max_length=32)
+
+
+class ReportRequest(BaseModel):
+    """A medical report, base64 encoded (up to 8 MB)."""
+
+    file_base64: str = Field(..., min_length=1, max_length=11_000_000)
+    mime_type: str = Field(..., max_length=64)
+    language: str = Field(default="english", pattern="^(english|urdu|roman_urdu)$")
+    image_consent: bool = False
+
+
+@dataclass(slots=True)
+class PreparedChat:
+    """A question that passed every check and is ready for the LLM."""
+
+    query: str
+    language: str
+    rag_result: RAGResult
+    history: list[dict[str, str]]
+    report: Optional[FirewallReport]
 
 
 class HealthResponse(BaseModel):
@@ -151,6 +249,21 @@ def _append_verified_citations(answer: str, sources: list[RetrievedSource]) -> s
     return f"{answer.rstrip()}\n" + "\n".join(lines)
 
 
+def _llm_http_error(exc: Exception) -> HTTPException:
+    """Map LLM failures to the status codes used across the API."""
+    if isinstance(exc, LLMConfigurationError):
+        return HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
+    return HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc))
+
+
+def _require_feature(llm: LLMProvider, method: str) -> None:
+    """Voice and interview features need the Gemini client."""
+    if not hasattr(llm, method):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="This feature needs a Gemini API key."
+        )
+
+
 def _call_llm(
     llm: LLMProvider,
     query: str,
@@ -180,6 +293,7 @@ def create_app(
     vector_store: Optional[ChromaVectorStore] = None,
     rag_pipeline: Optional[RAGPipeline] = None,
     llm_client: Optional[LLMProvider] = None,
+    firewall: Optional[MedShield] = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application with optional injected dependencies."""
     cfg = settings or get_settings()
@@ -196,28 +310,31 @@ def create_app(
             device=cfg.embedding_device,
             batch_size=cfg.embedding_batch_size,
         )
+        if embedder is None:
+            threading.Thread(target=active_embedder.warm_up, daemon=True).start()
         active_store = vector_store or ChromaVectorStore(
             persist_dir=cfg.chroma_persist_dir,
             collection_name=cfg.chroma_collection_name,
         )
-        active_rag = rag_pipeline or RAGPipeline(
-            vector_store=active_store,
-            embedder=active_embedder,
-            top_k=cfg.rag_top_k,
-            relevance_threshold=cfg.rag_relevance_threshold,
-        )
+        active_rag = rag_pipeline or build_rag_pipeline(cfg, active_store, active_embedder)
         active_llm = llm_client or create_llm_client(cfg)
+        active_firewall = firewall or create_firewall(cfg, vector_store=active_store, embedder=active_embedder)
 
+        app_instance.state.users = UserStore(cfg.users_db_path)
+        app_instance.state.limiter = RateLimiter(cfg.rate_limit_per_minute, cfg.rate_limit_per_day)
+        app_instance.state.login_limiter = RateLimiter(per_minute=5, per_day=50)
         app_instance.state.settings = cfg
         app_instance.state.embedder = active_embedder
         app_instance.state.vector_store = active_store
         app_instance.state.rag = active_rag
         app_instance.state.llm = active_llm
+        app_instance.state.firewall = active_firewall
         logger.info(
-            "Onco-Neuro RAG API ready | collection=%s | docs=%d | llm=%s",
+            "Onco-Neuro RAG API ready | collection=%s | docs=%d | llm=%s | medshield=%s",
             cfg.chroma_collection_name,
             active_store.count(),
             active_llm.model,
+            "on" if active_firewall else "off",
         )
         yield
 
@@ -234,7 +351,7 @@ def create_app(
     application.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
-        allow_credentials=True,
+        allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -269,17 +386,102 @@ def create_app(
             claude_model=llm.model,
         )
 
-    @application.post("/chat", response_model=ChatResponse, tags=["RAG"])
-    def chat(payload: ChatRequest, request: Request) -> ChatResponse:
-        rag: RAGPipeline = request.app.state.rag
-        store: ChromaVectorStore = request.app.state.vector_store
-        llm: LLMProvider = request.app.state.llm
+    # ---- Who is asking, and how often ----
+    def signed_in(request: Request) -> str:
+        """Name of the caller. A 401 is raised only when AUTH_REQUIRED is on."""
+        scheme, _, token = request.headers.get("authorization", "").partition(" ")
+        user = application.state.users.user_for(token.strip()) if scheme.lower() == "bearer" else None
+        if user:
+            return f"user:{user}"
+        if cfg.auth_required:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Please log in first.")
+        return f"ip:{request.client.host if request.client else 'unknown'}"
+
+    def check_limit(caller: str) -> None:
+        wait = application.state.limiter.retry_after(caller)
+        if wait:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many requests. Please wait a little and try again.",
+                headers={"Retry-After": str(wait)},
+            )
+
+    def limited(caller: str = Depends(signed_in)) -> str:
+        check_limit(caller)
+        return caller
+
+    def admin(request: Request) -> None:
+        if not is_admin(request.headers.get("x-admin-token", ""), cfg.medshield_admin_token):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This needs the admin token (MEDSHIELD_ADMIN_TOKEN in .env, sent as X-Admin-Token).",
+            )
+
+    @application.post("/auth/register", tags=["Accounts"])
+    def register(payload: Credentials, request: Request) -> dict:
+        check_limit(f"auth:{request.client.host if request.client else 'unknown'}")
+        if not cfg.allow_signup:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="New accounts are closed.")
+        try:
+            application.state.users.register(payload.username, payload.password)
+        except AuthError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        return {"username": payload.username}
+
+    @application.post("/auth/login", tags=["Accounts"])
+    def login(payload: Credentials) -> dict:
+        # Limited per account, so a password cannot be guessed by trying many
+        wait = application.state.login_limiter.retry_after(payload.username.lower())
+        if wait:
+            raise HTTPException(status_code=429, detail="Too many attempts. Please wait a few minutes.",
+                                headers={"Retry-After": str(wait)})
+        try:
+            return {"token": application.state.users.login(payload.username, payload.password), "username": payload.username}
+        except AuthError as exc:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+
+    @application.post("/auth/logout", tags=["Accounts"])
+    def logout(request: Request) -> dict:
+        application.state.users.logout(request.headers.get("authorization", "").partition(" ")[2].strip())
+        return {"ok": True}
+
+    def prepare_chat(payload: ChatRequest) -> ChatResponse | PreparedChat:
+        """Everything before the LLM call. Returns a finished reply when no LLM call is needed."""
+        rag: RAGPipeline = application.state.rag
+        store: ChromaVectorStore = application.state.vector_store
+        llm: LLMProvider = application.state.llm
+        shield: Optional[MedShield] = application.state.firewall
+        report = FirewallReport() if shield else None
+
+        def blocked(language: str) -> ChatResponse:
+            shield.audit("chat", payload.message, report, outcome="blocked")
+            return ChatResponse(
+                answer=shield.blocked_message(language),
+                sources=[],
+                has_relevant_context=False,
+                top_score=0.0,
+                model=llm.model,
+                disclaimer="",
+                detected_language=language,
+                response_type="blocked",
+                firewall=report.to_dict(),
+            )
 
         # Step 1 & 2 & 3: Input Validation -> Language Handling -> Emergency Risk Detection
         safety = validate_and_screen_input(
             payload.message,
             preferred_language=payload.language,
         )
+
+        # MedShield input guard. Emergencies keep priority so a person in crisis gets help, not a block.
+        # Earlier user turns are checked too: an injection can be planted in the history the client sends.
+        if shield and safety.action != "emergency":
+            user_texts = [payload.message] + [m.content for m in payload.history if m.role == "user"]
+            verdict = shield.check_input(user_texts)
+            report.input = verdict.to_dict()
+            if verdict.blocked:
+                return blocked(safety.detected_language)
+
         if safety.action in {"greeting", "farewell", "irrelevant"}:
             return ChatResponse(
                 answer=safety.response,
@@ -314,6 +516,10 @@ def create_app(
             translator=translator,
         )
 
+        translation_failed = safety.detected_language != "english" and (
+            retrieval_query == fallback_medical_keywords_to_english(payload.message.strip())
+        )
+
         # Re-run emergency detection on translated English query for non-English inputs.
         if safety.detected_language != "english":
             translated_emergency = detect_emergency(
@@ -333,6 +539,13 @@ def create_app(
                     is_emergency=True,
                     emergency_category=translated_emergency.emergency_category,
                 )
+            # Urdu / Roman Urdu attacks: the rules are strongest in English, so check the translation too.
+            if shield and retrieval_query.strip() != payload.message.strip():
+                translated_verdict = shield.check_input([retrieval_query])
+                if translated_verdict.score > (report.input or {}).get("score", 0.0):
+                    report.input = translated_verdict.to_dict()
+                if translated_verdict.blocked:
+                    return blocked(safety.detected_language)
 
         # Step 4: ChromaDB Semantic Retrieval
         try:
@@ -341,12 +554,24 @@ def create_app(
                 top_k=payload.top_k,
                 relevance_threshold=payload.relevance_threshold,
                 qtype_filter=payload.qtype_filter,
+                # The translation failed (quota, network): search with the person's own Urdu words instead.
+                # For Roman Urdu the word list finds more (results/quality_retrieval.json).
+                original=payload.message if translation_failed and safety.detected_language == "urdu" else None,
             )
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
+        # MedShield RAG guard: drop poisoned passages and mask patient identifiers before the LLM sees them.
+        if shield and rag_result.sources:
+            kept = shield.guard_sources(rag_result.sources, report)
+            rag_result.sources = kept
+            rag_result.has_relevant_context = rag_result.has_relevant_context and bool(kept)
+            rag_result.context_block = RAGPipeline.format_context_block(kept)
+
         # Step 5: Unsupported / Insufficient Evidence Gate
         if not rag_result.has_relevant_context:
+            if shield:
+                shield.audit("chat", payload.message, report, outcome="no_context")
             return ChatResponse(
                 answer=_no_context_reply(store.count(), language=safety.detected_language),
                 sources=[],
@@ -356,76 +581,297 @@ def create_app(
                 detected_language=safety.detected_language,
                 response_type="unsupported",
                 is_emergency=False,
+                firewall=report.to_dict() if report else None,
             )
 
-        # Step 6: Evidence-Based Answer Generation
-        history_dicts = [{"role": msg.role, "content": msg.content} for msg in payload.history]
-        try:
-            answer = _call_llm(
-                llm=llm,
-                query=payload.message.strip(),
-                context_block=rag_result.context_block,
-                history=history_dicts,
-                response_language=safety.detected_language,
-            )
-        except LLMConfigurationError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
-            ) from exc
-        except LLMServiceError as exc:
-            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-
-        # Step 7: Verified Citations
-        answer_with_citations = _append_verified_citations(answer, rag_result.sources)
-        sources = [SourceResponse(**src.to_dict()) for src in rag_result.sources]
-        return ChatResponse(
-            answer=answer_with_citations,
-            sources=sources,
-            has_relevant_context=True,
-            top_score=rag_result.top_score,
-            model=llm.model,
-            detected_language=safety.detected_language,
-            response_type="medical_answer",
-            is_emergency=False,
+        return PreparedChat(
+            query=payload.message.strip(),
+            language=safety.detected_language,
+            rag_result=rag_result,
+            history=[{"role": msg.role, "content": msg.content} for msg in payload.history],
+            report=report,
         )
 
-    @application.post("/ingest", response_model=IngestResponse, tags=["Ingestion"])
-    def ingest(payload: IngestRequest, request: Request) -> IngestResponse:
-        app_cfg: Settings = request.app.state.settings
-        store: ChromaVectorStore = request.app.state.vector_store
-        active_embedder: EmbeddingProvider = request.app.state.embedder
+    def finish_chat(prepared: PreparedChat, answer: str) -> ChatResponse:
+        """Citations, privacy filter, number check and audit log."""
+        shield: Optional[MedShield] = application.state.firewall
+        report, sources = prepared.report, prepared.rag_result.sources
+        # Source cards were already masked before the LLM call
+        text = _append_verified_citations(answer, sources)
+        if shield:
+            text, phi_counts = shield.sanitize_output(text, language=prepared.language)
+            for label, n in phi_counts.items():
+                report.phi_masked[label] = report.phi_masked.get(label, 0) + n
+            shield.audit("chat", prepared.query, report, outcome="answered")
+        return ChatResponse(
+            answer=text,
+            sources=[SourceResponse(**src.to_dict()) for src in sources],
+            has_relevant_context=True,
+            top_score=prepared.rag_result.top_score,
+            model=application.state.llm.model,
+            detected_language=prepared.language,
+            response_type="medical_answer",
+            is_emergency=False,
+            firewall=report.to_dict() if report else None,
+            unsupported_numbers=unsupported_numbers(answer, f"{prepared.query}\n{prepared.rag_result.context_block}"),
+        )
 
+    def answer_chat(payload: ChatRequest) -> ChatResponse:
+        prepared = prepare_chat(payload)
+        if isinstance(prepared, ChatResponse):
+            return prepared
+        try:
+            answer = _call_llm(
+                llm=application.state.llm,
+                query=prepared.query,
+                context_block=prepared.rag_result.context_block,
+                history=prepared.history,
+                response_language=prepared.language,
+            )
+        except (LLMConfigurationError, LLMServiceError) as exc:
+            raise _llm_http_error(exc) from exc
+        return finish_chat(prepared, answer)
+
+    @application.post("/chat", response_model=ChatResponse, tags=["RAG"])
+    def chat(payload: ChatRequest, _caller: str = Depends(limited)) -> ChatResponse:
+        return answer_chat(payload)
+
+    @application.post("/chat/stream", tags=["RAG"])
+    def chat_stream(payload: ChatRequest, _caller: str = Depends(limited)) -> StreamingResponse:
+        """Same as /chat, as JSON lines: {"type": "delta", "text"} ..., then {"type": "final", "response"}.
+
+        The final response is the complete, checked answer and replaces the streamed text.
+        """
+        prepared = prepare_chat(payload)
+        llm: LLMProvider = application.state.llm
+        shield: Optional[MedShield] = application.state.firewall
+
+        def line(kind: str, **data) -> str:
+            return json.dumps({"type": kind, **data}, ensure_ascii=False) + "\n"
+
+        def events():
+            if isinstance(prepared, ChatResponse):
+                yield line("final", response=prepared.model_dump())
+                return
+            args = {
+                "query": prepared.query,
+                "context_block": prepared.rag_result.context_block,
+                "history": prepared.history,
+                "response_language": prepared.language,
+            }
+            raw: list[str] = []
+
+            def chunks():
+                source = llm.stream_answer(**args) if hasattr(llm, "stream_answer") else [_call_llm(llm=llm, **args)]
+                for chunk in source:
+                    raw.append(chunk)
+                    yield chunk
+
+            def mask(text: str) -> str:
+                return shield.sanitize_output(text, language=prepared.language)[0] if shield else text
+
+            try:
+                for text in masked_stream(chunks(), mask):
+                    yield line("delta", text=text)
+                yield line("final", response=finish_chat(prepared, "".join(raw)).model_dump())
+            except (LLMConfigurationError, LLMServiceError) as exc:
+                yield line("error", detail=str(exc), status=_llm_http_error(exc).status_code)
+
+        return StreamingResponse(events(), media_type="application/x-ndjson")
+
+    @application.get("/firewall/stats", tags=["MedShield"])
+    def firewall_stats(request: Request) -> dict:
+        """Audit-log summary. Individual prompts are returned only with the admin token."""
+        shield: Optional[MedShield] = request.app.state.firewall
+        app_cfg: Settings = request.app.state.settings
+        if shield is None:
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="MedShield is switched off.")
+        summary = summarize_audit(shield.audit_log_path)
+        authorized = is_admin(request.headers.get("x-admin-token", ""), app_cfg.medshield_admin_token)
+        votes = feedback_summary(app_cfg.feedback_path)
+        if not authorized:
+            summary["recent"] = []
+            votes["recent_down"] = []
+        summary["feedback"] = votes
+        summary["documents_to_review"] = len(waiting_documents(app_cfg.kb_review_path))
+        summary["authorized"] = authorized
+        summary["guards"] = {
+            "input_backend": shield.input_guard.backend,
+            "input_threshold": shield.input_guard.threshold,
+            "input_multilingual": shield.input_guard.multilingual is not None,
+            "phi_ner": shield.phi_guard.ner_model is not None,
+            "rag_integrity": shield.rag_guard.manifest is not None,
+            "rag_nli": shield.rag_guard.contradiction_model is not None,
+        }
+        return summary
+
+    @application.post("/firewall/scan", response_model=FirewallScanResponse, tags=["MedShield"])
+    def firewall_scan(payload: FirewallScanRequest, request: Request, _caller: str = Depends(signed_in)) -> FirewallScanResponse:
+        shield: Optional[MedShield] = request.app.state.firewall
+        if shield is None:
+            raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="MedShield is switched off.")
+        verdict = shield.check_input([payload.text])
+        masked, findings = shield.phi_guard.mask(payload.text)
+        return FirewallScanResponse(
+            input=verdict.to_dict(),
+            phi_masked_text=masked,
+            phi_findings=[f.to_dict() for f in findings],
+        )
+
+    @application.post("/interview", response_model=InterviewResponse, tags=["Interview"])
+    def interview(payload: InterviewRequest, request: Request, _caller: str = Depends(limited)) -> InterviewResponse:
+        llm: LLMProvider = request.app.state.llm
+        _require_feature(llm, "generate_json")
+        try:
+            return run_interview(
+                payload, llm=llm, rag=request.app.state.rag, shield=request.app.state.firewall
+            )
+        except (LLMConfigurationError, LLMServiceError) as exc:
+            raise _llm_http_error(exc) from exc
+        except ValidationError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY, detail="The AI service returned an incomplete summary."
+            ) from exc
+
+    @application.post("/transcribe", response_model=TranscribeResponse, tags=["Voice"])
+    def transcribe(payload: TranscribeRequest, request: Request, _caller: str = Depends(limited)) -> TranscribeResponse:
+        llm: LLMProvider = request.app.state.llm
+        _require_feature(llm, "transcribe_audio")
+        try:
+            audio = base64.b64decode(payload.audio_base64, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid audio data.") from exc
+        try:
+            return TranscribeResponse(text=llm.transcribe_audio(audio, payload.mime_type, payload.language))
+        except (LLMConfigurationError, LLMServiceError) as exc:
+            raise _llm_http_error(exc) from exc
+
+    @application.post("/speak", tags=["Voice"], response_class=Response)
+    def speak(payload: SpeakRequest, request: Request, _caller: str = Depends(signed_in)) -> Response:
+        shield: Optional[MedShield] = request.app.state.firewall
+        text = payload.text
+        if shield:
+            # The text goes to an outside voice service. Rules only: the NER model may also hide harmless dates.
+            text = shield.mask_identifiers(text)
+        text = clean_for_speech(text)
+        if not text:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="There is nothing to read aloud.")
+        try:
+            if payload.language == "roman_urdu":
+                _require_feature(request.app.state.llm, "to_urdu_script")
+                text = request.app.state.llm.to_urdu_script(text) or text
+            return Response(content=synthesize(text, payload.language), media_type="audio/mpeg")
+        except (LLMConfigurationError, LLMServiceError) as exc:
+            raise _llm_http_error(exc) from exc
+        except SpeechError as exc:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+
+    @application.post("/report", response_model=ReportResponse, tags=["Reports"])
+    def report_reader(payload: ReportRequest, _caller: str = Depends(limited)) -> ReportResponse:
+        """Explain a medical report (PDF or photo) in plain language."""
+        llm: LLMProvider = application.state.llm
+        _require_feature(llm, "generate_json")
+        try:
+            data = base64.b64decode(payload.file_base64, validate=True)
+            return explain_report(
+                data, payload.mime_type, payload.language, llm, application.state.firewall, payload.image_consent
+            )
+        except ReportError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        except (LLMConfigurationError, LLMServiceError) as exc:
+            raise _llm_http_error(exc) from exc
+        except ValidationError as exc:
+            raise HTTPException(status_code=502, detail="The AI service returned an incomplete answer.") from exc
+        except (binascii.Error, ValueError) as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid file data.") from exc
+
+    @application.post("/feedback", tags=["Feedback"])
+    def feedback(payload: FeedbackRequest, _caller: str = Depends(signed_in)) -> dict:
+        shield: Optional[MedShield] = application.state.firewall
+        guard = shield.phi_guard if shield else PHIGuard()
+        entry = {"helpful": payload.helpful, "language": payload.language}
+        # The name of the person is not stored
+        for name in ("question", "answer", "comment"):
+            entry[name] = guard.mask(getattr(payload, name))[0]
+        save_feedback(cfg.feedback_path, entry)
+        return {"ok": True}
+
+    @application.get("/whatsapp", tags=["WhatsApp"], response_class=PlainTextResponse)
+    def whatsapp_verify(request: Request) -> str:
+        params = request.query_params
+        if params.get("hub.mode") != "subscribe" or not is_admin(
+            params.get("hub.verify_token", ""), cfg.whatsapp_verify_token
+        ):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Verification failed.")
+        return params.get("hub.challenge", "")
+
+    @application.post("/whatsapp", tags=["WhatsApp"])
+    async def whatsapp_message(request: Request, tasks: BackgroundTasks) -> dict:
+        body = await request.body()
+        if not valid_signature(body, request.headers.get("x-hub-signature-256", ""), cfg.whatsapp_app_secret):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Bad signature.")
+        bot: Optional[WhatsAppBot] = application.state.whatsapp
+        if bot is None:
+            raise HTTPException(status_code=503, detail="WhatsApp is not set up.")
+        try:
+            payload = json.loads(body)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid JSON.") from exc
+        tasks.add_task(bot.handle, payload)  # Meta wants an answer within seconds; the LLM is slower
+        return {"ok": True}
+
+    def answer_whatsapp(sender: str, text: str) -> str:
+        try:
+            check_limit(f"whatsapp:{sender}")
+            reply = answer_chat(ChatRequest(message=text))
+        except HTTPException as exc:
+            if exc.status_code == 429:
+                return "Too many messages. Please wait a little. / Thora intezar kar ke dobara likhein."
+            return "Sorry, please try again in a moment. In an emergency call 1122."
+        return f"{reply.answer}\n\n{reply.disclaimer}".strip()
+
+    @application.post("/ingest", response_model=IngestResponse, tags=["Ingestion"])
+    def ingest(payload: IngestRequest, _admin: None = Depends(admin)) -> IngestResponse:
+        """Add documents. Each one passes the knowledge gate; suspicious ones wait for a person to review them."""
+        store: ChromaVectorStore = application.state.vector_store
+        shield: Optional[MedShield] = application.state.firewall
         if payload.input_dir:
             source_dir = Path(payload.input_dir)
         elif payload.use_sample:
-            source_dir = app_cfg.sample_data_dir
+            source_dir = cfg.sample_data_dir
         else:
-            source_dir = app_cfg.medquad_data_dir
-
+            source_dir = cfg.medquad_data_dir
         try:
-            records = process_medquad_directory(
-                source_dir,
-                deduplicate=True,
-                max_records=payload.max_records,
-            )
+            records = process_medquad_directory(source_dir, deduplicate=True, max_records=payload.max_records)
         except (FileNotFoundError, ValueError) as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-        save_records_jsonl(records, app_cfg.processed_data_path)
         if payload.reset:
             store.reset_collection()
-
-        indexed = store.upsert_records(
-            records,
-            embedder=active_embedder,
-            batch_size=app_cfg.embedding_batch_size,
+        # The gate also runs when the chat firewall is switched off
+        gate = KnowledgeGate(
+            store, application.state.embedder, shield or MedShield(InputGuard(), RAGGuard(), PHIGuard())
         )
+        result = gate.vet(records)
+        save_held(result.held, cfg.kb_review_path)
+        # After a reset the unchanged documents are gone from the index, so add them back
+        accepted = [r for r in records if r not in [h.record for h in result.held]] if payload.reset else result.accepted
+        lexical = application.state.rag.lexical
+        indexed = gate.index(accepted, cfg.medshield_kb_manifest_path, lexical)
+        if not (payload.use_sample or payload.input_dir or payload.max_records):
+            save_records_jsonl(records, cfg.processed_data_path)  # a partial import must not replace the full file
         return IngestResponse(
             indexed_count=indexed,
             total_collection_count=store.count(),
             source_dir=str(source_dir),
+            held_for_review=len(result.held),
+            unchanged_count=result.unchanged,
         )
 
+    if cfg.whatsapp_token and cfg.whatsapp_phone_id and cfg.whatsapp_app_secret:
+        application.state.whatsapp = WhatsAppBot(cfg.whatsapp_token, cfg.whatsapp_phone_id, answer_whatsapp)
+    else:
+        application.state.whatsapp = None
     return application
 
 

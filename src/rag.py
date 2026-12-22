@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
+import logging
+import math
 from dataclasses import dataclass, field
-from typing import Optional
+from pathlib import Path
+from typing import Optional, Protocol, Sequence
 
 from src.embeddings import EmbeddingProvider
+from src.lexical import LexicalIndex, open_synced_index
 from src.vector_store import ChromaVectorStore
+
+logger = logging.getLogger(__name__)
+
+CANDIDATE_POOL = 25  # results taken from each search before merging
+RERANK_POOL = 15
+RRF_K = 60  # usual constant for reciprocal rank fusion
 
 
 @dataclass(slots=True)
@@ -64,6 +74,33 @@ class RAGResult:
     top_score: float = 0.0
 
 
+class Reranker(Protocol):
+    def scores(self, query: str, passages: Sequence[str]) -> list[float]: ...
+
+
+def _cosine(a: Sequence[float], b: Sequence[float]) -> float:
+    dot = sum(x * y for x, y in zip(a, b))
+    norm = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(float(y) * float(y) for y in b))
+    return max(0.0, min(1.0, float(dot / norm))) if norm else 0.0
+
+
+def _to_source(rec_id: str, document: Optional[str], meta: Optional[dict], score: float) -> RetrievedSource:
+    meta = meta or {}
+    return RetrievedSource(
+        record_id=str(meta.get("record_id") or rec_id),
+        question=str(meta.get("question") or ""),
+        answer=str(meta.get("answer") or ""),
+        focus=str(meta.get("focus") or ""),
+        source=str(meta.get("source") or "MedQuAD"),
+        url=str(meta.get("url") or ""),
+        qtype=str(meta.get("qtype") or "general"),
+        semantic_group=str(meta.get("semantic_group") or ""),
+        similarity_score=score,
+        document_text=str(document or ""),
+        title=str(meta.get("title") or meta.get("focus") or ""),
+    )
+
+
 class RAGPipeline:
     """Coordinates query embedding, vector retrieval, relevance checking, and context assembly."""
 
@@ -73,11 +110,19 @@ class RAGPipeline:
         embedder: EmbeddingProvider,
         top_k: int = 5,
         relevance_threshold: float = 0.45,
+        lexical: Optional[LexicalIndex] = None,
+        reranker: Optional[Reranker] = None,
+        multilingual: Optional[tuple[ChromaVectorStore, EmbeddingProvider]] = None,
+        multilingual_threshold: float = 0.8,
     ) -> None:
         self.vector_store = vector_store
         self.embedder = embedder
         self.top_k = top_k
         self.relevance_threshold = relevance_threshold
+        self.lexical = lexical
+        self.reranker = reranker
+        self.multilingual = multilingual
+        self.multilingual_threshold = multilingual_threshold
 
     @staticmethod
     def distance_to_similarity(distance: float) -> float:
@@ -111,14 +156,64 @@ class RAGPipeline:
 
         return "\n\n---\n\n".join(sections)
 
+    def _add_keyword_matches(
+        self,
+        query: str,
+        query_embedding: list[float],
+        dense: list[RetrievedSource],
+        pool: int,
+        qtype_filter: Optional[str],
+    ) -> list[RetrievedSource]:
+        """Merge vector and keyword results with reciprocal rank fusion."""
+        try:
+            keyword_ids = self.lexical.search(query, top_k=pool, qtype=qtype_filter)
+        except Exception as exc:  # search must keep working if the keyword file is locked or damaged
+            logger.warning("Keyword search failed, using vector search only: %s", exc)
+            return dense
+        by_id = {s.record_id: s for s in dense}
+        missing = [i for i in keyword_ids if i not in by_id]
+        if missing:
+            batch = self.vector_store.collection.get(ids=missing, include=["documents", "metadatas", "embeddings"])
+            for rec_id, doc, meta, emb in zip(batch["ids"], batch["documents"], batch["metadatas"], batch["embeddings"]):
+                by_id[rec_id] = _to_source(rec_id, doc, meta, _cosine(query_embedding, emb))
+        rank: dict[str, float] = {}
+        for ids in ([s.record_id for s in dense], keyword_ids):
+            for position, rec_id in enumerate(ids):
+                rank[rec_id] = rank.get(rec_id, 0.0) + 1.0 / (RRF_K + position)
+        return [by_id[i] for i in sorted(rank, key=rank.get, reverse=True) if i in by_id]
+
+    def _retrieve_multilingual(self, query: str, original: str, k: int, qtype_filter: Optional[str]) -> RAGResult:
+        store, embedder = self.multilingual
+        where = {"qtype": qtype_filter.lower()} if qtype_filter else None
+        raw = store.query(query_embedding=embedder.embed_query(original), top_k=k, where=where)
+        rows = zip(*((raw.get(name) or [[]])[0] for name in ("ids", "documents", "metadatas", "distances")))
+        found = [_to_source(i, d, m, self.distance_to_similarity(dist)) for i, d, m, dist in rows]
+        kept = [s for s in found if s.similarity_score >= self.multilingual_threshold]
+        return RAGResult(
+            query=query,
+            sources=kept,
+            has_relevant_context=bool(kept),
+            context_block=self.format_context_block(kept),
+            top_score=round(max((s.similarity_score for s in found), default=0.0), 4),
+        )
+
+    def _rerank(self, query: str, sources: list[RetrievedSource]) -> list[RetrievedSource]:
+        try:
+            scores = self.reranker.scores(query, [f"{s.question} {s.answer}"[:1500] for s in sources])
+        except Exception as exc:
+            logger.warning("Reranker failed, keeping the search order: %s", exc)
+            return sources
+        return [s for _, s in sorted(zip(scores, sources), key=lambda pair: pair[0], reverse=True)]
+
     def retrieve(
         self,
         query: str,
         top_k: Optional[int] = None,
         relevance_threshold: Optional[float] = None,
         qtype_filter: Optional[str] = None,
+        original: Optional[str] = None,
     ) -> RAGResult:
-        """Retrieve relevant MedQuAD records for a user query."""
+        """Retrieve relevant records. With `original` (Urdu / Roman Urdu text), search the multilingual index."""
         cleaned_query = query.strip()
         if not cleaned_query:
             raise ValueError("Query must not be empty.")
@@ -130,41 +225,25 @@ class RAGPipeline:
             else self.relevance_threshold
         )
 
+        if original and self.multilingual is not None:
+            return self._retrieve_multilingual(cleaned_query, original, k, qtype_filter)
+
         query_embedding = self.embedder.embed_query(cleaned_query)
+        hybrid = self.lexical is not None or self.reranker is not None
+        pool = max(CANDIDATE_POOL, k) if hybrid else k
         where = {"qtype": qtype_filter.lower()} if qtype_filter else None
-        raw = self.vector_store.query(query_embedding=query_embedding, top_k=k, where=where)
+        raw = self.vector_store.query(query_embedding=query_embedding, top_k=pool, where=where)
+        rows = zip(*((raw.get(name) or [[]])[0] for name in ("ids", "documents", "metadatas", "distances")))
+        found = [_to_source(i, d, m, self.distance_to_similarity(dist)) for i, d, m, dist in rows]
+        top_score = max((s.similarity_score for s in found), default=0.0)
 
-        ids = (raw.get("ids") or [[]])[0]
-        docs = (raw.get("documents") or [[]])[0]
-        metas = (raw.get("metadatas") or [[]])[0]
-        dists = (raw.get("distances") or [[]])[0]
-
-        candidates: list[RetrievedSource] = []
-        top_score = 0.0
-        for rec_id, doc_text, meta, dist in zip(ids, docs, metas, dists):
-            score = self.distance_to_similarity(dist)
-            top_score = max(top_score, score)
-            if score < threshold:
-                continue
-
-            meta = meta or {}
-            candidates.append(
-                RetrievedSource(
-                    record_id=str(meta.get("record_id") or rec_id),
-                    question=str(meta.get("question") or ""),
-                    answer=str(meta.get("answer") or ""),
-                    focus=str(meta.get("focus") or ""),
-                    source=str(meta.get("source") or "MedQuAD"),
-                    url=str(meta.get("url") or ""),
-                    qtype=str(meta.get("qtype") or "general"),
-                    semantic_group=str(meta.get("semantic_group") or ""),
-                    similarity_score=score,
-                    document_text=str(doc_text or ""),
-                    title=str(meta.get("title") or meta.get("focus") or ""),
-                )
-            )
-
-        candidates.sort(key=lambda item: item.similarity_score, reverse=True)
+        if self.lexical is not None:
+            found = self._add_keyword_matches(cleaned_query, query_embedding, found, pool, qtype_filter)
+        # The meaning threshold applies to every candidate, so keywords alone cannot let an off-topic passage in
+        candidates = [s for s in found if s.similarity_score >= threshold]
+        if self.reranker is not None and len(candidates) > 1:
+            candidates = self._rerank(cleaned_query, candidates[:RERANK_POOL])
+        candidates = candidates[:k]
         context_block = self.format_context_block(candidates)
 
         return RAGResult(
@@ -174,3 +253,33 @@ class RAGPipeline:
             context_block=context_block,
             top_score=round(top_score, 4),
         )
+
+
+def build_rag_pipeline(cfg, store: ChromaVectorStore, embedder: EmbeddingProvider) -> RAGPipeline:
+    """Build the pipeline from Settings. A search upgrade that cannot start is skipped, not fatal."""
+    lexical = reranker = multilingual = None
+    if cfg.hybrid_search:
+        try:
+            lexical = open_synced_index(cfg.lexical_index_path, store)
+        except Exception as exc:
+            logger.warning("Keyword search is off: %s", exc)
+    if cfg.rerank:
+        from src.reranker import CrossEncoderReranker
+
+        reranker = CrossEncoderReranker()
+    if cfg.multilingual_search and (Path(cfg.multilingual_index_dir) / "chroma.sqlite3").exists():
+        from src.embeddings import shared_multilingual_embedder
+
+        index = ChromaVectorStore(cfg.multilingual_index_dir, "multilingual")
+        if index.count():
+            multilingual = (index, shared_multilingual_embedder())
+    return RAGPipeline(
+        vector_store=store,
+        embedder=embedder,
+        top_k=cfg.rag_top_k,
+        relevance_threshold=cfg.rag_relevance_threshold,
+        lexical=lexical,
+        reranker=reranker,
+        multilingual=multilingual,
+        multilingual_threshold=cfg.multilingual_threshold,
+    )

@@ -10,6 +10,7 @@ from typing import Optional
 from src.config import get_settings
 from src.dataset import process_medquad_directory, save_records_jsonl
 from src.embeddings import BAAIEmbedder
+from src.lexical import LexicalIndex
 from src.vector_store import ChromaVectorStore
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
@@ -41,7 +42,10 @@ def run_ingestion(
         logger.info("Resetting existing collection '%s'...", collection_name)
         store.reset_collection()
 
-    return store.upsert_records(records, embedder=embedder, batch_size=batch_size)
+    count = store.upsert_records(records, embedder=embedder, batch_size=batch_size)
+    LexicalIndex(get_settings().lexical_index_path).rebuild_from_store(store)
+    logger.info("Check the documents, then run: python -m scripts.build_kb_manifest")
+    return count
 
 
 def main() -> None:

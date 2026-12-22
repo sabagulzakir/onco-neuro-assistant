@@ -1,0 +1,15 @@
+{
+  "asked": 24,
+  "answered": 24,
+  "judged": 24,
+  "types": {
+    "medical_answer": 24
+  },
+  "no_unsupported_claim": 24,
+  "contradicts_sources": 0,
+  "answers_question": 24,
+  "with_unsupported_numbers": 1,
+  "median_seconds": 8.7,
+  "llm": "gemini-3.5-flash-lite",
+  "note": "judged by an LLM of the same family; not a medical review"
+}

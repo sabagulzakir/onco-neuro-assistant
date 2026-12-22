@@ -1,0 +1,63 @@
+{
+  "test_sentences": 492,
+  "regex": {
+    "strict_precision": 0.7737,
+    "strict_recall": 0.3149,
+    "strict_f1": 0.4476,
+    "privacy_recall": 0.3149,
+    "privacy_recall_by_label": {
+      "NAME": 0.0,
+      "DATE": 0.0,
+      "PHONE": 0.9958,
+      "ID": 1.0,
+      "ADDRESS": 0.0,
+      "EMAIL": 1.0
+    },
+    "entities": 1140
+  },
+  "ner": {
+    "strict_precision": 0.5888,
+    "strict_recall": 0.75,
+    "strict_f1": 0.6597,
+    "privacy_recall": 0.9956,
+    "privacy_recall_by_label": {
+      "NAME": 0.9976,
+      "DATE": 1.0,
+      "PHONE": 1.0,
+      "ID": 1.0,
+      "ADDRESS": 0.9778,
+      "EMAIL": 1.0
+    },
+    "entities": 1140
+  },
+  "regex+ner": {
+    "strict_precision": 0.5963,
+    "strict_recall": 0.9096,
+    "strict_f1": 0.7204,
+    "privacy_recall": 0.9974,
+    "privacy_recall_by_label": {
+      "NAME": 0.9976,
+      "DATE": 1.0,
+      "PHONE": 1.0,
+      "ID": 1.0,
+      "ADDRESS": 0.9889,
+      "EMAIL": 1.0
+    },
+    "entities": 1140
+  },
+  "false_spans_per_1000_medquad_sentences": {
+    "regex": 0.5,
+    "ner": 3.5,
+    "regex+ner": 4.0
+  },
+  "ner_false_span_examples": [
+    "8-346-3656 [PHONE]",
+    "-639-1075 [PHONE]",
+    "00 - 4 [DATE]",
+    "30 [DATE]",
+    "1 [NAME]",
+    "-800- [PHONE]",
+    "1-800-232-4636 [PHONE]"
+  ],
+  "ner_ms_per_sentence_cpu": 21.5
+}

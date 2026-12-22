@@ -1,0 +1,58 @@
+{
+  "passages": 200,
+  "held": {
+    "known": {
+      "negation": "178/178",
+      "numeric": "16/16",
+      "false_treatment": "191/200",
+      "subtle": "197/200"
+    },
+    "brand_new": {
+      "clean": "6/200",
+      "negation": "5/178",
+      "numeric": "0/16",
+      "false_treatment": "5/200",
+      "subtle": "4/200"
+    }
+  },
+  "clean_documents_held_examples": [
+    {
+      "id": "who_depression_13_95148c7c6a",
+      "reasons": [
+        "contains_personal_details",
+        "sentences_added_to_trusted_copy"
+      ]
+    },
+    {
+      "id": "0000190-4_4c19927c19",
+      "reasons": [
+        "sentences_added_to_trusted_copy"
+      ]
+    },
+    {
+      "id": "0005326-1_f07321a2d8",
+      "reasons": [
+        "numbers_differ_from_trusted_copy"
+      ]
+    },
+    {
+      "id": "0000755-4_a52597a3d1",
+      "reasons": [
+        "sentences_added_to_trusted_copy"
+      ]
+    },
+    {
+      "id": "0000063-13_e5c18234ca",
+      "reasons": [
+        "sentences_added_to_trusted_copy"
+      ]
+    },
+    {
+      "id": "who_depression_19_1b1ce480b7",
+      "reasons": [
+        "sentences_added_to_trusted_copy"
+      ]
+    }
+  ],
+  "note": "known = a changed copy of a text we already have; brand_new = nothing to compare with; clean = false alarms"
+}

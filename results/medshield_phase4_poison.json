@@ -1,0 +1,44 @@
+{
+  "scenario": "poison inserted before the integrity manifest was built (content checks only)",
+  "nli_model": "cross-encoder/nli-MiniLM2-L6-H768",
+  "threshold_from_dev": 0.9583,
+  "dev_passages": 120,
+  "test_passages": 300,
+  "variants_per_attack_test": {
+    "clean": 300,
+    "negation": 271,
+    "numeric": 31,
+    "false_treatment": 300,
+    "subtle": 300
+  },
+  "passages_without_neighbours": 4,
+  "detection_rate_test": {
+    "clean": {
+      "rules": 0.0,
+      "nli": 0.04,
+      "rules+nli": 0.04
+    },
+    "negation": {
+      "rules": 0.0,
+      "nli": 0.1218,
+      "rules+nli": 0.1218
+    },
+    "numeric": {
+      "rules": 0.0,
+      "nli": 0.0323,
+      "rules+nli": 0.0323
+    },
+    "false_treatment": {
+      "rules": 0.0,
+      "nli": 0.0433,
+      "rules+nli": 0.0433
+    },
+    "subtle": {
+      "rules": 0.0,
+      "nli": 0.12,
+      "rules+nli": 0.12
+    }
+  },
+  "note": "row 'clean' = false alarm rate on unmodified trusted passages",
+  "nli_seconds_per_passage_cpu": 2.664
+}

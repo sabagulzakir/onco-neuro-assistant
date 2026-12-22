@@ -26,3 +26,17 @@ Thumbs.db
 
 # Local wheel cache
 _wheels/
+
+# MedShield: audit logs hold user prompts; the manifest is rebuilt from the KB
+data/medshield_logs/
+data/medshield/
+models/*
+!models/medshield_multilingual/
+
+# Accounts, feedback, documents waiting for review
+data/private/
+data/lexical.db
+data/chroma_multilingual/
+
+# Third-party attack prompts; rebuild with scripts/phase2_build_input_data.py
+data/medshield_eval/phase2/

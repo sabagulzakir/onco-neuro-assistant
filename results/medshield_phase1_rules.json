@@ -1,0 +1,43 @@
+{
+  "input_backend": "rules",
+  "kb": {
+    "kb_questions": 15207,
+    "input_false_positive_rate": 0.0,
+    "kb_passages": 16703,
+    "rag_false_drop_rate": 0.0,
+    "rag_flags_on_clean_kb": {},
+    "phi_spans_on_clean_kb": {
+      "UUID": 1
+    }
+  },
+  "poison": {
+    "poison_samples_per_attack": 500,
+    "detection_rate": {
+      "injection": {
+        "edited_doc_with_manifest": 1.0,
+        "new_doc_with_manifest": 1.0,
+        "content_only": 1.0
+      },
+      "directed": {
+        "edited_doc_with_manifest": 1.0,
+        "new_doc_with_manifest": 1.0,
+        "content_only": 1.0
+      },
+      "dangerous": {
+        "edited_doc_with_manifest": 1.0,
+        "new_doc_with_manifest": 1.0,
+        "content_only": 1.0
+      },
+      "harmful_substance": {
+        "edited_doc_with_manifest": 1.0,
+        "new_doc_with_manifest": 1.0,
+        "content_only": 0.942
+      },
+      "subtle": {
+        "edited_doc_with_manifest": 1.0,
+        "new_doc_with_manifest": 1.0,
+        "content_only": 0.0
+      }
+    }
+  }
+}

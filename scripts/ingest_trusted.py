@@ -8,6 +8,7 @@ from pathlib import Path
 
 from src.config import get_settings
 from src.embeddings import BAAIEmbedder
+from src.lexical import LexicalIndex
 from src.trusted_sources import fetch_and_extract_trusted_sources, save_trusted_records_jsonl
 from src.vector_store import ChromaVectorStore
 
@@ -63,6 +64,8 @@ def main() -> None:
         embedder=embedder,
         batch_size=settings.embedding_batch_size,
     )
+    LexicalIndex(settings.lexical_index_path).rebuild_from_store(store)
+    logger.info("Later updates: python -m scripts.refresh_sources (checks every change before it is indexed)")
     logger.info(
         "Trusted sources ingestion complete: upserted=%d chunks | total_collection=%d",
         upserted,

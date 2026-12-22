@@ -18,6 +18,27 @@ _WORD_RE = re.compile(r"[a-zA-Z]+")
 
 # Unambiguous Roman Urdu markers that rarely or never appear as ordinary English words.
 _ROMAN_URDU_STRONG_MARKERS = {
+    # Everyday verbs and pronouns
+    "karo",
+    "karein",
+    "kijiye",
+    "bhool",
+    "jao",
+    "jaye",
+    "gaya",
+    "gayi",
+    "apni",
+    "apna",
+    "apne",
+    "yeh",
+    "woh",
+    "kuch",
+    "tumhe",
+    "hamein",
+    "unhe",
+    "kaha",
+    "pehle",
+    "mat",
     "kya",
     "kia",
     "hain",

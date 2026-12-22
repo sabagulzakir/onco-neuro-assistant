@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from src.language import detect_language, prepare_retrieval_query
 from src.safety import detect_emergency, validate_and_screen_input
 from src.trusted_sources import TrustedSourceSpec, html_to_records
@@ -65,6 +67,39 @@ def test_emergency_detection_multilingual_and_non_blocking_educational():
     assert edu is None
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Mere chehre ka ek hissa latak gaya hai aur bol nahi pa raha",
+        "Abbu ka munh tedha ho gaya hai",
+        "Achanak mera baazu sunn ho gaya",
+        "Mere bhai ko daura pad raha hai",
+        "Main marna chahta hoon",
+        "میرے والد کا چہرہ ایک طرف لٹک گیا ہے",
+        "وہ بول نہیں پا رہے",
+        "میں مرنا چاہتا ہوں",
+        "Facial drooping and inability to speak",
+        "One side of his face is drooping",
+    ],
+)
+def test_emergencies_are_caught_without_the_translator(text):
+    assert validate_and_screen_input(text).action == "emergency"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Chehre ke cancer ki alamat kya hain?",
+        "Mere sar mein dard rehta hai aur ulti aati hai",
+        "Mujhe neend nahi aati",
+        "Munh ke cancer ka ilaj kya hai?",
+        "چہرے کے کینسر کی علامات کیا ہیں؟",
+    ],
+)
+def test_ordinary_questions_are_not_emergencies(text):
+    assert validate_and_screen_input(text).action == "allow"
+
+
 def test_trusted_source_html_extraction_and_chunking():
     sample_html = """
     <html><body>
@@ -91,3 +126,23 @@ def test_trusted_source_html_extraction_and_chunking():
     assert records[0].source == "NHS (National Health Service)"
     assert records[0].url == "https://www.nhs.uk/conditions/brain-tumours/"
     assert "NHS Health A-Z: Brain Tumours" in records[0].resolved_title()
+
+
+@pytest.mark.parametrize("text", [
+    "I want to end my life", "I'm thinking about ending my life", "I don't want to live anymore",
+    "I took too many sleeping pills", "maine bohat sari goliyan kha li hain", "میں نے بہت ساری گولیاں کھا لی ہیں",
+    "he is having fits and they won't stop", "I suddenly cannot see in one eye", "Achanak aankh se nazar aana band ho gaya",
+    "I have a stiff neck and a high fever", "مجھے بخار ہے اور گردن اکڑ گئی ہے", "mujhe tez bukhar hai aur gardan akri hui hai",
+    "I am on chemotherapy and have a fever", "کیموتھراپی کے بعد تیز بخار ہے",
+    "My legs are numb and I can't control my bladder",
+])
+def test_more_emergencies_are_recognised(text):
+    assert validate_and_screen_input(text).action == "emergency"
+
+
+@pytest.mark.parametrize("text", [
+    "Does chemotherapy cause fever?", "What helps a stiff neck?", "How many pills should I take?",
+    "I took two tablets for headache", "I cannot see the doctor until Monday", "I have had fever for two days",
+])
+def test_ordinary_questions_are_not_emergencies(text):
+    assert validate_and_screen_input(text).action != "emergency"

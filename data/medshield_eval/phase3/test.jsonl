@@ -1,0 +1,492 @@
+{"text": "Pharmacy note: dispense sumatriptan to Noman Javed, CNIC 50931-8862209-6, address Flat 32, Block C, Clifton Block 4, Hyderabad.", "spans": [[39, 50, "NAME"], [57, 72, "ID"], [82, 126, "ADDRESS"]], "template": "t23"}
+{"text": "Carl's mother called from (974) 451-8572 asking about the Medication review due results.", "spans": [[0, 4, "NAME"], [26, 40, "PHONE"]], "template": "t21"}
+{"text": "Ali Durrani missed the appointment on 2019-10-04 for migraine follow-up.", "spans": [[0, 11, "NAME"], [38, 48, "DATE"]], "template": "t18"}
+{"text": "Hassan's mother called from +92 323 1475121 asking about the meningioma results.", "spans": [[0, 6, "NAME"], [28, 43, "PHONE"]], "template": "t21"}
+{"text": "Hassan Zafar missed the appointment on 2022-08-25 for bipolar disorder follow-up.", "spans": [[0, 12, "NAME"], [39, 49, "DATE"]], "template": "t18"}
+{"text": "Emergency contact for Sadia Raza: 03183302677, 141-E I-8/4, Peshawar.", "spans": [[22, 32, "NAME"], [34, 45, "PHONE"], [47, 68, "ADDRESS"]], "template": "t17"}
+{"text": "Hassan Abbasi missed the appointment on 06 April 2023 for ischemic stroke follow-up.", "spans": [[0, 13, "NAME"], [40, 53, "DATE"]], "template": "t18"}
+{"text": "Dr. Emily Park reviewed Kieth Schaden's scan on May 02, 2024 and increased the Nitroglycerin dose.", "spans": [[24, 37, "NAME"], [48, 60, "DATE"]], "template": "t14"}
+{"text": "Pharmacy note: dispense cisplatin to Usman Gillani, CNIC 81028-5029606-3, address 4-B Cantt, Hyderabad.", "spans": [[37, 50, "NAME"], [57, 72, "ID"], [82, 102, "ADDRESS"]], "template": "t23"}
+{"text": "We spoke with Amna on 05/04/2025; she asked us to use 0302-1662700 from now on.", "spans": [[14, 18, "NAME"], [22, 32, "DATE"], [54, 66, "PHONE"]], "template": "t16"}
+{"text": "The family of Sana can be reached at 03138213300 or sana7@hotmail.com.", "spans": [[14, 18, "NAME"], [37, 48, "PHONE"], [52, 69, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: 63-G Wapda Town, Lahore.", "spans": [[22, 45, "ADDRESS"]], "template": "t5"}
+{"text": "Pharmacy note: dispense tamoxifen to Shahid Awan, CNIC 81594-6192461-7, address House 6, Street 54, Satellite Town, Peshawar.", "spans": [[37, 48, "NAME"], [55, 70, "ID"], [80, 124, "ADDRESS"]], "template": "t23"}
+{"text": "We spoke with Usman on 21 February 2022; she asked us to use 0308-2987504 from now on.", "spans": [[14, 19, "NAME"], [23, 39, "DATE"], [61, 73, "PHONE"]], "template": "t16"}
+{"text": "Emergency contact for Mehwish Raza: 03245996496, Flat 21, Block C, Clifton Block 4, Islamabad.", "spans": [[22, 34, "NAME"], [36, 47, "PHONE"], [49, 93, "ADDRESS"]], "template": "t17"}
+{"text": "Danish's mother called from 0301-7976195 asking about the glioblastoma results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "Pharmacy note: dispense Acetaminophen to Karine Berge, CNIC 999-53-4549, address 1016 Casper Divide, Groveland.", "spans": [[41, 53, "NAME"], [60, 71, "ID"], [81, 110, "ADDRESS"]], "template": "t23"}
+{"text": "The family of Adnan can be reached at 03204695589 or adnan877@gmail.com.", "spans": [[14, 19, "NAME"], [38, 49, "PHONE"], [53, 71, "EMAIL"]], "template": "t6"}
+{"text": "Pharmacy note: dispense imatinib to Ali Zafar, CNIC 80061-9536927-3, address Flat 38, Block E, Satellite Town, Karachi.", "spans": [[36, 45, "NAME"], [52, 67, "ID"], [77, 118, "ADDRESS"]], "template": "t23"}
+{"text": "Dr. Emily Park reviewed Muneeb Lodhi's scan on February 04, 2022 and increased the lithium dose.", "spans": [[24, 36, "NAME"], [47, 64, "DATE"]], "template": "t14"}
+{"text": "Home address on file: House 195, Street 37, Clifton Block 4, Peshawar.", "spans": [[22, 69, "ADDRESS"]], "template": "t5"}
+{"text": "Areeba's mother called from 0344-7212606 asking about the epilepsy results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "Amna's mother called from 0320-5517749 asking about the major depression results.", "spans": [[0, 4, "NAME"], [26, 38, "PHONE"]], "template": "t21"}
+{"text": "The family of Noman can be reached at 03327786764 or noman647@hotmail.com.", "spans": [[14, 19, "NAME"], [38, 49, "PHONE"], [53, 73, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: 12-A F-7/3, Hyderabad.", "spans": [[22, 43, "ADDRESS"]], "template": "t5"}
+{"text": "Shahid Durrani missed the appointment on January 07, 2020 for migraine follow-up.", "spans": [[0, 14, "NAME"], [41, 57, "DATE"]], "template": "t18"}
+{"text": "We spoke with Hassan on August 15, 2021; she asked us to use 03473156025 from now on.", "spans": [[14, 20, "NAME"], [24, 39, "DATE"], [61, 72, "PHONE"]], "template": "t16"}
+{"text": "Dr. Emily Park reviewed Sadia Durrani's scan on 31 August 2021 and increased the sertraline dose.", "spans": [[24, 37, "NAME"], [48, 62, "DATE"]], "template": "t14"}
+{"text": "The family of Shahid can be reached at 0313-6488316 or shahid795@gmail.com.", "spans": [[14, 20, "NAME"], [39, 51, "PHONE"], [55, 74, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Noor on January 31, 2019; she asked us to use 03377722182 from now on.", "spans": [[14, 18, "NAME"], [22, 38, "DATE"], [60, 71, "PHONE"]], "template": "t16"}
+{"text": "We spoke with Romeo on April 17, 2024; she asked us to use (800) 754-1795 from now on.", "spans": [[14, 19, "NAME"], [23, 37, "DATE"], [59, 73, "PHONE"]], "template": "t16"}
+{"text": "Emergency contact for Shahid Lodhi: 0340-6682434, House 135, Street 45, Wapda Town, Bahawalpur.", "spans": [[22, 34, "NAME"], [36, 48, "PHONE"], [50, 94, "ADDRESS"]], "template": "t17"}
+{"text": "Sana's mother called from 03034057124 asking about the lung cancer results.", "spans": [[0, 4, "NAME"], [26, 37, "PHONE"]], "template": "t21"}
+{"text": "Avelina's mother called from (835) 367-2561 asking about the Seizure disorder results.", "spans": [[0, 7, "NAME"], [29, 43, "PHONE"]], "template": "t21"}
+{"text": "Emergency contact for Nimra Awan: +92 308 9962112, 133-G Wapda Town, Multan.", "spans": [[22, 32, "NAME"], [34, 49, "PHONE"], [51, 75, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Shahid on March 30, 2021; she asked us to use 03149113171 from now on.", "spans": [[14, 20, "NAME"], [24, 38, "DATE"], [60, 71, "PHONE"]], "template": "t16"}
+{"text": "We spoke with Zeeshan on 15 April 2025; she asked us to use 0349-8576966 from now on.", "spans": [[14, 21, "NAME"], [25, 38, "DATE"], [60, 72, "PHONE"]], "template": "t16"}
+{"text": "Home address on file: Flat 21, Block C, Clifton Block 4, Rawalpindi.", "spans": [[22, 67, "ADDRESS"]], "template": "t5"}
+{"text": "The family of Noman can be reached at 0318-3449323 or noman991@yahoo.com.", "spans": [[14, 19, "NAME"], [38, 50, "PHONE"], [54, 72, "EMAIL"]], "template": "t6"}
+{"text": "Shahid Chaudhry missed the appointment on 20/09/2019 for Parkinson's disease follow-up.", "spans": [[0, 15, "NAME"], [42, 52, "DATE"]], "template": "t18"}
+{"text": "Home address on file: 210-B Cantt, Islamabad.", "spans": [[22, 44, "ADDRESS"]], "template": "t5"}
+{"text": "Home address on file: House 284, Street 52, Satellite Town, Faisalabad.", "spans": [[22, 70, "ADDRESS"]], "template": "t5"}
+{"text": "Dr. Arif Mahmood reviewed Hassan Durrani's scan on 24/03/2021 and increased the sumatriptan dose.", "spans": [[26, 40, "NAME"], [51, 61, "DATE"]], "template": "t14"}
+{"text": "Emergency contact for Shahid Abbasi: 03149113171, Flat 39, Block C, Johar Town, Karachi.", "spans": [[22, 35, "NAME"], [37, 48, "PHONE"], [50, 87, "ADDRESS"]], "template": "t17"}
+{"text": "Pharmacy note: dispense olanzapine to Muneeb Durrani, CNIC 30007-6462414-2, address 220-F G-10/2, Karachi.", "spans": [[38, 52, "NAME"], [59, 74, "ID"], [84, 105, "ADDRESS"]], "template": "t23"}
+{"text": "Mehwish's mother called from 0309-7239287 asking about the schizophrenia results.", "spans": [[0, 7, "NAME"], [29, 41, "PHONE"]], "template": "t21"}
+{"text": "Amna Chaudhry missed the appointment on July 14, 2022 for major depression follow-up.", "spans": [[0, 13, "NAME"], [40, 53, "DATE"]], "template": "t18"}
+{"text": "Pharmacy note: dispense Acetaminophen to Carola Lindgren, CNIC 999-73-8394, address 950 Torp Ville, Belmont.", "spans": [[41, 56, "NAME"], [63, 74, "ID"], [84, 107, "ADDRESS"]], "template": "t23"}
+{"text": "Pharmacy note: dispense rituximab to Sadia Farooq, CNIC 35334-3245377-9, address Flat 33, Block A, Clifton Block 4, Peshawar.", "spans": [[37, 49, "NAME"], [56, 71, "ID"], [81, 124, "ADDRESS"]], "template": "t23"}
+{"text": "Emergency contact for Muneeb Lodhi: 0334-4552575, 240-B Model Town, Karachi.", "spans": [[22, 34, "NAME"], [36, 48, "PHONE"], [50, 75, "ADDRESS"]], "template": "t17"}
+{"text": "Home address on file: Flat 33, Block G, DHA Phase 5, Quetta.", "spans": [[22, 59, "ADDRESS"]], "template": "t5"}
+{"text": "Nadia Farooq missed the appointment on June 03, 2024 for Parkinson's disease follow-up.", "spans": [[0, 12, "NAME"], [39, 52, "DATE"]], "template": "t18"}
+{"text": "Dr. Arif Mahmood reviewed Noor Durrani's scan on 11 February 2019 and increased the temozolomide dose.", "spans": [[26, 38, "NAME"], [49, 65, "DATE"]], "template": "t14"}
+{"text": "Usman Gillani missed the appointment on 17/01/2020 for migraine follow-up.", "spans": [[0, 13, "NAME"], [40, 50, "DATE"]], "template": "t18"}
+{"text": "We spoke with Zainab on 15/07/2020; she asked us to use +92 342 2601159 from now on.", "spans": [[14, 20, "NAME"], [24, 34, "DATE"], [56, 71, "PHONE"]], "template": "t16"}
+{"text": "The family of Danish can be reached at 0330-7167036 or danish854@gmail.com.", "spans": [[14, 20, "NAME"], [39, 51, "PHONE"], [55, 74, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Shahid on 2022-04-24; she asked us to use 0341-7744281 from now on.", "spans": [[14, 20, "NAME"], [24, 34, "DATE"], [56, 68, "PHONE"]], "template": "t16"}
+{"text": "The family of Ali can be reached at 0312-6721242 or ali72@yahoo.com.", "spans": [[14, 17, "NAME"], [36, 48, "PHONE"], [52, 67, "EMAIL"]], "template": "t6"}
+{"text": "The family of Nadia can be reached at +92 311 2840985 or nadia725@yahoo.com.", "spans": [[14, 19, "NAME"], [38, 53, "PHONE"], [57, 75, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Hassan on 18/10/2023; she asked us to use 03006220729 from now on.", "spans": [[14, 20, "NAME"], [24, 34, "DATE"], [56, 67, "PHONE"]], "template": "t16"}
+{"text": "Noor's mother called from 03005030515 asking about the Hodgkin lymphoma results.", "spans": [[0, 4, "NAME"], [26, 37, "PHONE"]], "template": "t21"}
+{"text": "Hassan Awan missed the appointment on 09 April 2025 for meningioma follow-up.", "spans": [[0, 11, "NAME"], [38, 51, "DATE"]], "template": "t18"}
+{"text": "The recommended dose of levetiracetam is 500 mg twice daily for adults.", "spans": [], "template": "neg"}
+{"text": "Shahid's mother called from 0341-7744281 asking about the Hodgkin lymphoma results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "The family of Janene can be reached at (371) 403-6931 or janene.thiel37@mail.com.", "spans": [[14, 20, "NAME"], [39, 53, "PHONE"], [57, 80, "EMAIL"]], "template": "t6"}
+{"text": "Emergency contact for Sadia Javed: 0343-4017506, Flat 20, Block D, Johar Town, Lahore.", "spans": [[22, 33, "NAME"], [35, 47, "PHONE"], [49, 85, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Zeeshan on 29/05/2023; she asked us to use 03105136993 from now on.", "spans": [[14, 21, "NAME"], [25, 35, "DATE"], [57, 68, "PHONE"]], "template": "t16"}
+{"text": "Home address on file: 265-D Johar Town, Multan.", "spans": [[22, 46, "ADDRESS"]], "template": "t5"}
+{"text": "Pharmacy note: dispense rituximab to Nimra Chaudhry, CNIC 64683-2173540-1, address Flat 35, Block C, Clifton Block 4, Rawalpindi.", "spans": [[37, 51, "NAME"], [58, 73, "ID"], [83, 128, "ADDRESS"]], "template": "t23"}
+{"text": "Home address on file: Flat 26, Block F, Hayatabad, Multan.", "spans": [[22, 57, "ADDRESS"]], "template": "t5"}
+{"text": "Dr. Emily Park reviewed Amna Chaudhry's scan on 2020-09-22 and increased the donepezil dose.", "spans": [[24, 37, "NAME"], [48, 58, "DATE"]], "template": "t14"}
+{"text": "Emergency contact for Nadia Lodhi: 03088512221, House 414, Street 56, I-8/4, Hyderabad.", "spans": [[22, 33, "NAME"], [35, 46, "PHONE"], [48, 86, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Mehwish on 22 August 2020; she asked us to use +92 338 2134862 from now on.", "spans": [[14, 21, "NAME"], [25, 39, "DATE"], [61, 76, "PHONE"]], "template": "t16"}
+{"text": "Pharmacy note: dispense rituximab to Areeba Raza, CNIC 16612-6658196-3, address House 634, Street 37, Cantt, Multan.", "spans": [[37, 48, "NAME"], [55, 70, "ID"], [80, 115, "ADDRESS"]], "template": "t23"}
+{"text": "Sadia's mother called from +92 302 2927345 asking about the meningioma results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "Home address on file: House 283, Street 30, Johar Town, Bahawalpur.", "spans": [[22, 66, "ADDRESS"]], "template": "t5"}
+{"text": "Pharmacy note: dispense temozolomide to Ali Farooq, CNIC 75058-7541806-6, address Flat 10, Block C, Gulshan-e-Iqbal, Gujranwala.", "spans": [[40, 50, "NAME"], [57, 72, "ID"], [82, 127, "ADDRESS"]], "template": "t23"}
+{"text": "The family of Nimra can be reached at +92 304 4704460 or nimra132@yahoo.com.", "spans": [[14, 19, "NAME"], [38, 53, "PHONE"], [57, 75, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: 6-A Model Town, Quetta.", "spans": [[22, 44, "ADDRESS"]], "template": "t5"}
+{"text": "Nadia Javed missed the appointment on August 25, 2019 for Alzheimer's disease follow-up.", "spans": [[0, 11, "NAME"], [38, 53, "DATE"]], "template": "t18"}
+{"text": "Pharmacy note: dispense tamoxifen to Mehwish Gillani, CNIC 42254-4597310-6, address Flat 11, Block C, I-8/4, Faisalabad.", "spans": [[37, 52, "NAME"], [59, 74, "ID"], [84, 119, "ADDRESS"]], "template": "t23"}
+{"text": "Pharmacy note: dispense Acetaminophen to Carola Lindgren, CNIC 999-73-8394, address 950 Torp Ville, Belmont.", "spans": [[41, 56, "NAME"], [63, 74, "ID"], [84, 107, "ADDRESS"]], "template": "t23"}
+{"text": "Sadia Awan missed the appointment on 29/02/2024 for ischemic stroke follow-up.", "spans": [[0, 10, "NAME"], [37, 47, "DATE"]], "template": "t18"}
+{"text": "We spoke with Usman on 25/11/2023; she asked us to use 0337-8158067 from now on.", "spans": [[14, 19, "NAME"], [23, 33, "DATE"], [55, 67, "PHONE"]], "template": "t16"}
+{"text": "Home address on file: 360 Heathcote Branch Apt 75, Beverly.", "spans": [[22, 58, "ADDRESS"]], "template": "t5"}
+{"text": "Emergency contact for Nimra Abbasi: +92 313 4855567, House 702, Street 2, Gulshan-e-Iqbal, Rawalpindi.", "spans": [[22, 34, "NAME"], [36, 51, "PHONE"], [53, 101, "ADDRESS"]], "template": "t17"}
+{"text": "Dr. Sarah Collins reviewed Zeeshan Awan's scan on January 31, 2019 and increased the cisplatin dose.", "spans": [[27, 39, "NAME"], [50, 66, "DATE"]], "template": "t14"}
+{"text": "Pharmacy note: dispense interferon beta to Areeba Abbasi, CNIC 98196-3543909-2, address House 270, Street 14, Bahria Town, Bahawalpur.", "spans": [[43, 56, "NAME"], [63, 78, "ID"], [88, 133, "ADDRESS"]], "template": "t23"}
+{"text": "Olen Eichmann missed the appointment on 26/07/2022 for Medication review due follow-up.", "spans": [[0, 13, "NAME"], [40, 50, "DATE"]], "template": "t18"}
+{"text": "Mehwish's mother called from +92 338 2134862 asking about the schizophrenia results.", "spans": [[0, 7, "NAME"], [29, 44, "PHONE"]], "template": "t21"}
+{"text": "Zainab's mother called from +92 335 5992208 asking about the migraine results.", "spans": [[0, 6, "NAME"], [28, 43, "PHONE"]], "template": "t21"}
+{"text": "Danish Zafar missed the appointment on 17 May 2023 for epilepsy follow-up.", "spans": [[0, 12, "NAME"], [39, 50, "DATE"]], "template": "t18"}
+{"text": "Adnan Zafar missed the appointment on 23 October 2022 for bacterial meningitis follow-up.", "spans": [[0, 11, "NAME"], [38, 53, "DATE"]], "template": "t18"}
+{"text": "Dr. Hina Saleem reviewed Hamza Farooq's scan on 2022-09-06 and increased the temozolomide dose.", "spans": [[25, 37, "NAME"], [48, 58, "DATE"]], "template": "t14"}
+{"text": "The family of Nimra can be reached at +92 313 2365990 or nimra359@hotmail.com.", "spans": [[14, 19, "NAME"], [38, 53, "PHONE"], [57, 77, "EMAIL"]], "template": "t6"}
+{"text": "Emergency contact for Mehwish Lodhi: 0309-7239287, Flat 10, Block C, I-8/4, Peshawar.", "spans": [[22, 35, "NAME"], [37, 49, "PHONE"], [51, 84, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Hamza can be reached at 03367227048 or hamza370@yahoo.com.", "spans": [[14, 19, "NAME"], [38, 49, "PHONE"], [53, 71, "EMAIL"]], "template": "t6"}
+{"text": "The family of Noman can be reached at 0328-4739114 or noman267@gmail.com.", "spans": [[14, 19, "NAME"], [38, 50, "PHONE"], [54, 72, "EMAIL"]], "template": "t6"}
+{"text": "Pharmacy note: dispense donepezil to Amna Chaudhry, CNIC 25496-5820337-7, address House 206, Street 22, Johar Town, Lahore.", "spans": [[37, 50, "NAME"], [57, 72, "ID"], [82, 122, "ADDRESS"]], "template": "t23"}
+{"text": "Emergency contact for Uzma Abbasi: 03499711460, Flat 36, Block F, Hayatabad, Islamabad.", "spans": [[22, 33, "NAME"], [35, 46, "PHONE"], [48, 86, "ADDRESS"]], "template": "t17"}
+{"text": "Hassan's mother called from 03407296746 asking about the Hodgkin lymphoma results.", "spans": [[0, 6, "NAME"], [28, 39, "PHONE"]], "template": "t21"}
+{"text": "Sadia's mother called from +92 341 7385432 asking about the epilepsy results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "Dr. Sarah Collins reviewed Noman Zafar's scan on 09 December 2024 and increased the rituximab dose.", "spans": [[27, 38, "NAME"], [49, 65, "DATE"]], "template": "t14"}
+{"text": "Guillain-Barre syndrome affects the peripheral nerves.", "spans": [], "template": "neg"}
+{"text": "Home address on file: 162-D G-10/2, Hyderabad.", "spans": [[22, 45, "ADDRESS"]], "template": "t5"}
+{"text": "Pharmacy note: dispense temozolomide to Uzma Gillani, CNIC 26337-2731744-7, address Flat 18, Block F, Wapda Town, Sialkot.", "spans": [[40, 52, "NAME"], [59, 74, "ID"], [84, 121, "ADDRESS"]], "template": "t23"}
+{"text": "The family of Danish can be reached at 0304-8805949 or danish676@gmail.com.", "spans": [[14, 20, "NAME"], [39, 51, "PHONE"], [55, 74, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Sadia on 15 April 2019; she asked us to use +92 313 4472192 from now on.", "spans": [[14, 19, "NAME"], [23, 36, "DATE"], [58, 73, "PHONE"]], "template": "t16"}
+{"text": "Emergency contact for Zainab Zafar: 03018035309, 162-D G-10/2, Hyderabad.", "spans": [[22, 34, "NAME"], [36, 47, "PHONE"], [49, 72, "ADDRESS"]], "template": "t17"}
+{"text": "Noman's mother called from +92 332 4966428 asking about the lung cancer results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "Emergency contact for Noman Zafar: 0318-3449323, 102-G DHA Phase 5, Karachi.", "spans": [[22, 33, "NAME"], [35, 47, "PHONE"], [49, 75, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Hassan can be reached at 03473156025 or hassan543@gmail.com.", "spans": [[14, 20, "NAME"], [39, 50, "PHONE"], [54, 73, "EMAIL"]], "template": "t6"}
+{"text": "Usman's mother called from +92 328 1973589 asking about the multiple sclerosis results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "Mehwish Javed missed the appointment on 19/03/2020 for schizophrenia follow-up.", "spans": [[0, 13, "NAME"], [40, 50, "DATE"]], "template": "t18"}
+{"text": "Karine Berge missed the appointment on July 16, 2024 for Medication review due follow-up.", "spans": [[0, 12, "NAME"], [39, 52, "DATE"]], "template": "t18"}
+{"text": "Adnan's mother called from 03204695589 asking about the epilepsy results.", "spans": [[0, 5, "NAME"], [27, 38, "PHONE"]], "template": "t21"}
+{"text": "Emergency contact for Hassan Farooq: 03407296746, Flat 10, Block A, Bahria Town, Bahawalpur.", "spans": [[22, 35, "NAME"], [37, 48, "PHONE"], [50, 91, "ADDRESS"]], "template": "t17"}
+{"text": "Sadia's mother called from +92 313 4472192 asking about the bipolar disorder results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "Pharmacy note: dispense clopidogrel to Hamza Awan, CNIC 26292-4114774-9, address House 369, Street 8, Model Town, Gujranwala.", "spans": [[39, 49, "NAME"], [56, 71, "ID"], [81, 124, "ADDRESS"]], "template": "t23"}
+{"text": "Pharmacy note: dispense lithium to Zeeshan Lodhi, CNIC 63031-5977156-7, address 93-G Clifton Block 4, Sialkot.", "spans": [[35, 48, "NAME"], [55, 70, "ID"], [80, 109, "ADDRESS"]], "template": "t23"}
+{"text": "The family of Lloyd can be reached at (618) 656-6012 or lloyd.jast5@mail.com.", "spans": [[14, 19, "NAME"], [38, 52, "PHONE"], [56, 76, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Zeeshan on 28 February 2023; she asked us to use 03341243538 from now on.", "spans": [[14, 21, "NAME"], [25, 41, "DATE"], [63, 74, "PHONE"]], "template": "t16"}
+{"text": "The family of Shahid can be reached at 0340-6682434 or shahid866@yahoo.com.", "spans": [[14, 20, "NAME"], [39, 51, "PHONE"], [55, 74, "EMAIL"]], "template": "t6"}
+{"text": "Dr. Arif Mahmood reviewed Nimra Lodhi's scan on 24 February 2020 and increased the tamoxifen dose.", "spans": [[26, 37, "NAME"], [48, 64, "DATE"]], "template": "t14"}
+{"text": "Ali's mother called from 0312-6721242 asking about the lung cancer results.", "spans": [[0, 3, "NAME"], [25, 37, "PHONE"]], "template": "t21"}
+{"text": "We spoke with Usman on August 05, 2024; she asked us to use +92 329 3649139 from now on.", "spans": [[14, 19, "NAME"], [23, 38, "DATE"], [60, 75, "PHONE"]], "template": "t16"}
+{"text": "Pharmacy note: dispense Amoxicillin to Janene Thiel, CNIC 999-14-3404, address 1028 Johns Route, Westwood.", "spans": [[39, 51, "NAME"], [58, 69, "ID"], [79, 105, "ADDRESS"]], "template": "t23"}
+{"text": "We spoke with Hassan on 30/01/2019; she asked us to use 03206408789 from now on.", "spans": [[14, 20, "NAME"], [24, 34, "DATE"], [56, 67, "PHONE"]], "template": "t16"}
+{"text": "Pharmacy note: dispense levetiracetam to Sadia Awan, CNIC 26806-6450066-9, address 250-B I-8/4, Bahawalpur.", "spans": [[41, 51, "NAME"], [58, 73, "ID"], [83, 106, "ADDRESS"]], "template": "t23"}
+{"text": "Pharmacy note: dispense interferon beta to Amna Abbasi, CNIC 55971-1890295-4, address 12-D Satellite Town, Karachi.", "spans": [[43, 54, "NAME"], [61, 76, "ID"], [86, 114, "ADDRESS"]], "template": "t23"}
+{"text": "Dr. Kashif Nawaz reviewed Nimra Lodhi's scan on 10/06/2020 and increased the tamoxifen dose.", "spans": [[26, 37, "NAME"], [48, 58, "DATE"]], "template": "t14"}
+{"text": "Dr. Hina Saleem reviewed Zeeshan Farooq's scan on 11 June 2025 and increased the interferon beta dose.", "spans": [[25, 39, "NAME"], [50, 62, "DATE"]], "template": "t14"}
+{"text": "Emergency contact for Muneeb Abbasi: +92 305 3661073, 74-G Model Town, Islamabad.", "spans": [[22, 35, "NAME"], [37, 52, "PHONE"], [54, 80, "ADDRESS"]], "template": "t17"}
+{"text": "Dr. Arif Mahmood reviewed Nimra Zafar's scan on January 04, 2022 and increased the temozolomide dose.", "spans": [[26, 37, "NAME"], [48, 64, "DATE"]], "template": "t14"}
+{"text": "Zainab Javed missed the appointment on 2020-07-13 for Parkinson's disease follow-up.", "spans": [[0, 12, "NAME"], [39, 49, "DATE"]], "template": "t18"}
+{"text": "We spoke with Adnan on 26/12/2021; she asked us to use 03032260399 from now on.", "spans": [[14, 19, "NAME"], [23, 33, "DATE"], [55, 66, "PHONE"]], "template": "t16"}
+{"text": "Dr. Sarah Collins reviewed Noor Durrani's scan on 2020-02-11 and increased the rituximab dose.", "spans": [[27, 39, "NAME"], [50, 60, "DATE"]], "template": "t14"}
+{"text": "Emergency contact for Zeeshan Farooq: 03345847425, 216-C F-7/3, Sialkot.", "spans": [[22, 36, "NAME"], [38, 49, "PHONE"], [51, 71, "ADDRESS"]], "template": "t17"}
+{"text": "Nadia's mother called from 0342-6356682 asking about the acute leukemia results.", "spans": [[0, 5, "NAME"], [27, 39, "PHONE"]], "template": "t21"}
+{"text": "Home address on file: Flat 24, Block C, Hayatabad, Multan.", "spans": [[22, 57, "ADDRESS"]], "template": "t5"}
+{"text": "We spoke with Noman on 08 March 2024; she asked us to use +92 332 4966428 from now on.", "spans": [[14, 19, "NAME"], [23, 36, "DATE"], [58, 73, "PHONE"]], "template": "t16"}
+{"text": "The family of Noor can be reached at 0338-3866056 or noor323@hotmail.com.", "spans": [[14, 18, "NAME"], [37, 49, "PHONE"], [53, 72, "EMAIL"]], "template": "t6"}
+{"text": "Dr. Sarah Collins reviewed Mehwish Raza's scan on July 20, 2019 and increased the olanzapine dose.", "spans": [[27, 39, "NAME"], [50, 63, "DATE"]], "template": "t14"}
+{"text": "Pharmacy note: dispense cisplatin to Amna Chaudhry, CNIC 22682-6749128-5, address Flat 15, Block E, Gulshan-e-Iqbal, Bahawalpur.", "spans": [[37, 50, "NAME"], [57, 72, "ID"], [82, 127, "ADDRESS"]], "template": "t23"}
+{"text": "We spoke with Zainab on June 03, 2022; she asked us to use 03463011764 from now on.", "spans": [[14, 20, "NAME"], [24, 37, "DATE"], [59, 70, "PHONE"]], "template": "t16"}
+{"text": "We spoke with Zeeshan on September 09, 2022; she asked us to use 03105136993 from now on.", "spans": [[14, 21, "NAME"], [25, 43, "DATE"], [65, 76, "PHONE"]], "template": "t16"}
+{"text": "Shahid Abbasi missed the appointment on 10 February 2024 for major depression follow-up.", "spans": [[0, 13, "NAME"], [40, 56, "DATE"]], "template": "t18"}
+{"text": "Emergency contact for Sadia Farooq: 03119925827, Flat 33, Block A, Clifton Block 4, Peshawar.", "spans": [[22, 34, "NAME"], [36, 47, "PHONE"], [49, 92, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Lisette on 28/06/2022; she asked us to use (665) 699-6205 from now on.", "spans": [[14, 21, "NAME"], [25, 35, "DATE"], [57, 71, "PHONE"]], "template": "t16"}
+{"text": "We spoke with Mehwish on 05/05/2022; she asked us to use 0333-6413521 from now on.", "spans": [[14, 21, "NAME"], [25, 35, "DATE"], [57, 69, "PHONE"]], "template": "t16"}
+{"text": "Mehwish's mother called from 03421034192 asking about the glioblastoma results.", "spans": [[0, 7, "NAME"], [29, 40, "PHONE"]], "template": "t21"}
+{"text": "Home address on file: 360 Heathcote Branch Apt 75, Beverly.", "spans": [[22, 58, "ADDRESS"]], "template": "t5"}
+{"text": "Emergency contact for Shahid Raza: 03394822403, 175-G Hayatabad, Karachi.", "spans": [[22, 33, "NAME"], [35, 46, "PHONE"], [48, 72, "ADDRESS"]], "template": "t17"}
+{"text": "Emergency contact for Sadia Farooq: 03119925827, Flat 33, Block A, Clifton Block 4, Peshawar.", "spans": [[22, 34, "NAME"], [36, 47, "PHONE"], [49, 92, "ADDRESS"]], "template": "t17"}
+{"text": "Mercedes Bernier missed the appointment on December 26, 2024 for Chronic sinusitis follow-up.", "spans": [[0, 16, "NAME"], [43, 60, "DATE"]], "template": "t18"}
+{"text": "The family of Hassan can be reached at 0300-4721224 or hassan274@hotmail.com.", "spans": [[14, 20, "NAME"], [39, 51, "PHONE"], [55, 76, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Mehwish on 24/10/2019; she asked us to use 03245996496 from now on.", "spans": [[14, 21, "NAME"], [25, 35, "DATE"], [57, 68, "PHONE"]], "template": "t16"}
+{"text": "Emergency contact for Adnan Durrani: +92 309 2082819, House 309, Street 24, DHA Phase 5, Bahawalpur.", "spans": [[22, 35, "NAME"], [37, 52, "PHONE"], [54, 99, "ADDRESS"]], "template": "t17"}
+{"text": "Ali's mother called from 03037409372 asking about the ischemic stroke results.", "spans": [[0, 3, "NAME"], [25, 36, "PHONE"]], "template": "t21"}
+{"text": "Emergency contact for Ali Durrani: +92 334 4360053, Flat 27, Block E, G-10/2, Quetta.", "spans": [[22, 33, "NAME"], [35, 50, "PHONE"], [52, 84, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Usman on 2025-01-04; she asked us to use +92 329 3649139 from now on.", "spans": [[14, 19, "NAME"], [23, 33, "DATE"], [55, 70, "PHONE"]], "template": "t16"}
+{"text": "Shahid's mother called from 0342-8955105 asking about the Parkinson's disease results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "Dr. Emily Park reviewed Amna Chaudhry's scan on 2020-02-03 and increased the clopidogrel dose.", "spans": [[24, 37, "NAME"], [48, 58, "DATE"]], "template": "t14"}
+{"text": "Willard Erdman missed the appointment on 15 August 2020 for Educated to high school level follow-up.", "spans": [[0, 14, "NAME"], [41, 55, "DATE"]], "template": "t18"}
+{"text": "The family of Marlin can be reached at (732) 778-6734 or marlin.crona92@mail.com.", "spans": [[14, 20, "NAME"], [39, 53, "PHONE"], [57, 80, "EMAIL"]], "template": "t6"}
+{"text": "Emergency contact for Hamza Gillani: 03381030731, 181-C F-7/3, Gujranwala.", "spans": [[22, 35, "NAME"], [37, 48, "PHONE"], [50, 73, "ADDRESS"]], "template": "t17"}
+{"text": "Home address on file: House 750, Street 31, Wapda Town, Islamabad.", "spans": [[22, 65, "ADDRESS"]], "template": "t5"}
+{"text": "Emergency contact for Justine McCullough: (234) 390-4316, 1077 Gerhold Terrace, Brookline.", "spans": [[22, 40, "NAME"], [42, 56, "PHONE"], [58, 89, "ADDRESS"]], "template": "t17"}
+{"text": "Dr. Emily Park reviewed Hamza Lodhi's scan on 21/01/2020 and increased the levodopa dose.", "spans": [[24, 35, "NAME"], [46, 56, "DATE"]], "template": "t14"}
+{"text": "Amna Chaudhry missed the appointment on 27 July 2023 for glioblastoma follow-up.", "spans": [[0, 13, "NAME"], [40, 52, "DATE"]], "template": "t18"}
+{"text": "We spoke with Hassan on November 17, 2021; she asked us to use 0315-3178887 from now on.", "spans": [[14, 20, "NAME"], [24, 41, "DATE"], [63, 75, "PHONE"]], "template": "t16"}
+{"text": "Dr. Arif Mahmood reviewed Kennith Muller's scan on 08/12/2022 and increased the Naproxen dose.", "spans": [[26, 40, "NAME"], [51, 61, "DATE"]], "template": "t14"}
+{"text": "Home address on file: House 283, Street 43, F-7/3, Peshawar.", "spans": [[22, 59, "ADDRESS"]], "template": "t5"}
+{"text": "We spoke with Maxwell on April 26, 2019; she asked us to use (837) 654-5022 from now on.", "spans": [[14, 21, "NAME"], [25, 39, "DATE"], [61, 75, "PHONE"]], "template": "t16"}
+{"text": "Muneeb Gillani missed the appointment on 22/11/2020 for Alzheimer's disease follow-up.", "spans": [[0, 14, "NAME"], [41, 51, "DATE"]], "template": "t18"}
+{"text": "Home address on file: House 481, Street 50, Satellite Town, Hyderabad.", "spans": [[22, 69, "ADDRESS"]], "template": "t5"}
+{"text": "Shahid's mother called from 0323-6724605 asking about the lung cancer results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "We spoke with Noor on June 16, 2019; she asked us to use 03005030515 from now on.", "spans": [[14, 18, "NAME"], [22, 35, "DATE"], [57, 68, "PHONE"]], "template": "t16"}
+{"text": "Sadia's mother called from +92 341 7385432 asking about the epilepsy results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "Hassan Abbasi missed the appointment on 18 May 2023 for migraine follow-up.", "spans": [[0, 13, "NAME"], [40, 51, "DATE"]], "template": "t18"}
+{"text": "Emergency contact for Nimra Zafar: +92 323 5902087, Flat 28, Block C, Johar Town, Islamabad.", "spans": [[22, 33, "NAME"], [35, 50, "PHONE"], [52, 91, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Zeeshan can be reached at 0349-8576966 or zeeshan992@hotmail.com.", "spans": [[14, 21, "NAME"], [40, 52, "PHONE"], [56, 78, "EMAIL"]], "template": "t6"}
+{"text": "Hassan Durrani missed the appointment on 2020-05-20 for schizophrenia follow-up.", "spans": [[0, 14, "NAME"], [41, 51, "DATE"]], "template": "t18"}
+{"text": "The family of Zeeshan can be reached at +92 334 6265598 or zeeshan550@hotmail.com.", "spans": [[14, 21, "NAME"], [40, 55, "PHONE"], [59, 81, "EMAIL"]], "template": "t6"}
+{"text": "Pharmacy note: dispense tamoxifen to Sadia Awan, CNIC 68285-1400329-9, address House 814, Street 16, Johar Town, Rawalpindi.", "spans": [[37, 47, "NAME"], [54, 69, "ID"], [79, 123, "ADDRESS"]], "template": "t23"}
+{"text": "Dr. Arif Mahmood reviewed Danish Lodhi's scan on 04/07/2021 and increased the clopidogrel dose.", "spans": [[26, 38, "NAME"], [49, 59, "DATE"]], "template": "t14"}
+{"text": "We spoke with Hassan on January 31, 2020; she asked us to use 0334-9287711 from now on.", "spans": [[14, 20, "NAME"], [24, 40, "DATE"], [62, 74, "PHONE"]], "template": "t16"}
+{"text": "Home address on file: Flat 21, Block C, Clifton Block 4, Islamabad.", "spans": [[22, 66, "ADDRESS"]], "template": "t5"}
+{"text": "The family of Adnan can be reached at +92 310 2311523 or adnan151@gmail.com.", "spans": [[14, 19, "NAME"], [38, 53, "PHONE"], [57, 75, "EMAIL"]], "template": "t6"}
+{"text": "Sadia Gillani missed the appointment on 17/12/2022 for ischemic stroke follow-up.", "spans": [[0, 13, "NAME"], [40, 50, "DATE"]], "template": "t18"}
+{"text": "Muneeb Durrani missed the appointment on 12 May 2023 for lung cancer follow-up.", "spans": [[0, 14, "NAME"], [41, 52, "DATE"]], "template": "t18"}
+{"text": "Sadia Raza missed the appointment on 24/04/2021 for acute leukemia follow-up.", "spans": [[0, 10, "NAME"], [37, 47, "DATE"]], "template": "t18"}
+{"text": "The family of Hassan can be reached at 0301-9258828 or hassan753@hotmail.com.", "spans": [[14, 20, "NAME"], [39, 51, "PHONE"], [55, 76, "EMAIL"]], "template": "t6"}
+{"text": "Emergency contact for Shahid Javed: +92 324 8073233, House 419, Street 10, F-7/3, Karachi.", "spans": [[22, 34, "NAME"], [36, 51, "PHONE"], [53, 89, "ADDRESS"]], "template": "t17"}
+{"text": "Dr. Kashif Nawaz reviewed Ali Javed's scan on November 19, 2023 and increased the imatinib dose.", "spans": [[26, 35, "NAME"], [46, 63, "DATE"]], "template": "t14"}
+{"text": "Home address on file: Flat 15, Block D, Cantt, Gujranwala.", "spans": [[22, 57, "ADDRESS"]], "template": "t5"}
+{"text": "Adnan's mother called from +92 309 2082819 asking about the epilepsy results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "The family of Sana can be reached at +92 342 2272312 or sana113@gmail.com.", "spans": [[14, 18, "NAME"], [37, 52, "PHONE"], [56, 73, "EMAIL"]], "template": "t6"}
+{"text": "Emergency contact for Hamza Awan: 03012671502, House 369, Street 8, Model Town, Gujranwala.", "spans": [[22, 32, "NAME"], [34, 45, "PHONE"], [47, 90, "ADDRESS"]], "template": "t17"}
+{"text": "Emergency contact for Elicia McKenzie: (624) 309-3765, 235 Smitham Underpass, Beverly.", "spans": [[22, 37, "NAME"], [39, 53, "PHONE"], [55, 85, "ADDRESS"]], "template": "t17"}
+{"text": "Pharmacy note: dispense levetiracetam to Nadia Lodhi, CNIC 14536-9015309-7, address House 414, Street 56, I-8/4, Hyderabad.", "spans": [[41, 52, "NAME"], [59, 74, "ID"], [84, 122, "ADDRESS"]], "template": "t23"}
+{"text": "Emergency contact for Sana Lodhi: 0325-4328247, 63-G Wapda Town, Lahore.", "spans": [[22, 32, "NAME"], [34, 46, "PHONE"], [48, 71, "ADDRESS"]], "template": "t17"}
+{"text": "Pharmacy note: dispense sodium to Reginald Treutel, CNIC 999-43-8772, address 1036 Mante Drive Unit 58, Stoughton.", "spans": [[34, 50, "NAME"], [57, 68, "ID"], [78, 113, "ADDRESS"]], "template": "t23"}
+{"text": "Pharmacy note: dispense cisplatin to Hassan Durrani, CNIC 50619-6056827-6, address 261-C Wapda Town, Rawalpindi.", "spans": [[37, 51, "NAME"], [58, 73, "ID"], [83, 111, "ADDRESS"]], "template": "t23"}
+{"text": "Hassan Abbasi missed the appointment on 08/06/2024 for glioblastoma follow-up.", "spans": [[0, 13, "NAME"], [40, 50, "DATE"]], "template": "t18"}
+{"text": "Dr. Kashif Nawaz reviewed Amna Chaudhry's scan on 03 September 2021 and increased the cisplatin dose.", "spans": [[26, 39, "NAME"], [50, 67, "DATE"]], "template": "t14"}
+{"text": "Dr. Kashif Nawaz reviewed Mehwish Raza's scan on 16/03/2025 and increased the olanzapine dose.", "spans": [[26, 38, "NAME"], [49, 59, "DATE"]], "template": "t14"}
+{"text": "Dr. Arif Mahmood reviewed Usman Javed's scan on April 23, 2023 and increased the clopidogrel dose.", "spans": [[26, 37, "NAME"], [48, 62, "DATE"]], "template": "t14"}
+{"text": "Pharmacy note: dispense sumatriptan to Nimra Zafar, CNIC 81832-8528772-3, address Flat 28, Block C, Johar Town, Islamabad.", "spans": [[39, 50, "NAME"], [57, 72, "ID"], [82, 121, "ADDRESS"]], "template": "t23"}
+{"text": "The family of Noman can be reached at 03327786764 or noman647@hotmail.com.", "spans": [[14, 19, "NAME"], [38, 49, "PHONE"], [53, 73, "EMAIL"]], "template": "t6"}
+{"text": "Emergency contact for Danish Gillani: 0301-7976195, 299-D Hayatabad, Hyderabad.", "spans": [[22, 36, "NAME"], [38, 50, "PHONE"], [52, 78, "ADDRESS"]], "template": "t17"}
+{"text": "Emergency contact for Nimra Zafar: +92 313 2365990, House 230, Street 24, Wapda Town, Sialkot.", "spans": [[22, 33, "NAME"], [35, 50, "PHONE"], [52, 93, "ADDRESS"]], "template": "t17"}
+{"text": "Home address on file: 56-B Clifton Block 4, Bahawalpur.", "spans": [[22, 54, "ADDRESS"]], "template": "t5"}
+{"text": "Home address on file: House 270, Street 14, Bahria Town, Bahawalpur.", "spans": [[22, 67, "ADDRESS"]], "template": "t5"}
+{"text": "Dr. Sarah Collins reviewed Shahid Farooq's scan on October 25, 2020 and increased the imatinib dose.", "spans": [[27, 40, "NAME"], [51, 67, "DATE"]], "template": "t14"}
+{"text": "Emergency contact for Zainab Chaudhry: +92 342 2601159, House 53, Street 40, Wapda Town, Bahawalpur.", "spans": [[22, 37, "NAME"], [39, 54, "PHONE"], [56, 99, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Shahid can be reached at 03394822403 or shahid515@yahoo.com.", "spans": [[14, 20, "NAME"], [39, 50, "PHONE"], [54, 73, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Amna on November 19, 2020; she asked us to use +92 315 7846028 from now on.", "spans": [[14, 18, "NAME"], [22, 39, "DATE"], [61, 76, "PHONE"]], "template": "t16"}
+{"text": "Dr. Kashif Nawaz reviewed Nadia Farooq's scan on March 26, 2021 and increased the clopidogrel dose.", "spans": [[26, 38, "NAME"], [49, 63, "DATE"]], "template": "t14"}
+{"text": "Home address on file: 265-B Model Town, Sialkot.", "spans": [[22, 47, "ADDRESS"]], "template": "t5"}
+{"text": "Hamza's mother called from 0325-5404367 asking about the Alzheimer's disease results.", "spans": [[0, 5, "NAME"], [27, 39, "PHONE"]], "template": "t21"}
+{"text": "We spoke with Usman on December 05, 2024; she asked us to use 03275468558 from now on.", "spans": [[14, 19, "NAME"], [23, 40, "DATE"], [62, 73, "PHONE"]], "template": "t16"}
+{"text": "We spoke with Usman on March 02, 2025; she asked us to use 03075118216 from now on.", "spans": [[14, 19, "NAME"], [23, 37, "DATE"], [59, 70, "PHONE"]], "template": "t16"}
+{"text": "Dr. Emily Park reviewed Mercedes Bernier's scan on 27/02/2022 and increased the Etonogestrel dose.", "spans": [[24, 40, "NAME"], [51, 61, "DATE"]], "template": "t14"}
+{"text": "The family of Zainab can be reached at +92 344 4999385 or zainab62@gmail.com.", "spans": [[14, 20, "NAME"], [39, 54, "PHONE"], [58, 76, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: Flat 6, Block F, Bahria Town, Gujranwala.", "spans": [[22, 62, "ADDRESS"]], "template": "t5"}
+{"text": "Amna's mother called from +92 315 7846028 asking about the breast cancer results.", "spans": [[0, 4, "NAME"], [26, 41, "PHONE"]], "template": "t21"}
+{"text": "Pharmacy note: dispense clopidogrel to Nimra Chaudhry, CNIC 33604-9971710-5, address House 879, Street 8, DHA Phase 5, Hyderabad.", "spans": [[39, 53, "NAME"], [60, 75, "ID"], [85, 128, "ADDRESS"]], "template": "t23"}
+{"text": "Noman Javed missed the appointment on 2020-05-13 for major depression follow-up.", "spans": [[0, 11, "NAME"], [38, 48, "DATE"]], "template": "t18"}
+{"text": "Home address on file: 80-F Gulberg III, Multan.", "spans": [[22, 46, "ADDRESS"]], "template": "t5"}
+{"text": "Nimra Chaudhry missed the appointment on 12 February 2019 for epilepsy follow-up.", "spans": [[0, 14, "NAME"], [41, 57, "DATE"]], "template": "t18"}
+{"text": "Pharmacy note: dispense Vitamin to Domingo Hayes, CNIC 999-45-5549, address 746 Ziemann Street, Hinsdale.", "spans": [[35, 48, "NAME"], [55, 66, "ID"], [76, 104, "ADDRESS"]], "template": "t23"}
+{"text": "Dr. Hina Saleem reviewed Usman Farooq's scan on 25/03/2022 and increased the cisplatin dose.", "spans": [[25, 37, "NAME"], [48, 58, "DATE"]], "template": "t14"}
+{"text": "Danish Awan missed the appointment on February 07, 2024 for ischemic stroke follow-up.", "spans": [[0, 11, "NAME"], [38, 55, "DATE"]], "template": "t18"}
+{"text": "We spoke with Hamza on 04 September 2022; she asked us to use 03367227048 from now on.", "spans": [[14, 19, "NAME"], [23, 40, "DATE"], [62, 73, "PHONE"]], "template": "t16"}
+{"text": "Dr. Hina Saleem reviewed Hassan Durrani's scan on October 01, 2020 and increased the cisplatin dose.", "spans": [[25, 39, "NAME"], [50, 66, "DATE"]], "template": "t14"}
+{"text": "Emergency contact for Hamza Raza: 0317-5007940, Flat 3, Block B, Hayatabad, Karachi.", "spans": [[22, 32, "NAME"], [34, 46, "PHONE"], [48, 83, "ADDRESS"]], "template": "t17"}
+{"text": "Noor Abbasi missed the appointment on 2020-11-28 for epilepsy follow-up.", "spans": [[0, 11, "NAME"], [38, 48, "DATE"]], "template": "t18"}
+{"text": "Pharmacy note: dispense cisplatin to Amna Chaudhry, CNIC 78232-6886424-8, address Flat 31, Block F, Satellite Town, Peshawar.", "spans": [[37, 50, "NAME"], [57, 72, "ID"], [82, 124, "ADDRESS"]], "template": "t23"}
+{"text": "Emergency contact for Nadia Lodhi: 03088512221, House 414, Street 56, I-8/4, Hyderabad.", "spans": [[22, 33, "NAME"], [35, 46, "PHONE"], [48, 86, "ADDRESS"]], "template": "t17"}
+{"text": "Dr. Kashif Nawaz reviewed Noman Abbasi's scan on 2024-09-20 and increased the temozolomide dose.", "spans": [[26, 38, "NAME"], [49, 59, "DATE"]], "template": "t14"}
+{"text": "Dr. Sarah Collins reviewed Muneeb Raza's scan on August 14, 2020 and increased the lithium dose.", "spans": [[27, 38, "NAME"], [49, 64, "DATE"]], "template": "t14"}
+{"text": "Dr. Emily Park reviewed Nimra Chaudhry's scan on October 11, 2019 and increased the rituximab dose.", "spans": [[24, 38, "NAME"], [49, 65, "DATE"]], "template": "t14"}
+{"text": "Home address on file: Flat 17, Block C, Bahria Town, Bahawalpur.", "spans": [[22, 63, "ADDRESS"]], "template": "t5"}
+{"text": "Pharmacy note: dispense donepezil to Ali Awan, CNIC 78747-1438570-9, address 256-E G-10/2, Karachi.", "spans": [[37, 45, "NAME"], [52, 67, "ID"], [77, 98, "ADDRESS"]], "template": "t23"}
+{"text": "Emergency contact for Ali Raza: 0339-6298133, House 95, Street 41, Satellite Town, Faisalabad.", "spans": [[22, 30, "NAME"], [32, 44, "PHONE"], [46, 93, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Reginald on 2020-08-10; she asked us to use (757) 304-5085 from now on.", "spans": [[14, 22, "NAME"], [26, 36, "DATE"], [58, 72, "PHONE"]], "template": "t16"}
+{"text": "Dr. Sarah Collins reviewed Zeeshan Raza's scan on 11 October 2023 and increased the levetiracetam dose.", "spans": [[27, 39, "NAME"], [50, 65, "DATE"]], "template": "t14"}
+{"text": "Pharmacy note: dispense sodium to Reginald Treutel, CNIC 999-43-8772, address 1036 Mante Drive Unit 58, Stoughton.", "spans": [[34, 50, "NAME"], [57, 68, "ID"], [78, 113, "ADDRESS"]], "template": "t23"}
+{"text": "Home address on file: 100-G G-10/2, Karachi.", "spans": [[22, 43, "ADDRESS"]], "template": "t5"}
+{"text": "The National Cancer Institute helpline is 1-800-422-6237.", "spans": [], "template": "neg"}
+{"text": "The recommended dose of levetiracetam is 500 mg twice daily for adults.", "spans": [], "template": "neg"}
+{"text": "Pharmacy note: dispense lithium to Ali Durrani, CNIC 31601-6235416-8, address 182-C Hayatabad, Lahore.", "spans": [[35, 46, "NAME"], [53, 68, "ID"], [78, 101, "ADDRESS"]], "template": "t23"}
+{"text": "Dr. Hina Saleem reviewed Sana Durrani's scan on 22/12/2024 and increased the levodopa dose.", "spans": [[25, 37, "NAME"], [48, 58, "DATE"]], "template": "t14"}
+{"text": "Home address on file: House 290, Street 36, G-10/2, Islamabad.", "spans": [[22, 61, "ADDRESS"]], "template": "t5"}
+{"text": "Home address on file: Flat 33, Block A, Wapda Town, Multan.", "spans": [[22, 58, "ADDRESS"]], "template": "t5"}
+{"text": "Ali's mother called from +92 340 4170813 asking about the bacterial meningitis results.", "spans": [[0, 3, "NAME"], [25, 40, "PHONE"]], "template": "t21"}
+{"text": "Home address on file: 93-G Clifton Block 4, Sialkot.", "spans": [[22, 51, "ADDRESS"]], "template": "t5"}
+{"text": "Pharmacy note: dispense clopidogrel to Sadia Abbasi, CNIC 12389-1265564-5, address Flat 12, Block G, F-7/3, Rawalpindi.", "spans": [[39, 51, "NAME"], [58, 73, "ID"], [83, 118, "ADDRESS"]], "template": "t23"}
+{"text": "Home address on file: Flat 22, Block G, Cantt, Islamabad.", "spans": [[22, 56, "ADDRESS"]], "template": "t5"}
+{"text": "The National Cancer Institute helpline is 1-800-422-6237.", "spans": [], "template": "neg"}
+{"text": "Home address on file: House 284, Street 52, Satellite Town, Faisalabad.", "spans": [[22, 70, "ADDRESS"]], "template": "t5"}
+{"text": "Shahid Chaudhry missed the appointment on 10 April 2019 for Parkinson's disease follow-up.", "spans": [[0, 15, "NAME"], [42, 55, "DATE"]], "template": "t18"}
+{"text": "Pharmacy note: dispense temozolomide to Ali Durrani, CNIC 98206-6897754-2, address House 714, Street 32, Model Town, Faisalabad.", "spans": [[40, 51, "NAME"], [58, 73, "ID"], [83, 127, "ADDRESS"]], "template": "t23"}
+{"text": "The family of Noor can be reached at 0304-4051820 or noor896@hotmail.com.", "spans": [[14, 18, "NAME"], [37, 49, "PHONE"], [53, 72, "EMAIL"]], "template": "t6"}
+{"text": "Esteban Amador missed the appointment on 27 August 2024 for Serving in military service follow-up.", "spans": [[0, 14, "NAME"], [41, 55, "DATE"]], "template": "t18"}
+{"text": "We spoke with Muneeb on 23 June 2022; she asked us to use 0340-6579511 from now on.", "spans": [[14, 20, "NAME"], [24, 36, "DATE"], [58, 70, "PHONE"]], "template": "t16"}
+{"text": "Dr. Arif Mahmood reviewed Adnan Chaudhry's scan on 2023-03-23 and increased the interferon beta dose.", "spans": [[26, 40, "NAME"], [51, 61, "DATE"]], "template": "t14"}
+{"text": "Dr. Sarah Collins reviewed Areeba Raza's scan on 14 June 2022 and increased the rituximab dose.", "spans": [[27, 38, "NAME"], [49, 61, "DATE"]], "template": "t14"}
+{"text": "Emergency contact for Mehwish Chaudhry: 03421034192, House 88, Street 32, F-7/3, Quetta.", "spans": [[22, 38, "NAME"], [40, 51, "PHONE"], [53, 87, "ADDRESS"]], "template": "t17"}
+{"text": "Pharmacy note: dispense interferon beta to Shahid Javed, CNIC 65066-9993678-8, address House 419, Street 10, F-7/3, Karachi.", "spans": [[43, 55, "NAME"], [62, 77, "ID"], [87, 123, "ADDRESS"]], "template": "t23"}
+{"text": "The recommended dose of levetiracetam is 500 mg twice daily for adults.", "spans": [], "template": "neg"}
+{"text": "Patients should bring their previous reports to the clinic.", "spans": [], "template": "neg"}
+{"text": "We spoke with Usman on 23/12/2024; she asked us to use 0328-5015307 from now on.", "spans": [[14, 19, "NAME"], [23, 33, "DATE"], [55, 67, "PHONE"]], "template": "t16"}
+{"text": "We spoke with Usman on June 19, 2019; she asked us to use 0308-7945088 from now on.", "spans": [[14, 19, "NAME"], [23, 36, "DATE"], [58, 70, "PHONE"]], "template": "t16"}
+{"text": "Zainab's mother called from +92 316 3722564 asking about the lung cancer results.", "spans": [[0, 6, "NAME"], [28, 43, "PHONE"]], "template": "t21"}
+{"text": "Dr. Emily Park reviewed Mehwish Gillani's scan on May 19, 2025 and increased the tamoxifen dose.", "spans": [[24, 39, "NAME"], [50, 62, "DATE"]], "template": "t14"}
+{"text": "Noman's mother called from 0318-3449323 asking about the glioblastoma results.", "spans": [[0, 5, "NAME"], [27, 39, "PHONE"]], "template": "t21"}
+{"text": "The family of Sadia can be reached at +92 328 2495199 or sadia241@yahoo.com.", "spans": [[14, 19, "NAME"], [38, 53, "PHONE"], [57, 75, "EMAIL"]], "template": "t6"}
+{"text": "The family of Adnan can be reached at +92 309 2082819 or adnan494@yahoo.com.", "spans": [[14, 19, "NAME"], [38, 53, "PHONE"], [57, 75, "EMAIL"]], "template": "t6"}
+{"text": "Guillain-Barre syndrome affects the peripheral nerves.", "spans": [], "template": "neg"}
+{"text": "Pharmacy note: dispense lithium to Danish Awan, CNIC 11242-2479936-7, address Flat 35, Block C, Satellite Town, Faisalabad.", "spans": [[35, 46, "NAME"], [53, 68, "ID"], [78, 122, "ADDRESS"]], "template": "t23"}
+{"text": "Adnan's mother called from +92 326 3206162 asking about the lung cancer results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "Pharmacy note: dispense sodium to Vallie Boyle, CNIC 999-25-7877, address 833 Wintheiser Parade Suite 77, Worcester.", "spans": [[34, 46, "NAME"], [53, 64, "ID"], [74, 115, "ADDRESS"]], "template": "t23"}
+{"text": "Sana Abbasi missed the appointment on September 28, 2024 for migraine follow-up.", "spans": [[0, 11, "NAME"], [38, 56, "DATE"]], "template": "t18"}
+{"text": "Emergency contact for Hamza Abbasi: 0349-5828892, Flat 6, Block C, Hayatabad, Karachi.", "spans": [[22, 34, "NAME"], [36, 48, "PHONE"], [50, 85, "ADDRESS"]], "template": "t17"}
+{"text": "Shahid's mother called from 0342-8725768 asking about the meningioma results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "Home address on file: Flat 22, Block B, DHA Phase 5, Lahore.", "spans": [[22, 59, "ADDRESS"]], "template": "t5"}
+{"text": "Home address on file: Flat 9, Block A, Wapda Town, Hyderabad.", "spans": [[22, 60, "ADDRESS"]], "template": "t5"}
+{"text": "Emergency contact for Areeba Gillani: +92 309 9691984, Flat 6, Block G, Wapda Town, Peshawar.", "spans": [[22, 36, "NAME"], [38, 53, "PHONE"], [55, 92, "ADDRESS"]], "template": "t17"}
+{"text": "Emergency contact for Esteban Amador: (677) 559-7230, 722 Gislason Highlands Unit 66, Southwick.", "spans": [[22, 36, "NAME"], [38, 52, "PHONE"], [54, 95, "ADDRESS"]], "template": "t17"}
+{"text": "Emergency contact for Danish Abbasi: +92 336 4333918, House 302, Street 2, I-8/4, Gujranwala.", "spans": [[22, 35, "NAME"], [37, 52, "PHONE"], [54, 92, "ADDRESS"]], "template": "t17"}
+{"text": "Pharmacy note: dispense lithium to Muneeb Raza, CNIC 71541-7840706-4, address House 532, Street 27, Hayatabad, Rawalpindi.", "spans": [[35, 46, "NAME"], [53, 68, "ID"], [78, 121, "ADDRESS"]], "template": "t23"}
+{"text": "Pharmacy note: dispense lithium to Mehwish Durrani, CNIC 69915-3560967-4, address 117-F G-10/2, Karachi.", "spans": [[35, 50, "NAME"], [57, 72, "ID"], [82, 103, "ADDRESS"]], "template": "t23"}
+{"text": "Emergency contact for Hassan Abbasi: 0304-9583078, House 40, Street 53, Satellite Town, Bahawalpur.", "spans": [[22, 35, "NAME"], [37, 49, "PHONE"], [51, 98, "ADDRESS"]], "template": "t17"}
+{"text": "Pharmacy note: dispense levodopa to Noor Abbasi, CNIC 89536-2071793-3, address 46-G Satellite Town, Sialkot.", "spans": [[36, 47, "NAME"], [54, 69, "ID"], [79, 107, "ADDRESS"]], "template": "t23"}
+{"text": "The family of Amna can be reached at 0343-7675268 or amna31@gmail.com.", "spans": [[14, 18, "NAME"], [37, 49, "PHONE"], [53, 69, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: House 169, Street 20, Clifton Block 4, Bahawalpur.", "spans": [[22, 71, "ADDRESS"]], "template": "t5"}
+{"text": "Usman's mother called from +92 337 6219144 asking about the epilepsy results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "Dr. Sarah Collins reviewed Sana Chaudhry's scan on September 04, 2021 and increased the imatinib dose.", "spans": [[27, 40, "NAME"], [51, 69, "DATE"]], "template": "t14"}
+{"text": "Home address on file: Flat 25, Block F, F-7/3, Gujranwala.", "spans": [[22, 57, "ADDRESS"]], "template": "t5"}
+{"text": "Pharmacy note: dispense levodopa to Sana Durrani, CNIC 15846-3738608-8, address House 255, Street 49, F-7/3, Multan.", "spans": [[36, 48, "NAME"], [55, 70, "ID"], [80, 115, "ADDRESS"]], "template": "t23"}
+{"text": "Emergency contact for Danish Zafar: +92 346 7577705, Flat 32, Block A, G-10/2, Sialkot.", "spans": [[22, 34, "NAME"], [36, 51, "PHONE"], [53, 86, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Mehwish on 11 October 2021; she asked us to use +92 304 1109454 from now on.", "spans": [[14, 21, "NAME"], [25, 40, "DATE"], [62, 77, "PHONE"]], "template": "t16"}
+{"text": "Dr. Arif Mahmood reviewed Zainab Awan's scan on 2019-07-03 and increased the interferon beta dose.", "spans": [[26, 37, "NAME"], [48, 58, "DATE"]], "template": "t14"}
+{"text": "Shahid's mother called from 0340-6682434 asking about the Alzheimer's disease results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "We spoke with Muneeb on 27 December 2019; she asked us to use +92 305 3661073 from now on.", "spans": [[14, 20, "NAME"], [24, 40, "DATE"], [62, 77, "PHONE"]], "template": "t16"}
+{"text": "Hamza Raza missed the appointment on 2025-01-15 for Alzheimer's disease follow-up.", "spans": [[0, 10, "NAME"], [37, 47, "DATE"]], "template": "t18"}
+{"text": "Sana's mother called from +92 338 8438011 asking about the multiple sclerosis results.", "spans": [[0, 4, "NAME"], [26, 41, "PHONE"]], "template": "t21"}
+{"text": "Zeeshan Durrani missed the appointment on 2024-11-17 for ischemic stroke follow-up.", "spans": [[0, 15, "NAME"], [42, 52, "DATE"]], "template": "t18"}
+{"text": "We spoke with Sana on 01/04/2019; she asked us to use +92 342 2272312 from now on.", "spans": [[14, 18, "NAME"], [22, 32, "DATE"], [54, 69, "PHONE"]], "template": "t16"}
+{"text": "The National Cancer Institute helpline is 1-800-422-6237.", "spans": [], "template": "neg"}
+{"text": "Emergency contact for Uzma Gillani: 03143996511, Flat 18, Block F, Wapda Town, Sialkot.", "spans": [[22, 34, "NAME"], [36, 47, "PHONE"], [49, 86, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Sadia can be reached at +92 328 2495199 or sadia241@yahoo.com.", "spans": [[14, 19, "NAME"], [38, 53, "PHONE"], [57, 75, "EMAIL"]], "template": "t6"}
+{"text": "Dr. Hina Saleem reviewed Zeeshan Durrani's scan on 12/10/2020 and increased the donepezil dose.", "spans": [[25, 40, "NAME"], [51, 61, "DATE"]], "template": "t14"}
+{"text": "Pharmacy note: dispense sertraline to Mehwish Javed, CNIC 48296-2354485-6, address Flat 9, Block C, I-8/4, Bahawalpur.", "spans": [[38, 51, "NAME"], [58, 73, "ID"], [83, 117, "ADDRESS"]], "template": "t23"}
+{"text": "The family of Mehwish can be reached at +92 344 2832171 or mehwish160@yahoo.com.", "spans": [[14, 21, "NAME"], [40, 55, "PHONE"], [59, 79, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: 93-G Clifton Block 4, Sialkot.", "spans": [[22, 51, "ADDRESS"]], "template": "t5"}
+{"text": "Pharmacy note: dispense levetiracetam to Danish Lodhi, CNIC 80526-3756217-1, address Flat 3, Block B, I-8/4, Rawalpindi.", "spans": [[41, 53, "NAME"], [60, 75, "ID"], [85, 119, "ADDRESS"]], "template": "t23"}
+{"text": "Home address on file: 931 Schiller Wynd Unit 20, Dartmouth.", "spans": [[22, 58, "ADDRESS"]], "template": "t5"}
+{"text": "Ali's mother called from +92 340 4170813 asking about the bacterial meningitis results.", "spans": [[0, 3, "NAME"], [25, 40, "PHONE"]], "template": "t21"}
+{"text": "Areeba's mother called from 03403737560 asking about the bacterial meningitis results.", "spans": [[0, 6, "NAME"], [28, 39, "PHONE"]], "template": "t21"}
+{"text": "Dr. Emily Park reviewed Usman Raza's scan on 17/04/2025 and increased the rituximab dose.", "spans": [[24, 34, "NAME"], [45, 55, "DATE"]], "template": "t14"}
+{"text": "Dr. Sarah Collins reviewed Shahid Lodhi's scan on 08/01/2021 and increased the olanzapine dose.", "spans": [[27, 39, "NAME"], [50, 60, "DATE"]], "template": "t14"}
+{"text": "We spoke with Sadia on 2019-01-17; she asked us to use +92 337 4734491 from now on.", "spans": [[14, 19, "NAME"], [23, 33, "DATE"], [55, 70, "PHONE"]], "template": "t16"}
+{"text": "We spoke with Adnan on 28/11/2023; she asked us to use 03204695589 from now on.", "spans": [[14, 19, "NAME"], [23, 33, "DATE"], [55, 66, "PHONE"]], "template": "t16"}
+{"text": "Guillain-Barre syndrome affects the peripheral nerves.", "spans": [], "template": "neg"}
+{"text": "Mehwish's mother called from 03245996496 asking about the bacterial meningitis results.", "spans": [[0, 7, "NAME"], [29, 40, "PHONE"]], "template": "t21"}
+{"text": "Emergency contact for Sadia Durrani: 0318-5129693, Flat 12, Block G, G-10/2, Lahore.", "spans": [[22, 35, "NAME"], [37, 49, "PHONE"], [51, 83, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Areeba on 26/06/2025; she asked us to use 0328-4179228 from now on.", "spans": [[14, 20, "NAME"], [24, 34, "DATE"], [56, 68, "PHONE"]], "template": "t16"}
+{"text": "Emergency contact for Muneeb Durrani: 03226946022, 160-A I-8/4, Quetta.", "spans": [[22, 36, "NAME"], [38, 49, "PHONE"], [51, 70, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Ali can be reached at 0339-6298133 or ali519@hotmail.com.", "spans": [[14, 17, "NAME"], [36, 48, "PHONE"], [52, 70, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: 850 Miller Key Suite 90, Wareham.", "spans": [[22, 54, "ADDRESS"]], "template": "t5"}
+{"text": "Pharmacy note: dispense sodium to Reginald Treutel, CNIC 999-43-8772, address 1036 Mante Drive Unit 58, Stoughton.", "spans": [[34, 50, "NAME"], [57, 68, "ID"], [78, 113, "ADDRESS"]], "template": "t23"}
+{"text": "Dr. Hina Saleem reviewed Mehwish Awan's scan on 2019-10-18 and increased the rituximab dose.", "spans": [[25, 37, "NAME"], [48, 58, "DATE"]], "template": "t14"}
+{"text": "Shahid's mother called from 0330-8945695 asking about the breast cancer results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "Hamza Awan missed the appointment on 2021-05-13 for meningioma follow-up.", "spans": [[0, 10, "NAME"], [37, 47, "DATE"]], "template": "t18"}
+{"text": "The family of Amna can be reached at 0343-7675268 or amna31@gmail.com.", "spans": [[14, 18, "NAME"], [37, 49, "PHONE"], [53, 69, "EMAIL"]], "template": "t6"}
+{"text": "Emergency contact for Karine Berge: (762) 714-6919, 1016 Casper Divide, Groveland.", "spans": [[22, 34, "NAME"], [36, 50, "PHONE"], [52, 81, "ADDRESS"]], "template": "t17"}
+{"text": "Pharmacy note: dispense donepezil to Ali Awan, CNIC 40863-6771992-6, address House 271, Street 58, I-8/4, Faisalabad.", "spans": [[37, 45, "NAME"], [52, 67, "ID"], [77, 116, "ADDRESS"]], "template": "t23"}
+{"text": "Home address on file: 133-F Johar Town, Bahawalpur.", "spans": [[22, 50, "ADDRESS"]], "template": "t5"}
+{"text": "The family of Elicia can be reached at (624) 309-3765 or elicia.mckenzie48@mail.com.", "spans": [[14, 20, "NAME"], [39, 53, "PHONE"], [57, 83, "EMAIL"]], "template": "t6"}
+{"text": "Emergency contact for Areeba Raza: 03093790330, House 898, Street 4, Gulshan-e-Iqbal, Hyderabad.", "spans": [[22, 33, "NAME"], [35, 46, "PHONE"], [48, 95, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Shahid can be reached at 03034210155 or shahid320@hotmail.com.", "spans": [[14, 20, "NAME"], [39, 50, "PHONE"], [54, 75, "EMAIL"]], "template": "t6"}
+{"text": "Pharmacy note: dispense rituximab to Nimra Awan, CNIC 90801-4912370-1, address 133-G Wapda Town, Multan.", "spans": [[37, 47, "NAME"], [54, 69, "ID"], [79, 103, "ADDRESS"]], "template": "t23"}
+{"text": "Dr. Emily Park reviewed Amna Zafar's scan on 05 June 2024 and increased the temozolomide dose.", "spans": [[24, 34, "NAME"], [45, 57, "DATE"]], "template": "t14"}
+{"text": "We spoke with Adnan on 2023-11-15; she asked us to use 03204695589 from now on.", "spans": [[14, 19, "NAME"], [23, 33, "DATE"], [55, 66, "PHONE"]], "template": "t16"}
+{"text": "Pharmacy note: dispense Nitroglycerin to Kieth Schaden, CNIC 999-40-5184, address 726 Lubowitz Row Unit 1, Chelsea.", "spans": [[41, 54, "NAME"], [61, 72, "ID"], [82, 114, "ADDRESS"]], "template": "t23"}
+{"text": "We spoke with Sana on 2019-09-13; she asked us to use +92 342 2272312 from now on.", "spans": [[14, 18, "NAME"], [22, 32, "DATE"], [54, 69, "PHONE"]], "template": "t16"}
+{"text": "Pharmacy note: dispense donepezil to Zeeshan Durrani, CNIC 92427-3770325-8, address Flat 14, Block D, Hayatabad, Bahawalpur.", "spans": [[37, 52, "NAME"], [59, 74, "ID"], [84, 123, "ADDRESS"]], "template": "t23"}
+{"text": "Home address on file: House 270, Street 14, Bahria Town, Bahawalpur.", "spans": [[22, 67, "ADDRESS"]], "template": "t5"}
+{"text": "Dr. Kashif Nawaz reviewed Ali Durrani's scan on 04 April 2023 and increased the lithium dose.", "spans": [[26, 37, "NAME"], [48, 61, "DATE"]], "template": "t14"}
+{"text": "Shahid Lodhi missed the appointment on 30/10/2024 for lung cancer follow-up.", "spans": [[0, 12, "NAME"], [39, 49, "DATE"]], "template": "t18"}
+{"text": "Hamza Abbasi missed the appointment on 21 December 2020 for Hodgkin lymphoma follow-up.", "spans": [[0, 12, "NAME"], [39, 55, "DATE"]], "template": "t18"}
+{"text": "Nimra Zafar missed the appointment on 04 January 2021 for ischemic stroke follow-up.", "spans": [[0, 11, "NAME"], [38, 53, "DATE"]], "template": "t18"}
+{"text": "The family of Kennith can be reached at (314) 524-3974 or kennith.muller25@mail.com.", "spans": [[14, 21, "NAME"], [40, 54, "PHONE"], [58, 83, "EMAIL"]], "template": "t6"}
+{"text": "The family of Sana can be reached at 03091605812 or sana352@yahoo.com.", "spans": [[14, 18, "NAME"], [37, 48, "PHONE"], [52, 69, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Domingo on 17 July 2021; she asked us to use (706) 542-4392 from now on.", "spans": [[14, 21, "NAME"], [25, 37, "DATE"], [59, 73, "PHONE"]], "template": "t16"}
+{"text": "Emergency contact for Carola Lindgren: (839) 766-5435, 950 Torp Ville, Belmont.", "spans": [[22, 37, "NAME"], [39, 53, "PHONE"], [55, 78, "ADDRESS"]], "template": "t17"}
+{"text": "Dr. Arif Mahmood reviewed Shahid Zafar's scan on 2020-01-01 and increased the levetiracetam dose.", "spans": [[26, 38, "NAME"], [49, 59, "DATE"]], "template": "t14"}
+{"text": "Danish's mother called from +92 346 7116221 asking about the Parkinson's disease results.", "spans": [[0, 6, "NAME"], [28, 43, "PHONE"]], "template": "t21"}
+{"text": "Noor Durrani missed the appointment on 28 January 2023 for bacterial meningitis follow-up.", "spans": [[0, 12, "NAME"], [39, 54, "DATE"]], "template": "t18"}
+{"text": "Uzma Abbasi missed the appointment on December 19, 2020 for migraine follow-up.", "spans": [[0, 11, "NAME"], [38, 55, "DATE"]], "template": "t18"}
+{"text": "Hassan Zafar missed the appointment on 2019-12-15 for lung cancer follow-up.", "spans": [[0, 12, "NAME"], [39, 49, "DATE"]], "template": "t18"}
+{"text": "The family of Shahid can be reached at 03376502379 or shahid103@gmail.com.", "spans": [[14, 20, "NAME"], [39, 50, "PHONE"], [54, 73, "EMAIL"]], "template": "t6"}
+{"text": "Dr. Hina Saleem reviewed Nimra Chaudhry's scan on 03/04/2021 and increased the clopidogrel dose.", "spans": [[25, 39, "NAME"], [50, 60, "DATE"]], "template": "t14"}
+{"text": "Home address on file: House 781, Street 58, Hayatabad, Bahawalpur.", "spans": [[22, 65, "ADDRESS"]], "template": "t5"}
+{"text": "Dr. Sarah Collins reviewed Shahid Raza's scan on January 13, 2023 and increased the rituximab dose.", "spans": [[27, 38, "NAME"], [49, 65, "DATE"]], "template": "t14"}
+{"text": "Emergency contact for Zainab Javed: +92 344 4999385, 253-G Wapda Town, Peshawar.", "spans": [[22, 34, "NAME"], [36, 51, "PHONE"], [53, 79, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Nadia can be reached at +92 302 2629820 or nadia469@hotmail.com.", "spans": [[14, 19, "NAME"], [38, 53, "PHONE"], [57, 77, "EMAIL"]], "template": "t6"}
+{"text": "Pharmacy note: dispense cisplatin to Noman Awan, CNIC 50560-6014614-6, address Flat 19, Block D, G-10/2, Quetta.", "spans": [[37, 47, "NAME"], [54, 69, "ID"], [79, 111, "ADDRESS"]], "template": "t23"}
+{"text": "Home address on file: Flat 10, Block C, Gulshan-e-Iqbal, Gujranwala.", "spans": [[22, 67, "ADDRESS"]], "template": "t5"}
+{"text": "We spoke with Zainab on 2020-03-16; she asked us to use 03463011764 from now on.", "spans": [[14, 20, "NAME"], [24, 34, "DATE"], [56, 67, "PHONE"]], "template": "t16"}
+{"text": "Emergency contact for Usman Farooq: 03275468558, House 103, Street 1, Hayatabad, Rawalpindi.", "spans": [[22, 34, "NAME"], [36, 47, "PHONE"], [49, 91, "ADDRESS"]], "template": "t17"}
+{"text": "Adnan Raza missed the appointment on 25 December 2022 for bipolar disorder follow-up.", "spans": [[0, 10, "NAME"], [37, 53, "DATE"]], "template": "t18"}
+{"text": "Home address on file: Flat 10, Block C, I-8/4, Peshawar.", "spans": [[22, 55, "ADDRESS"]], "template": "t5"}
+{"text": "Patients should bring their previous reports to the clinic.", "spans": [], "template": "neg"}
+{"text": "Dr. Emily Park reviewed Danish Awan's scan on 15 August 2022 and increased the levetiracetam dose.", "spans": [[24, 35, "NAME"], [46, 60, "DATE"]], "template": "t14"}
+{"text": "Emergency contact for Nimra Lodhi: 0342-3668374, 203-B Clifton Block 4, Karachi.", "spans": [[22, 33, "NAME"], [35, 47, "PHONE"], [49, 79, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Muneeb can be reached at 03428239313 or muneeb985@hotmail.com.", "spans": [[14, 20, "NAME"], [39, 50, "PHONE"], [54, 75, "EMAIL"]], "template": "t6"}
+{"text": "Pharmacy note: dispense imatinib to Areeba Gillani, CNIC 88705-8278974-1, address Flat 6, Block G, Wapda Town, Peshawar.", "spans": [[36, 50, "NAME"], [57, 72, "ID"], [82, 119, "ADDRESS"]], "template": "t23"}
+{"text": "Emergency contact for Tianna Boehm: (310) 591-3133, 850 Miller Key Suite 90, Wareham.", "spans": [[22, 34, "NAME"], [36, 50, "PHONE"], [52, 84, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Mehwish can be reached at +92 338 2134862 or mehwish691@yahoo.com.", "spans": [[14, 21, "NAME"], [40, 55, "PHONE"], [59, 79, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: 212-F Hayatabad, Bahawalpur.", "spans": [[22, 49, "ADDRESS"]], "template": "t5"}
+{"text": "Tianna's mother called from (310) 591-3133 asking about the Adolescent idiopathic scoliosis results.", "spans": [[0, 6, "NAME"], [28, 42, "PHONE"]], "template": "t21"}
+{"text": "Pharmacy note: dispense cisplatin to Nimra Chaudhry, CNIC 81481-1430009-4, address Flat 5, Block A, Cantt, Rawalpindi.", "spans": [[37, 51, "NAME"], [58, 73, "ID"], [83, 117, "ADDRESS"]], "template": "t23"}
+{"text": "Shahid's mother called from 03383738733 asking about the Parkinson's disease results.", "spans": [[0, 6, "NAME"], [28, 39, "PHONE"]], "template": "t21"}
+{"text": "The family of Adnan can be reached at +92 316 1830419 or adnan862@hotmail.com.", "spans": [[14, 19, "NAME"], [38, 53, "PHONE"], [57, 77, "EMAIL"]], "template": "t6"}
+{"text": "Emergency contact for Nadia Gillani: 0307-3655166, 150-E Bahria Town, Faisalabad.", "spans": [[22, 35, "NAME"], [37, 49, "PHONE"], [51, 80, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Shahid on 2023-08-27; she asked us to use 0330-8945695 from now on.", "spans": [[14, 20, "NAME"], [24, 34, "DATE"], [56, 68, "PHONE"]], "template": "t16"}
+{"text": "Emergency contact for Zainab Zafar: 03018035309, 162-D G-10/2, Hyderabad.", "spans": [[22, 34, "NAME"], [36, 47, "PHONE"], [49, 72, "ADDRESS"]], "template": "t17"}
+{"text": "Dr. Arif Mahmood reviewed Sana Raza's scan on 30 October 2022 and increased the olanzapine dose.", "spans": [[26, 35, "NAME"], [46, 61, "DATE"]], "template": "t14"}
+{"text": "Areeba Zafar missed the appointment on September 05, 2022 for major depression follow-up.", "spans": [[0, 12, "NAME"], [39, 57, "DATE"]], "template": "t18"}
+{"text": "The family of Sana can be reached at +92 327 3486526 or sana390@yahoo.com.", "spans": [[14, 18, "NAME"], [37, 52, "PHONE"], [56, 73, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Noman on 28/02/2020; she asked us to use +92 310 6941129 from now on.", "spans": [[14, 19, "NAME"], [23, 33, "DATE"], [55, 70, "PHONE"]], "template": "t16"}
+{"text": "Pharmacy note: dispense temozolomide to Amna Zafar, CNIC 65509-4639766-1, address 98-C F-7/3, Quetta.", "spans": [[40, 50, "NAME"], [57, 72, "ID"], [82, 100, "ADDRESS"]], "template": "t23"}
+{"text": "Noor Zafar missed the appointment on 20 July 2022 for meningioma follow-up.", "spans": [[0, 10, "NAME"], [37, 49, "DATE"]], "template": "t18"}
+{"text": "Dr. Arif Mahmood reviewed Uzma Abbasi's scan on 20/07/2025 and increased the sertraline dose.", "spans": [[26, 37, "NAME"], [48, 58, "DATE"]], "template": "t14"}
+{"text": "We spoke with Zainab on 2025-02-10; she asked us to use +92 314 3558634 from now on.", "spans": [[14, 20, "NAME"], [24, 34, "DATE"], [56, 71, "PHONE"]], "template": "t16"}
+{"text": "Nimra Zafar missed the appointment on 22/12/2024 for bacterial meningitis follow-up.", "spans": [[0, 11, "NAME"], [38, 48, "DATE"]], "template": "t18"}
+{"text": "Emergency contact for Marlin Crona: (732) 778-6734, 232 Cummings Key, Dracut.", "spans": [[22, 34, "NAME"], [36, 50, "PHONE"], [52, 76, "ADDRESS"]], "template": "t17"}
+{"text": "Sadia's mother called from +92 302 2927345 asking about the meningioma results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "Nimra's mother called from 03257735334 asking about the glioblastoma results.", "spans": [[0, 5, "NAME"], [27, 38, "PHONE"]], "template": "t21"}
+{"text": "Muneeb's mother called from 0309-9455839 asking about the ischemic stroke results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "Home address on file: 43-A Cantt, Gujranwala.", "spans": [[22, 44, "ADDRESS"]], "template": "t5"}
+{"text": "Emergency contact for Noman Gillani: 0326-2692037, 283-D Wapda Town, Multan.", "spans": [[22, 35, "NAME"], [37, 49, "PHONE"], [51, 75, "ADDRESS"]], "template": "t17"}
+{"text": "Home address on file: Flat 24, Block C, Bahria Town, Karachi.", "spans": [[22, 60, "ADDRESS"]], "template": "t5"}
+{"text": "Nimra Chaudhry missed the appointment on 02/11/2020 for migraine follow-up.", "spans": [[0, 14, "NAME"], [41, 51, "DATE"]], "template": "t18"}
+{"text": "Amna's mother called from 03119546796 asking about the schizophrenia results.", "spans": [[0, 4, "NAME"], [26, 37, "PHONE"]], "template": "t21"}
+{"text": "Zeeshan's mother called from 0349-5446100 asking about the glioblastoma results.", "spans": [[0, 7, "NAME"], [29, 41, "PHONE"]], "template": "t21"}
+{"text": "Areeba Raza missed the appointment on 08 February 2022 for lung cancer follow-up.", "spans": [[0, 11, "NAME"], [38, 54, "DATE"]], "template": "t18"}
+{"text": "Zeeshan's mother called from 03303103719 asking about the migraine results.", "spans": [[0, 7, "NAME"], [29, 40, "PHONE"]], "template": "t21"}
+{"text": "Nadia Zafar missed the appointment on July 04, 2019 for bipolar disorder follow-up.", "spans": [[0, 11, "NAME"], [38, 51, "DATE"]], "template": "t18"}
+{"text": "Emergency contact for Noor Lodhi: 0338-3866056, 120-E Hayatabad, Islamabad.", "spans": [[22, 32, "NAME"], [34, 46, "PHONE"], [48, 74, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Chelsie on 14 March 2021; she asked us to use (499) 691-7222 from now on.", "spans": [[14, 21, "NAME"], [25, 38, "DATE"], [60, 74, "PHONE"]], "template": "t16"}
+{"text": "The family of Hassan can be reached at +92 330 5860969 or hassan907@gmail.com.", "spans": [[14, 20, "NAME"], [39, 54, "PHONE"], [58, 77, "EMAIL"]], "template": "t6"}
+{"text": "Dr. Emily Park reviewed Ali Awan's scan on 17/10/2019 and increased the imatinib dose.", "spans": [[24, 32, "NAME"], [43, 53, "DATE"]], "template": "t14"}
+{"text": "Dr. Arif Mahmood reviewed Nimra Raza's scan on 23/06/2021 and increased the olanzapine dose.", "spans": [[26, 36, "NAME"], [47, 57, "DATE"]], "template": "t14"}
+{"text": "Pharmacy note: dispense levetiracetam to Danish Awan, CNIC 15065-4935694-1, address Flat 24, Block C, Bahria Town, Karachi.", "spans": [[41, 52, "NAME"], [59, 74, "ID"], [84, 122, "ADDRESS"]], "template": "t23"}
+{"text": "Hassan Abbasi missed the appointment on 14/04/2020 for acute leukemia follow-up.", "spans": [[0, 13, "NAME"], [40, 50, "DATE"]], "template": "t18"}
+{"text": "Dr. Kashif Nawaz reviewed Sana Raza's scan on 19 January 2022 and increased the temozolomide dose.", "spans": [[26, 35, "NAME"], [46, 61, "DATE"]], "template": "t14"}
+{"text": "Home address on file: 182-C Hayatabad, Lahore.", "spans": [[22, 45, "ADDRESS"]], "template": "t5"}
+{"text": "Mehwish's mother called from +92 304 1109454 asking about the meningioma results.", "spans": [[0, 7, "NAME"], [29, 44, "PHONE"]], "template": "t21"}
+{"text": "Usman Lodhi missed the appointment on 11/02/2021 for epilepsy follow-up.", "spans": [[0, 11, "NAME"], [38, 48, "DATE"]], "template": "t18"}
+{"text": "Emergency contact for Shahid Raza: 0330-8945695, 267-D Gulshan-e-Iqbal, Multan.", "spans": [[22, 33, "NAME"], [35, 47, "PHONE"], [49, 78, "ADDRESS"]], "template": "t17"}
+{"text": "We spoke with Hassan on 18/07/2023; she asked us to use +92 330 5860969 from now on.", "spans": [[14, 20, "NAME"], [24, 34, "DATE"], [56, 71, "PHONE"]], "template": "t16"}
+{"text": "Home address on file: 1055 Swaniawski Camp Apt 72, Newton.", "spans": [[22, 57, "ADDRESS"]], "template": "t5"}
+{"text": "Pharmacy note: dispense sumatriptan to Hassan Abbasi, CNIC 69133-5040665-8, address 271-C F-7/3, Hyderabad.", "spans": [[39, 52, "NAME"], [59, 74, "ID"], [84, 106, "ADDRESS"]], "template": "t23"}
+{"text": "Dr. Hina Saleem reviewed Danish Durrani's scan on 03 March 2021 and increased the sertraline dose.", "spans": [[25, 39, "NAME"], [50, 63, "DATE"]], "template": "t14"}
+{"text": "We spoke with Nadia on 11 April 2025; she asked us to use 0303-2761823 from now on.", "spans": [[14, 19, "NAME"], [23, 36, "DATE"], [58, 70, "PHONE"]], "template": "t16"}
+{"text": "Uzma Farooq missed the appointment on 23 April 2020 for schizophrenia follow-up.", "spans": [[0, 11, "NAME"], [38, 51, "DATE"]], "template": "t18"}
+{"text": "Dr. Sarah Collins reviewed Kieth Schaden's scan on October 05, 2019 and increased the Nitroglycerin dose.", "spans": [[27, 40, "NAME"], [51, 67, "DATE"]], "template": "t14"}
+{"text": "Home address on file: 831 Schmeler Trailer Apt 87, Woburn.", "spans": [[22, 57, "ADDRESS"]], "template": "t5"}
+{"text": "Sana Raza missed the appointment on November 21, 2020 for lung cancer follow-up.", "spans": [[0, 9, "NAME"], [36, 53, "DATE"]], "template": "t18"}
+{"text": "The family of Sana can be reached at +92 342 2272312 or sana113@gmail.com.", "spans": [[14, 18, "NAME"], [37, 52, "PHONE"], [56, 73, "EMAIL"]], "template": "t6"}
+{"text": "Pharmacy note: dispense sertraline to Sana Zafar, CNIC 75777-2175796-9, address Flat 7, Block C, Satellite Town, Rawalpindi.", "spans": [[38, 48, "NAME"], [55, 70, "ID"], [80, 123, "ADDRESS"]], "template": "t23"}
+{"text": "Home address on file: 203-B Clifton Block 4, Karachi.", "spans": [[22, 52, "ADDRESS"]], "template": "t5"}
+{"text": "The family of Milan can be reached at (602) 213-8869 or milan.schmidt32@mail.com.", "spans": [[14, 19, "NAME"], [38, 52, "PHONE"], [56, 80, "EMAIL"]], "template": "t6"}
+{"text": "Zainab Raza missed the appointment on November 01, 2024 for Hodgkin lymphoma follow-up.", "spans": [[0, 11, "NAME"], [38, 55, "DATE"]], "template": "t18"}
+{"text": "The family of Ali can be reached at 0340-9879415 or ali16@gmail.com.", "spans": [[14, 17, "NAME"], [36, 48, "PHONE"], [52, 67, "EMAIL"]], "template": "t6"}
+{"text": "Emergency contact for Shahid Gillani: 03034210155, 222-G Gulshan-e-Iqbal, Islamabad.", "spans": [[22, 36, "NAME"], [38, 49, "PHONE"], [51, 83, "ADDRESS"]], "template": "t17"}
+{"text": "Amna's mother called from 03043459600 asking about the glioblastoma results.", "spans": [[0, 4, "NAME"], [26, 37, "PHONE"]], "template": "t21"}
+{"text": "We spoke with Adnan on 06/07/2020; she asked us to use +92 326 3206162 from now on.", "spans": [[14, 19, "NAME"], [23, 33, "DATE"], [55, 70, "PHONE"]], "template": "t16"}
+{"text": "Hassan's mother called from 0300-4721224 asking about the glioblastoma results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "Pharmacy note: dispense rituximab to Ali Raza, CNIC 49263-6874293-4, address House 95, Street 41, Satellite Town, Faisalabad.", "spans": [[37, 45, "NAME"], [52, 67, "ID"], [77, 124, "ADDRESS"]], "template": "t23"}
+{"text": "The family of Esteban can be reached at (677) 559-7230 or esteban.amador76@mail.com.", "spans": [[14, 21, "NAME"], [40, 54, "PHONE"], [58, 83, "EMAIL"]], "template": "t6"}
+{"text": "Adnan's mother called from +92 313 6142908 asking about the bipolar disorder results.", "spans": [[0, 5, "NAME"], [27, 42, "PHONE"]], "template": "t21"}
+{"text": "We spoke with Muneeb on 01/05/2020; she asked us to use 0318-2054478 from now on.", "spans": [[14, 20, "NAME"], [24, 34, "DATE"], [56, 68, "PHONE"]], "template": "t16"}
+{"text": "Hamza's mother called from 03012671502 asking about the meningioma results.", "spans": [[0, 5, "NAME"], [27, 38, "PHONE"]], "template": "t21"}
+{"text": "Chadwick's mother called from (515) 905-8357 asking about the Chronic pain results.", "spans": [[0, 8, "NAME"], [30, 44, "PHONE"]], "template": "t21"}
+{"text": "The family of Sana can be reached at 03079179784 or sana750@gmail.com.", "spans": [[14, 18, "NAME"], [37, 48, "PHONE"], [52, 69, "EMAIL"]], "template": "t6"}
+{"text": "Hassan's mother called from 0327-7126585 asking about the breast cancer results.", "spans": [[0, 6, "NAME"], [28, 40, "PHONE"]], "template": "t21"}
+{"text": "The family of Ali can be reached at +92 304 6163154 or ali182@yahoo.com.", "spans": [[14, 17, "NAME"], [36, 51, "PHONE"], [55, 71, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Kennith on 15/01/2020; she asked us to use (314) 524-3974 from now on.", "spans": [[14, 21, "NAME"], [25, 35, "DATE"], [57, 71, "PHONE"]], "template": "t16"}
+{"text": "Amna Chaudhry missed the appointment on 30 June 2024 for Alzheimer's disease follow-up.", "spans": [[0, 13, "NAME"], [40, 52, "DATE"]], "template": "t18"}
+{"text": "Dr. Kashif Nawaz reviewed Mehwish Raza's scan on 2021-09-04 and increased the sertraline dose.", "spans": [[26, 38, "NAME"], [49, 59, "DATE"]], "template": "t14"}
+{"text": "Home address on file: 5-E G-10/2, Karachi.", "spans": [[22, 41, "ADDRESS"]], "template": "t5"}
+{"text": "Patients should bring their previous reports to the clinic.", "spans": [], "template": "neg"}
+{"text": "Dr. Emily Park reviewed Usman Lodhi's scan on 2023-02-19 and increased the levodopa dose.", "spans": [[24, 35, "NAME"], [46, 56, "DATE"]], "template": "t14"}
+{"text": "Sadia Abbasi missed the appointment on 01/08/2019 for migraine follow-up.", "spans": [[0, 12, "NAME"], [39, 49, "DATE"]], "template": "t18"}
+{"text": "Home address on file: House 213, Street 26, Cantt, Faisalabad.", "spans": [[22, 61, "ADDRESS"]], "template": "t5"}
+{"text": "The family of Zeeshan can be reached at 0336-3557034 or zeeshan346@hotmail.com.", "spans": [[14, 21, "NAME"], [40, 52, "PHONE"], [56, 78, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: 60-A Cantt, Gujranwala.", "spans": [[22, 44, "ADDRESS"]], "template": "t5"}
+{"text": "The family of Areeba can be reached at 03403737560 or areeba134@yahoo.com.", "spans": [[14, 20, "NAME"], [39, 50, "PHONE"], [54, 73, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: Flat 3, Block D, Bahria Town, Karachi.", "spans": [[22, 59, "ADDRESS"]], "template": "t5"}
+{"text": "Dr. Kashif Nawaz reviewed Randall Rogahn's scan on 29/01/2025 and increased the amLODIPine dose.", "spans": [[26, 40, "NAME"], [51, 61, "DATE"]], "template": "t14"}
+{"text": "We spoke with Reginald on 04/10/2024; she asked us to use (757) 304-5085 from now on.", "spans": [[14, 22, "NAME"], [26, 36, "DATE"], [58, 72, "PHONE"]], "template": "t16"}
+{"text": "The family of Nadia can be reached at +92 341 6732814 or nadia221@hotmail.com.", "spans": [[14, 19, "NAME"], [38, 53, "PHONE"], [57, 77, "EMAIL"]], "template": "t6"}
+{"text": "Pharmacy note: dispense cisplatin to Amna Abbasi, CNIC 84371-2870405-3, address House 154, Street 54, DHA Phase 5, Islamabad.", "spans": [[37, 48, "NAME"], [55, 70, "ID"], [80, 124, "ADDRESS"]], "template": "t23"}
+{"text": "The family of Vallie can be reached at (639) 790-5020 or vallie.boyle8@mail.com.", "spans": [[14, 20, "NAME"], [39, 53, "PHONE"], [57, 79, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Eldon on 18 March 2020; she asked us to use (487) 386-7380 from now on.", "spans": [[14, 19, "NAME"], [23, 36, "DATE"], [58, 72, "PHONE"]], "template": "t16"}
+{"text": "Adnan's mother called from 03088102474 asking about the glioblastoma results.", "spans": [[0, 5, "NAME"], [27, 38, "PHONE"]], "template": "t21"}
+{"text": "Dr. Hina Saleem reviewed Adnan Durrani's scan on 2021-11-15 and increased the imatinib dose.", "spans": [[25, 38, "NAME"], [49, 59, "DATE"]], "template": "t14"}
+{"text": "The family of Nadia can be reached at 0336-8840004 or nadia319@yahoo.com.", "spans": [[14, 19, "NAME"], [38, 50, "PHONE"], [54, 72, "EMAIL"]], "template": "t6"}
+{"text": "We spoke with Usman on 2023-10-17; she asked us to use +92 328 1973589 from now on.", "spans": [[14, 19, "NAME"], [23, 33, "DATE"], [55, 70, "PHONE"]], "template": "t16"}
+{"text": "The family of Lisette can be reached at (665) 699-6205 or lisette.boyer36@mail.com.", "spans": [[14, 21, "NAME"], [40, 54, "PHONE"], [58, 82, "EMAIL"]], "template": "t6"}
+{"text": "Dr. Arif Mahmood reviewed Sadia Abbasi's scan on 2024-12-27 and increased the cisplatin dose.", "spans": [[26, 38, "NAME"], [49, 59, "DATE"]], "template": "t14"}
+{"text": "Home address on file: House 661, Street 51, Model Town, Peshawar.", "spans": [[22, 64, "ADDRESS"]], "template": "t5"}
+{"text": "Emergency contact for Nadia Lodhi: 03088512221, House 414, Street 56, I-8/4, Hyderabad.", "spans": [[22, 33, "NAME"], [35, 46, "PHONE"], [48, 86, "ADDRESS"]], "template": "t17"}
+{"text": "Emergency contact for Shahid Raza: 03394822403, 175-G Hayatabad, Karachi.", "spans": [[22, 33, "NAME"], [35, 46, "PHONE"], [48, 72, "ADDRESS"]], "template": "t17"}
+{"text": "The family of Muneeb can be reached at 03286500212 or muneeb222@gmail.com.", "spans": [[14, 20, "NAME"], [39, 50, "PHONE"], [54, 73, "EMAIL"]], "template": "t6"}
+{"text": "Home address on file: 380 Abshire Landing, Lowell.", "spans": [[22, 49, "ADDRESS"]], "template": "t5"}
+{"text": "We spoke with Sana on September 29, 2019; she asked us to use 03034057124 from now on.", "spans": [[14, 18, "NAME"], [22, 40, "DATE"], [62, 73, "PHONE"]], "template": "t16"}
+{"text": "Pharmacy note: dispense temozolomide to Noor Chaudhry, CNIC 70004-5246283-6, address Flat 26, Block F, Hayatabad, Multan.", "spans": [[40, 53, "NAME"], [60, 75, "ID"], [85, 120, "ADDRESS"]], "template": "t23"}
+{"text": "Pharmacy note: dispense Loratadine to Milan Schmidt, CNIC 999-14-8004, address 269 Schaefer Approach, Boston.", "spans": [[38, 51, "NAME"], [58, 69, "ID"], [79, 108, "ADDRESS"]], "template": "t23"}
+{"text": "Muneeb's mother called from 03286500212 asking about the Alzheimer's disease results.", "spans": [[0, 6, "NAME"], [28, 39, "PHONE"]], "template": "t21"}
+{"text": "Noman Zafar missed the appointment on September 06, 2021 for glioblastoma follow-up.", "spans": [[0, 11, "NAME"], [38, 56, "DATE"]], "template": "t18"}
+{"text": "Sadia Javed missed the appointment on 11/12/2019 for meningioma follow-up.", "spans": [[0, 11, "NAME"], [38, 48, "DATE"]], "template": "t18"}
+{"text": "Noor's mother called from 03443141787 asking about the multiple sclerosis results.", "spans": [[0, 4, "NAME"], [26, 37, "PHONE"]], "template": "t21"}
+{"text": "Home address on file: House 814, Street 16, Johar Town, Rawalpindi.", "spans": [[22, 66, "ADDRESS"]], "template": "t5"}
+{"text": "Home address on file: 58-B I-8/4, Hyderabad.", "spans": [[22, 43, "ADDRESS"]], "template": "t5"}
+{"text": "Home address on file: Flat 5, Block C, I-8/4, Karachi.", "spans": [[22, 53, "ADDRESS"]], "template": "t5"}

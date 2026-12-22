@@ -10,7 +10,9 @@ medquad-rag-chatbot/
 ├── data/
 │   └── sample/                   # Bundled MedQuAD sample XML files
 ├── frontend/
-│   └── app.py                    # Streamlit chatbot UI with history & source cards
+│   ├── app.py                    # Streamlit chatbot UI with history & source cards
+│   ├── report.py, interview.py   # Report explanation and symptom check pages
+│   └── account.py                # Login box
 ├── scripts/
 │   ├── download_medquad.py       # Downloads full MedQuAD XML repository from GitHub
 │   ├── ingest.py                 # Parses XMLs, cleans text, embeds & stores in ChromaDB
@@ -25,8 +27,9 @@ medquad-rag-chatbot/
 │   ├── embeddings.py             # BAAI BGE SentenceTransformer wrapper
 │   ├── vector_store.py           # Persistent ChromaDB collection manager
 │   ├── rag.py                    # Retrieval, cosine relevance filtering, source formatting
+│   ├── medshield/                # AI firewall: input, RAG-poisoning and PHI guards
 │   ├── llm.py                    # Claude & Gemini API clients + grounded prompt rules
-│   └── api.py                    # FastAPI app (/health, /stats, /chat, /ingest)
+│   └── api.py                    # FastAPI app (/chat, /chat/stream, /report, /feedback, /auth, /ingest, ...)
 ├── tests/                        # Pytest suite covering dataset, RAG, API, and UI helpers
 ├── .env.example
 ├── Dockerfile
@@ -72,6 +75,44 @@ Or separately:
 uvicorn src.api:app --host 127.0.0.1 --port 8000 --reload
 streamlit run frontend/app.py
 ```
+
+## MedShield AI Firewall
+
+The chatbot runs behind **MedShield**, a three-part AI firewall: an input guard that blocks prompt injection,
+jailbreaks and patient-data extraction; a RAG guard that drops poisoned or tampered knowledge-base passages; and
+a PHI guard that masks patient identifiers in answers. Build the KB integrity snapshot once after ingestion:
+
+```powershell
+python -m scripts.build_kb_manifest
+```
+
+Design, settings, results of all evaluation phases and known limits: [docs/MEDSHIELD.md](docs/MEDSHIELD.md).
+
+## Features
+
+| Feature | Where | Notes |
+|---|---|---|
+| Fast answers with Groq | `GROQ_API_KEY` | Groq answers the chat first, Gemini is the backup. Reports, voice and the symptom check use Gemini |
+| Streaming answers | `POST /chat/stream` | Sent sentence by sentence, so private details are masked before they are shown |
+| Hybrid search and reranker | `HYBRID_SEARCH`, `RERANK` | Together: right topic in the top 5 for 96 % of test questions (92 % without), about 0.8 s slower |
+| Direct Urdu search | `python -m scripts.build_multilingual_index` (about 25 minutes, once) | Used when the translation of an Urdu question fails |
+| Report explanation | page "Understand my report", `POST /report` | PDF text is masked on this computer; a photo needs the person's consent |
+| Symptom summary as PDF | page "Symptom check" | English, Urdu and Roman Urdu |
+| Feedback | buttons under each answer, `POST /feedback` | Stored masked in `data/private/feedback.jsonl` |
+| Accounts and limits | `AUTH_REQUIRED=true`, `RATE_LIMIT_*` | Passwords use bcrypt; limits are per server process |
+| Knowledge gate | `POST /ingest`, `python -m scripts.review_documents` | `/ingest` needs `X-Admin-Token`; suspicious documents wait for a person |
+| Source updates | `python -m scripts.refresh_sources` (shows changes), `--apply` (saves them) | Stop the backend before `--apply` |
+| WhatsApp | `/whatsapp` webhook | Needs a Meta Business account, a public HTTPS address and the four `WHATSAPP_*` settings |
+| Doctor review sheet | `python -m scripts.export_review_sheet` | Writes `results/doctor_review.csv`; the review itself has to be done by a doctor |
+
+To check the sources every week on Windows (only shows changes, nothing is saved):
+
+```powershell
+schtasks /Create /SC WEEKLY /TN "Medquad source check" /TR "cmd /c cd /d <project folder> && .venv\Scripts\python.exe -m scripts.refresh_sources > results\refresh.log"
+```
+
+Quality checks: `python -m scripts.quality_eval` (search) and `python -m scripts.quality_answers` (answers, needs the
+running backend and uses the LLM quota). Results are in `results/`.
 
 ## Running Tests
 ```powershell

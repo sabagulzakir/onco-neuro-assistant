@@ -72,6 +72,20 @@ def _build_test_client(
         chroma_collection_name=collection_name,
         rag_top_k=3,
         rag_relevance_threshold=0.45,
+        medshield_kb_manifest_path=tmp_path / "no_manifest.json",
+        medshield_admin_token="test-admin",
+        lexical_index_path=tmp_path / "lexical.db",
+        rerank=False,
+        multilingual_search=False,
+        users_db_path=tmp_path / "users.db",
+        feedback_path=tmp_path / "feedback.jsonl",
+        kb_review_path=tmp_path / "review.jsonl",
+        auth_required=False,
+        rate_limit_per_minute=1000,
+        medshield_audit_log_path=tmp_path / "audit.jsonl",
+        medshield_input_backend="rules",
+        medshield_phi_backend="rules",
+        medshield_rag_nli=False,
     )
     embedder = DeterministicKeywordEmbedder()
     store = ChromaVectorStore(persist_dir=None, collection_name=collection_name)
@@ -217,7 +231,8 @@ def test_ingest_endpoint_populates_collection(tmp_path: Path):
     client, _ = _build_test_client(tmp_path, preload_sample=False)
     with client:
         assert client.get("/health").json()["indexed_documents"] == 0
-        resp = client.post("/ingest", json={"use_sample": True, "reset": True})
+        assert client.post("/ingest", json={"use_sample": True}).status_code == 403
+        resp = client.post("/ingest", json={"use_sample": True, "reset": True}, headers={"X-Admin-Token": "test-admin"})
         assert resp.status_code == 200
         data = resp.json()
         assert data["indexed_count"] == 5
@@ -245,8 +260,8 @@ def test_claude_client_message_sanitization_and_missing_key():
 
 
 def test_llm_client_auto_selection():
-    gemini_cfg = Settings(anthropic_api_key="AQ.test_gemini_key", gemini_api_key="")
+    gemini_cfg = Settings(anthropic_api_key="AQ.test_gemini_key", gemini_api_key="", groq_api_key="")
     assert isinstance(create_llm_client(gemini_cfg), GeminiMedicalClient)
 
-    claude_cfg = Settings(anthropic_api_key="sk-ant-test-key", gemini_api_key="")
+    claude_cfg = Settings(anthropic_api_key="sk-ant-test-key", gemini_api_key="", groq_api_key="")
     assert isinstance(create_llm_client(claude_cfg), ClaudeMedicalClient)

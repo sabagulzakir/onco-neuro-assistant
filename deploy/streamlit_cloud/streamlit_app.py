@@ -29,6 +29,9 @@ if str(ROOT) not in sys.path:
 
 # Torch-free embeddings keep memory inside the free tier
 os.environ.setdefault("EMBEDDING_BACKEND", "onnx")
+# These need more CPU and memory than the free tier has
+os.environ.setdefault("RERANK", "false")
+os.environ.setdefault("HYBRID_SEARCH", "false")
 os.environ["BACKEND_URL"] = BACKEND_URL
 
 
@@ -72,7 +75,7 @@ def _backend_up() -> bool:
 def _start_backend() -> subprocess.Popen | None:
     if _backend_up():  # already running (e.g. cache cleared, process kept)
         return None
-    for name in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "LLM_PROVIDER", "GEMINI_MODEL"):
+    for name in ("GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "LLM_PROVIDER", "GEMINI_MODEL"):
         _secret(name)
     _ensure_index()
     proc = subprocess.Popen(

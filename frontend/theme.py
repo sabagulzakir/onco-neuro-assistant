@@ -35,6 +35,14 @@ h3 { font-size: 1.1rem !important; }
     background: #EEF2F2; padding: .7rem 1rem; width: fit-content; max-width: 85%; margin-inline-start: auto; }
 .st-key-ui_language button { padding: .25rem .5rem; font-size: .9rem; }
 
+/* New chat and the list of chats */
+.st-key-chat_list { gap: .1rem; }
+.st-key-chat_list button { justify-content: flex-start; text-align: start; border: 0; border-radius: 6px; padding: .3rem .6rem; min-height: 36px; }
+.st-key-chat_list button > div { justify-content: flex-start; overflow: hidden; width: 100%; }
+.st-key-chat_list button p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-key-chat_list button:hover { background: #E6ECEC; }
+.st-key-chat_list [class*="st-key-now_"] button { background: #DDE5E6; font-weight: 700; }
+
 /* Sample questions and follow-ups: ruled rows */
 [class*="st-key-rows"] { gap: 0; }
 [class*="st-key-rows"] button { width: 100%; justify-content: flex-start; text-align: start; border: 0; border-radius: 0;
@@ -46,6 +54,7 @@ h3 { font-size: 1.1rem !important; }
 .rtl, [class*="st-key-urdu"] p, [class*="st-key-urdu"] li { font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif; line-height: 2.25; }
 .rtl ul, [class*="st-key-urdu"] ul { padding: 0 1.4rem 0 0; }
 /* On a phone the picture would push the title off the first screen */
+@media (min-width: 641px) { .st-key-new_chat_top { display: none; } }
 @media (max-width: 640px) { .st-key-brain_picture { display: none; } h1 { font-size: 1.7rem !important; } [data-testid=stMainBlockContainer] { padding-top: 3.5rem; } }
 </style>
 """

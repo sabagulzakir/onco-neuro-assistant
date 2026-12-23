@@ -37,7 +37,7 @@ WORDS: dict[str, tuple[str, str]] = {
         "جوابات WHO، NHS، MedlinePlus اور NIH کے صفحات سے آتے ہیں، ہر ایک کے لنک کے ساتھ۔ انگریزی، اردو یا رومن اردو میں لکھیں یا بولیں۔",
         "Jawab WHO, NHS, MedlinePlus aur NIH ke pages se aate hain, har ek ke link ke sath. English, Urdu ya Roman Urdu mein likhein ya bolein."),
     "People often ask": ("لوگ اکثر پوچھتے ہیں", "Log aksar poochte hain"),
-    "Start a new chat": ("نئی گفتگو", "Nayi chat"),
+    "New chat": ("نئی گفتگو", "Nayi chat"),
     "Type your question here...": ("اپنا سوال یہاں لکھیں...", "Apna sawal yahan likhein..."),
     "Looking that up...": ("تلاش جاری ہے...", "Talash jari hai..."),
     "Sources": ("ذرائع", "Sources"),
@@ -54,12 +54,14 @@ WORDS: dict[str, tuple[str, str]] = {
     # Saved chats
     "Log in to keep your chats and read them later.": (
         "گفتگو محفوظ رکھنے کے لیے لاگ اِن کریں۔", "Chat save rakhne ke liye login karein."),
-    "My earlier chats": ("میری پرانی گفتگو", "Meri purani chats"),
+    "Your chats": ("آپ کی گفتگو", "Aap ki chats"),
+    "Chat settings": ("گفتگو کی ترتیبات", "Chat ki settings"),
+    "Your chats disappear when you close this page. Log in to keep them.": (
+        "صفحہ بند کرنے پر یہ گفتگو مٹ جاتی ہے۔ محفوظ رکھنے کے لیے لاگ اِن کریں۔", "Page band karne par yeh chats mit jati hain. Rakhne ke liye login karein."),
     "Save my chats": ("میری گفتگو محفوظ کریں", "Meri chats save karein"),
     "Names and phone numbers in your questions are hidden before saving.": (
         "محفوظ کرنے سے پہلے سوالات میں سے نام اور فون نمبر چھپا دیے جاتے ہیں۔", "Save karne se pehle sawalon mein se naam aur phone number chhupa diye jate hain."),
     "Your chats cannot be loaded right now.": ("ابھی گفتگو نہیں کھل سکتی۔", "Abhi chats nahi khul saktin."),
-    "Nothing saved yet.": ("ابھی کچھ محفوظ نہیں۔", "Abhi kuch save nahi."),
     "Delete the open chat": ("کھلی گفتگو مٹائیں", "Khuli chat mitayein"),
     "I want to delete all my chats": ("جی ہاں، میری تمام گفتگو مٹا دیں", "Ji haan, meri tamam chats mita dein"),
     "Delete all": ("سب مٹائیں", "Sab mitayein"),

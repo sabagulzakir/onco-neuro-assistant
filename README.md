@@ -102,7 +102,7 @@ Design, settings, results of all evaluation phases and known limits: [docs/MEDSH
 | Symptom summary as PDF | page "Symptom check" | English, Urdu and Roman Urdu |
 | Feedback | buttons under each answer, `POST /feedback` | Stored masked in `data/private/feedback.jsonl` |
 | Accounts and limits | `AUTH_REQUIRED=true`, `RATE_LIMIT_*` | Passwords use bcrypt; limits are per server process |
-| Saved chats | sidebar "My earlier chats", `/chats` | Only for people who are logged in, with a switch to turn it off. Names and numbers in questions are masked. On the free cloud they are lost when the app restarts |
+| Chats | sidebar "New chat" and "Your chats", `/chats` | Inside one chat, a follow-up such as "is ka ilaaj?" uses the questions before it; a new chat starts empty. Without an account the list lasts until the page is closed. With an account chats are saved, with a switch to turn it off. Names and numbers in questions are masked. On the free cloud they are lost when the app restarts |
 | Health diary | page "Health diary", `/diary` | Symptom, strength 0 to 10 and a note, with a chart and a PDF for the doctor. Only for people who are logged in; names and numbers in notes are masked. Lost on the free cloud when the app restarts |
 | Website in three languages | sidebar "Language" | English, Urdu (right to left) and Roman Urdu; there is also a "Larger text" switch |
 | Next questions | under each answer | Only suggests questions the knowledge base has pages for |

@@ -138,6 +138,49 @@ def test_history_box_opens_a_chat_and_respects_the_switch(monkeypatch):
     assert not at.exception and all(method == "GET" for method, _ in calls)
 
 
+def test_new_chat_is_empty_and_the_old_one_can_be_opened_again(monkeypatch):
+    """Not logged in: chats of this visit are listed, and nothing is sent to the server."""
+    from streamlit.testing.v1 import AppTest
+
+    def app():
+        import streamlit as st
+
+        from frontend import history
+        from frontend.app import init_session_state
+
+        init_session_state()
+        st.button("New", on_click=history.start_new_chat)
+        if st.button("save"):
+            history.save_chat("http://test")
+        history.render_history("http://test")
+
+    request = MagicMock(return_value=MagicMock(ok=True, json=lambda: {"id": "server"}))
+    monkeypatch.setattr("requests.request", request)
+    at = AppTest.from_function(app, default_timeout=30).run()
+
+    def press(label):
+        next(b for b in at.button if b.label == label).click().run()
+
+    at.session_state["messages"] = TALK
+    press("save")
+    press("save")
+    title = TALK[0]["content"]
+    assert [b.label for b in at.button].count(title) == 1
+    press("New")
+    assert at.session_state["messages"] == [] and at.session_state["saved_chat_id"] is None
+    press(title)
+    assert at.session_state["messages"] == TALK and at.session_state["go_to_chat"] and not request.called
+    press("Delete the open chat")
+    assert at.session_state["messages"] == [] and title not in [b.label for b in at.button]
+
+    at.session_state["messages"] = TALK
+    press("save")
+    at.session_state["auth_token"] = "t"  # logging in keeps the chats of this visit
+    request.side_effect = lambda method, url, **kw: MagicMock(ok=True, json=lambda: {"id": "server"} if method == "POST" else [])
+    at.run()
+    assert not at.exception and not at.session_state["visit_chats"] and at.session_state["saved_chat_id"] == "server"
+
+
 def test_small_firewall_models_work_without_torch():
     """These two copies are in the repository, so the cloud has the full firewall."""
     from src.medshield.input_guard import ModelInputClassifier

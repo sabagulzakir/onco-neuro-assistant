@@ -12,12 +12,14 @@ from typing import Any, Iterator, Optional, Sequence
 import httpx
 
 from src.llm import (
+    FOLLOW_UP_PROMPT,
     SYSTEM_PROMPT,
     GeminiMedicalClient,
     LLMConfigurationError,
     LLMServiceError,
     _build_user_prompt,
     _sanitize_history,
+    follow_up_text,
 )
 
 logger = logging.getLogger(__name__)
@@ -192,3 +194,17 @@ class GroqClient:
         except (LLMServiceError, LLMConfigurationError) as exc:
             logger.warning("Groq translation failed: %s", exc)
         return self.backup.translate_query_to_english(query, source_language) if self.backup else ""
+
+    def standalone_question(self, message: str, earlier: Sequence[str], last_answer: str = "") -> str:
+        """The new message as an English question that makes sense without the conversation, or "" on failure."""
+        messages = [
+            {"role": "system", "content": FOLLOW_UP_PROMPT},
+            {"role": "user", "content": follow_up_text(message, earlier, last_answer)},
+        ]
+        try:
+            text = "".join(self._stream(self._payload(self.translate_model, messages, 1000, 0.0))).strip()
+            if text:
+                return text
+        except (LLMServiceError, LLMConfigurationError) as exc:
+            logger.warning("Groq could not rewrite the follow-up question: %s", exc)
+        return self.backup.standalone_question(message, earlier, last_answer) if self.backup else ""

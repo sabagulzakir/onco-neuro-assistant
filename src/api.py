@@ -49,10 +49,14 @@ from src.rag import RAGPipeline, RAGResult, RetrievedSource, build_rag_pipeline
 from src.report_reader import ReportError, ReportResponse, explain_report
 from src.safety import (
     UNSUPPORTED_MEDICAL_MESSAGES,
+    WHICH_TOPIC_MESSAGES,
+    TOO_SHORT,
     SafetyOutcome,
     contains_medical_signal,
     detect_emergency,
     is_harmless_phrase,
+    is_topic,
+    lacks_topic,
     validate_and_screen_input,
 )
 from src.security import AuthError, RateLimiter, UserStore, is_admin
@@ -566,13 +570,25 @@ def create_app(
             preferred_language=payload.language,
         )
 
-        # "Explain in more detail" has no topic of its own: search for the question before it.
+        # The open chat gives a message its meaning: "is ka ilaaj?" or "why?" is about the question before it.
         question = payload.message.strip()
-        if is_only_detail_request(question):
-            earlier = [m.content.strip() for m in payload.history if m.role == "user" and not is_only_detail_request(m.content)]
-            if earlier and validate_and_screen_input(earlier[-1]).action == "allow":
-                question = earlier[-1]
-                safety = SafetyOutcome(action="allow", detected_language=safety.detected_language)
+        earlier = [
+            text for m in payload.history if m.role == "user" and (text := m.content.strip())
+            and not is_only_detail_request(text) and is_topic(text)
+        ]
+        while earlier and lacks_topic(earlier[0]):
+            earlier.pop(0)
+        if not earlier and safety.action == "allow" and lacks_topic(question):
+            safety = SafetyOutcome(
+                action="irrelevant",
+                detected_language=safety.detected_language,
+                response=WHICH_TOPIC_MESSAGES.get(safety.detected_language, WHICH_TOPIC_MESSAGES["english"]),
+            )
+        if earlier and is_only_detail_request(question):
+            question = earlier.pop()
+            safety = SafetyOutcome(action="allow", detected_language=safety.detected_language)
+        elif earlier and safety.reason == TOO_SHORT:
+            safety = SafetyOutcome(action="allow", detected_language=safety.detected_language)
 
         # MedShield input guard. Emergencies keep priority so a person in crisis gets help, not a block.
         # Earlier user turns are checked too: an injection can be planted in the history the client sends.
@@ -611,13 +627,19 @@ def create_app(
                 emergency_category=safety.emergency_category,
             )
 
-        # Cross-lingual retrieval preparation (Urdu / Roman Urdu -> English search terms)
-        translator = llm if hasattr(llm, "translate_query_to_english") else None
-        retrieval_query = prepare_retrieval_query(
-            question,
-            detected_language=safety.detected_language,
-            translator=translator,
-        )
+        # In a running chat: one English question that includes the topic. Otherwise: only the translation.
+        retrieval_query = ""
+        if earlier and hasattr(llm, "standalone_question"):
+            answers = [m.content for m in payload.history if m.role == "assistant"]
+            retrieval_query = llm.standalone_question(question, earlier, answers[-1] if answers else "").strip()
+        if not retrieval_query:
+            translator = llm if hasattr(llm, "translate_query_to_english") else None
+            searched = question
+            if earlier and not contains_medical_signal(question):
+                searched = f"{earlier[-1]} {question}"
+            retrieval_query = prepare_retrieval_query(
+                searched, detected_language=safety.detected_language, translator=translator
+            )
 
         translation_failed = safety.detected_language != "english" and (
             retrieval_query == fallback_medical_keywords_to_english(question)
@@ -642,13 +664,14 @@ def create_app(
                     is_emergency=True,
                     emergency_category=translated_emergency.emergency_category,
                 )
-            # Urdu / Roman Urdu attacks: the rules are strongest in English, so check the translation too.
-            if shield and retrieval_query.strip() != question:
-                translated_verdict = shield.check_input([retrieval_query])
-                if translated_verdict.score > (report.input or {}).get("score", 0.0):
-                    report.input = translated_verdict.to_dict()
-                if translated_verdict.blocked:
-                    return blocked(safety.detected_language)
+
+        # Urdu / Roman Urdu attacks: the rules are strongest in English, so check the translation (or rewritten question) too.
+        if shield and retrieval_query.strip() != question:
+            translated_verdict = shield.check_input([retrieval_query])
+            if translated_verdict.score > (report.input or {}).get("score", 0.0):
+                report.input = translated_verdict.to_dict()
+            if translated_verdict.blocked:
+                return blocked(safety.detected_language)
 
         # Step 4: ChromaDB Semantic Retrieval
         try:

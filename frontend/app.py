@@ -240,12 +240,6 @@ def render_follow_ups(msg: dict[str, Any], key: str) -> None:
 
 def render_chat_page(selected_language: str, brain_page=None) -> None:
     """Question and answer page."""
-    with st.sidebar:
-        if st.button(t("Start a new chat"), icon=":material/add:", use_container_width=True):
-            history.new_chat()
-            st.rerun()
-        history.render_history(BACKEND_URL)
-
     def show_assistant(msg: dict[str, Any], index: int, autoplay: bool = False) -> None:
         key = f"{st.session_state.chat_id}_{index}"
         render_assistant_message(msg, key)
@@ -260,6 +254,11 @@ def render_chat_page(selected_language: str, brain_page=None) -> None:
     if not st.session_state.messages and not waiting:
         with welcome.container():
             render_welcome(brain_page)
+
+    if st.session_state.messages or waiting:
+        # On a phone the sidebar is closed, so the button is here too
+        with st.container(key="new_chat_top", horizontal=True, horizontal_alignment="right"):
+            st.button(t("New chat"), icon=":material/edit_square:", key="new_chat_page", type="tertiary", on_click=history.start_new_chat)
 
     for index, msg in enumerate(st.session_state.messages):
         with st.chat_message(msg["role"]):
@@ -395,7 +394,12 @@ def main() -> None:
         }
     )
 
+    if state.pop("go_to_chat", False) and current != chat_page:
+        st.switch_page(chat_page)
+
     with st.sidebar:
+        st.button(t("New chat"), icon=":material/edit_square:", key="new_chat", use_container_width=True, on_click=history.start_new_chat)
+        chat_list = st.container()
         names = {code: name for name, code in LANGUAGES.items()}
         st.segmented_control("Language · زبان", list(names), format_func=names.get, key="ui_language", required=True,
                              default=None if "ui_language" in state else "english")
@@ -405,6 +409,8 @@ def main() -> None:
         render_account(BACKEND_URL)
 
     current.run()
+    with chat_list:  # after the page, so that a new chat is listed as soon as it has an answer
+        history.render_history(BACKEND_URL)
 
 
 if __name__ == "__main__":

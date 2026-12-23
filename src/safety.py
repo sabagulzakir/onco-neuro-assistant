@@ -369,6 +369,39 @@ class SafetyOutcome:
     emergency_category: Optional[str] = None
 
 
+WHICH_TOPIC_MESSAGES = {
+    "english": "Which condition do you mean? Please write its name, for example: \"How is migraine treated?\"",
+    "urdu": "آپ کس بیماری کے بارے میں پوچھ رہے ہیں؟ براہِ کرم اس کا نام لکھیں، مثلاً: \"مائیگرین کا علاج کیا ہے؟\"",
+    "roman_urdu": "Aap kis bimari ke baare mein pooch rahe hain? Us ka naam likhein, maslan: \"Migraine ka ilaaj kya hai?\"",
+}
+
+# "is ka ilaaj kya hai?" as the first message of a chat: every word is a pointer, a question word or a general health word.
+_NO_TOPIC_WORDS = set(
+    "what whats is are the a of for it its this that these those how why when can does do be treated treatment treatments cure cured "
+    "cause causes caused symptom symptoms sign signs prevent prevented prevention diagnosed diagnosis dangerous serious "
+    "curable disease illness condition medicine medicines and or to i you there any tell me about please happen happens "
+    "is iss us uss in un ka ki ke ko se say yeh ye ya woh wo isay isko iska iski iske uska uski uske inka unka "
+    "ilaaj ilaj elaj alamat alamaat alaamat wajah waja wajuhat dawa dawai dawae dawaein bachao tashkhees bimari beemari marz khatarnak "
+    "kya kia kiya kyun kyu kyo kion kaise kese kesay kesa kab hai ha hay hain hein ho hota hoti hote hotay hoga sakta sakti sakte "
+    "mujhe mujhay batao btao bata batayein mein main ma me aur or theek thek karein karain kare karna chahiye par "
+    "اس اِس ان یہ وہ کا کی کے کو سے علاج علامات وجہ دوا بیماری خطرناک کیا کیوں کیسے کب ہے ہیں ہو ہوتا ہوتی ہوتے سکتا سکتی "
+    "مجھے بتائیں بتاؤ میں اور".split()
+)
+
+
+def lacks_topic(text: str) -> bool:
+    words = re.findall(r"[^\W\d_]+", (text or "").lower())
+    return bool(words) and all(word in _NO_TOPIC_WORDS for word in words)
+
+
+TOO_SHORT = "Short input with no medical signal"
+
+
+def is_topic(text: str) -> bool:
+    """True for an earlier message that a follow-up question can refer to."""
+    return validate_and_screen_input(text).action in {"allow", "emergency"}
+
+
 def is_harmless_phrase(text: str) -> bool:
     """A greeting, thanks or small talk made only of known words, so nothing can hide in it."""
     cleaned = (text or "").strip()
@@ -485,7 +518,7 @@ def validate_and_screen_input(
             action="irrelevant",
             detected_language=detected_lang,
             response=IRRELEVANT_INPUT_MESSAGES.get(detected_lang, IRRELEVANT_INPUT_MESSAGES["english"]),
-            reason="Short input with no medical signal",
+            reason=TOO_SHORT,
         )
 
     return SafetyOutcome(

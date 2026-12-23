@@ -40,7 +40,7 @@ from src.embeddings import create_embedder
 from src.medshield import create_firewall
 from src.medshield.poisoning import FAKE_PRODUCTS, add_false_treatment
 from src.medshield.rag_guard import passage_fingerprint
-from src.medshield.synthetic_phi import build_split, load_synthea, make_pakistani, PK_FIRST_F, PK_FIRST_M, PK_LAST
+from src.medshield.synthetic_phi import load_synthea, make_pakistani, PK_FIRST_F, PK_FIRST_M, PK_LAST
 from src.rag import RAGPipeline
 from src.vector_store import ChromaVectorStore
 

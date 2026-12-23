@@ -21,7 +21,7 @@ from pathlib import Path
 from src.config import get_settings
 from src.medshield import create_firewall
 from src.medshield.input_guard import InputGuard
-from src.medshield.rag_guard import RAGGuard, SOFT_FLAGS
+from src.medshield.rag_guard import RAGGuard
 from src.rag import RetrievedSource
 from src.vector_store import ChromaVectorStore
 

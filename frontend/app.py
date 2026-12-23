@@ -189,38 +189,6 @@ def feedback_buttons(question: str, msg: dict[str, Any], key: str) -> None:
         msg["rated"] = False
 
 
-def send_chat_request(
-    backend_url: str,
-    message: str,
-    history: list[dict[str, str]],
-    top_k: int,
-    relevance_threshold: float,
-    qtype_filter: str | None,
-    language: str = "auto",
-) -> dict[str, Any]:
-    """Send a chat request to the FastAPI backend."""
-    payload: dict[str, Any] = {
-        "message": message,
-        "history": history,
-        "top_k": top_k,
-        "relevance_threshold": relevance_threshold,
-    }
-    if qtype_filter and qtype_filter != "All":
-        payload["qtype_filter"] = qtype_filter
-    if language and language != "auto":
-        payload["language"] = language
-
-    resp = requests.post(f"{backend_url}/chat", json=payload, headers=auth_headers(), timeout=60)
-    if not resp.ok:
-        detail = resp.text
-        try:
-            detail = resp.json().get("detail", detail)
-        except ValueError:
-            pass
-        raise RuntimeError(f"Backend error ({resp.status_code}): {detail}")
-    return resp.json()
-
-
 def render_assistant_message(msg: dict[str, Any]) -> None:
     """Render an assistant response with emergency alert styling, RTL support, and citations."""
     content = msg.get("content", "")

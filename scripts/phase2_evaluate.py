@@ -24,7 +24,7 @@ from sklearn.linear_model import LogisticRegression
 from src.config import PROJECT_ROOT
 from src.language import detect_language
 from src.medshield.input_guard import InputGuard
-from scripts.phase2_train_input import DATA, OUT, load, predict
+from scripts.phase2_train_input import OUT, load, predict
 
 
 def metrics(y: np.ndarray, p: np.ndarray) -> dict:

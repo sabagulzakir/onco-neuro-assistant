@@ -1,5 +1,6 @@
 """Tests for Phase 2: MedQuAD XML parsing, cleaning, deduplication, and JSONL I/O."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -7,7 +8,6 @@ import pytest
 from src.dataset import (
     chunk_medical_text,
     clean_medical_text,
-    load_records_jsonl,
     parse_medquad_xml,
     process_medquad_directory,
     save_records_jsonl,
@@ -99,10 +99,10 @@ def test_jsonl_roundtrip(tmp_path: Path):
     records = process_medquad_directory(SAMPLE_DIR)
     out_file = tmp_path / "medquad.jsonl"
     saved = save_records_jsonl(records, out_file)
-    loaded = load_records_jsonl(out_file)
+    loaded = [json.loads(line) for line in out_file.read_text(encoding="utf-8").splitlines()]
     assert saved == len(records) == len(loaded)
-    assert loaded[0].question == records[0].question
-    assert loaded[0].record_id == records[0].record_id
+    assert loaded[0]["question"] == records[0].question
+    assert loaded[0]["record_id"] == records[0].record_id
 
 
 def test_process_missing_dir_raises(tmp_path: Path):

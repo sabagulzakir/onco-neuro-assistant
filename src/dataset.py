@@ -276,19 +276,3 @@ def save_records_jsonl(records: Iterable[MedQuADRecord], output_path: Path) -> i
             count += 1
     logger.info("Saved %d records to %s", count, output_path)
     return count
-
-
-def load_records_jsonl(input_path: Path) -> List[MedQuADRecord]:
-    """Load MedQuADRecord items from a JSONL file."""
-    if not input_path.exists():
-        raise FileNotFoundError(f"Processed JSONL file not found: {input_path}")
-
-    records: List[MedQuADRecord] = []
-    with input_path.open("r", encoding="utf-8") as handle:
-        for line in handle:
-            line = line.strip()
-            if not line:
-                continue
-            payload = json.loads(line)
-            records.append(MedQuADRecord(**payload))
-    return records

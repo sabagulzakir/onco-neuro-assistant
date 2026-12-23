@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from src.config import Settings, get_settings
 from src.dataset import process_medquad_directory, save_records_jsonl
-from src.embeddings import BAAIEmbedder, EmbeddingProvider, create_embedder
+from src.embeddings import EmbeddingProvider, create_embedder
 from src.feedback import feedback_summary, save_feedback
 from src.grounding import unsupported_numbers
 from src.interview import InterviewRequest, InterviewResponse, run_interview

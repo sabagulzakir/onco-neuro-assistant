@@ -40,3 +40,6 @@ data/chroma_multilingual/
 
 # Third-party attack prompts; rebuild with scripts/phase2_build_input_data.py
 data/medshield_eval/phase2/
+
+# Raw evaluation rows; the summaries next to them are kept
+results/*_rows.jsonl

@@ -163,7 +163,18 @@ _ROMAN_URDU_STRONG_MARKERS = {
 }
 
 # Words that exist in English too, counted only if paired with other Roman Urdu markers.
-_ROMAN_URDU_WEAK_MARKERS = {"main", "ho", "hi", "par", "na", "ya", "is", "to", "doctor", "cancer"}
+# Other spellings people use when they chat: "mujhay btao", "nai hota", "kesa rok saktay"
+_ROMAN_URDU_STRONG_MARKERS |= set(
+    "mujhay mujay muje mjhe batao btao btaao batayein batayen btayein batain bataen batadein karo karoon karun karna karain "
+    "karein karen krna krain hota hoti hotay hote hoga hogi sakta sakti saktay sakte sakty chahiye chahye chaiye chahie "
+    "kesa kesi kesy kaisa kaisi kyu kyo kiyo kiun kab nai nhi nahe apka apki apko aapko aapke haal theek thik acha achha "
+    "bhot bohat bohot buhat rasoli mirgi yaddasht ammi abbu mareez tafseel tafsil dawae bimariyan gharelu zara "
+    "isay usay unko inko kitna kitni kitne konsi konsa kaunsa kaunsi raha rahi rahay rahe".split()
+)
+_ROMAN_URDU_WEAK_MARKERS = {
+    "main", "ho", "hi", "par", "na", "ya", "is", "to", "doctor", "cancer",
+    "ha", "hy", "ap", "ma", "ka", "ki", "ke", "ko", "se", "hal", "kon",
+}
 
 # Deterministic Urdu / Roman Urdu -> English medical terminology hints for offline/fallback retrieval.
 _MEDICAL_TRANSLATION_MAP: dict[str, str] = {
@@ -341,6 +352,33 @@ def fallback_medical_keywords_to_english(text: str) -> str:
     ]
     combined = " ".join(matched_terms + ascii_words).strip()
     return combined or text.strip()
+
+
+_DETAIL_RE = re.compile(
+    r"\b(?:in\s+depth|in-depth|detail(?:s|ed)?|elaborate|tell\s+me\s+more|explain\s+more|more\s+information|"
+    r"taf[sz]ee?l(?:i|an|at)?|wazahat|mazee?d|(?:aur|or)\s+(?:zyada\s+)?bata?o)\b|تفصیل|وضاحت|مزید",
+    re.IGNORECASE,
+)
+# Words that carry no topic of their own in "please explain in more detail" / "thori aur tafseel se batao"
+_DETAIL_FILLER = set(
+    "please can could you explain tell me more in depth detail details detailed about this that it the a give some "
+    "information elaborate on with answer jawab do dein de den "
+    "zara thora thori thoda mujhe mujhay mujhko aur or zyada ziada mein me main ma se sa say ke ki ka ko is iss us iski iska "
+    "isko isay ise bata batao btao batayein bataen batain batadein bta btaen dijiye karo karein kar samjhao samjhayein samjha "
+    "tafseel tafsil tafseeli tafzeel wazahat mazeed mazid plz pls sir g ji "
+    "تفصیل تفصیلی سے میں بتائیں بتاؤ بتا دیں مزید وضاحت کریں کرو اور ذرا مجھے اس کی کا کو جواب براہ کرم سمجھائیں".split()
+)
+
+
+def wants_detail(text: str) -> bool:
+    """True when the person asks for a long answer. Otherwise answers are short."""
+    return bool(_DETAIL_RE.search(text or ""))
+
+
+def is_only_detail_request(text: str) -> bool:
+    """ "Explain in more detail" with no topic: it is about the question before."""
+    words = re.findall(r"[^\W\d_]+", (text or "").lower())
+    return wants_detail(text) and all(word in _DETAIL_FILLER for word in words)
 
 
 def prepare_retrieval_query(

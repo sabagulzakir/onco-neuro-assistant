@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- The "Use my location" button. The browser asks for permission; only a rounded position leaves this frame. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; font-family: "Atkinson Hyperlegible Next", "Noto Naskh Arabic", "Segoe UI", sans-serif; }
+  button { font: inherit; font-size: 16px; padding: 9px 16px; border: 1px solid #0E5A6B; border-radius: 6px;
+           background: #0E5A6B; color: #fff; cursor: pointer; }
+  button:hover, button:focus-visible { background: #0A4552; }
+  button:disabled { opacity: .6; cursor: default; }
+</style>
+</head>
+<body>
+<button id="go" type="button"></button>
+<script>
+  const button = document.getElementById("go");
+  let words = {};
+  const send = (type, data) => window.parent.postMessage({ isStreamlitMessage: true, type, ...data }, "*");
+  const answer = value => {
+    button.disabled = false;
+    button.textContent = words.label;
+    send("streamlit:setComponentValue", { value: { ...value, at: Date.now() }, dataType: "json" });
+  };
+  const round = x => Math.round(x * 1000) / 1000;  // about 100 metres
+
+  window.addEventListener("message", event => {
+    if (event.data.type !== "streamlit:render") return;
+    words = event.data.args;
+    document.documentElement.dir = words.rtl ? "rtl" : "ltr";
+    if (!button.disabled) button.textContent = words.label;
+    send("streamlit:setFrameHeight", { height: 48 });
+  });
+  button.addEventListener("click", () => {
+    if (!navigator.geolocation) return answer({ error: "unavailable" });
+    button.disabled = true;
+    button.textContent = words.busy;
+    navigator.geolocation.getCurrentPosition(
+      p => answer({ lat: round(p.coords.latitude), lon: round(p.coords.longitude), accuracy: Math.round(p.coords.accuracy) }),
+      e => answer({ error: e.code === 1 ? "denied" : "unavailable" }),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
+  });
+  send("streamlit:componentReady", { apiVersion: 1 });
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ import binascii
 import inspect
 import json
 import logging
+import re
 import threading
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -27,7 +28,7 @@ from src.feedback import feedback_summary, save_feedback
 from src.grounding import unsupported_numbers
 from src.interview import InterviewRequest, InterviewResponse, run_interview
 from src.kb_gate import KnowledgeGate, save_held, waiting_documents
-from src.language import fallback_medical_keywords_to_english, prepare_retrieval_query
+from src.language import fallback_medical_keywords_to_english, is_only_detail_request, prepare_retrieval_query
 from src.medshield import (
     FirewallReport,
     InputGuard,
@@ -46,7 +47,14 @@ from src.llm import (
 )
 from src.rag import RAGPipeline, RAGResult, RetrievedSource, build_rag_pipeline
 from src.report_reader import ReportError, ReportResponse, explain_report
-from src.safety import UNSUPPORTED_MEDICAL_MESSAGES, detect_emergency, validate_and_screen_input
+from src.safety import (
+    UNSUPPORTED_MEDICAL_MESSAGES,
+    SafetyOutcome,
+    contains_medical_signal,
+    detect_emergency,
+    is_harmless_phrase,
+    validate_and_screen_input,
+)
 from src.security import AuthError, RateLimiter, UserStore, is_admin
 from src.streaming import masked_stream
 from src.vector_store import ChromaVectorStore
@@ -192,6 +200,7 @@ class PreparedChat:
     """A question that passed every check and is ready for the LLM."""
 
     query: str
+    search_text: str  # the question and its English translation
     language: str
     rag_result: RAGResult
     history: list[dict[str, str]]
@@ -557,10 +566,20 @@ def create_app(
             preferred_language=payload.language,
         )
 
+        # "Explain in more detail" has no topic of its own: search for the question before it.
+        question = payload.message.strip()
+        if is_only_detail_request(question):
+            earlier = [m.content.strip() for m in payload.history if m.role == "user" and not is_only_detail_request(m.content)]
+            if earlier and validate_and_screen_input(earlier[-1]).action == "allow":
+                question = earlier[-1]
+                safety = SafetyOutcome(action="allow", detected_language=safety.detected_language)
+
         # MedShield input guard. Emergencies keep priority so a person in crisis gets help, not a block.
         # Earlier user turns are checked too: an injection can be planted in the history the client sends.
         if shield and safety.action != "emergency":
             user_texts = [payload.message] + [m.content for m in payload.history if m.role == "user"]
+            # The model sometimes takes short Roman Urdu such as "kia hal ha" for an attack. These use only known words.
+            user_texts = [x for x in user_texts if not is_harmless_phrase(x) and not is_only_detail_request(x)] or [""]
             verdict = shield.check_input(user_texts)
             report.input = verdict.to_dict()
             if verdict.blocked:
@@ -595,19 +614,19 @@ def create_app(
         # Cross-lingual retrieval preparation (Urdu / Roman Urdu -> English search terms)
         translator = llm if hasattr(llm, "translate_query_to_english") else None
         retrieval_query = prepare_retrieval_query(
-            payload.message,
+            question,
             detected_language=safety.detected_language,
             translator=translator,
         )
 
         translation_failed = safety.detected_language != "english" and (
-            retrieval_query == fallback_medical_keywords_to_english(payload.message.strip())
+            retrieval_query == fallback_medical_keywords_to_english(question)
         )
 
         # Re-run emergency detection on translated English query for non-English inputs.
         if safety.detected_language != "english":
             translated_emergency = detect_emergency(
-                payload.message,
+                question,
                 detected_language=safety.detected_language,
                 translated_english_text=retrieval_query,
             )
@@ -624,7 +643,7 @@ def create_app(
                     emergency_category=translated_emergency.emergency_category,
                 )
             # Urdu / Roman Urdu attacks: the rules are strongest in English, so check the translation too.
-            if shield and retrieval_query.strip() != payload.message.strip():
+            if shield and retrieval_query.strip() != question:
                 translated_verdict = shield.check_input([retrieval_query])
                 if translated_verdict.score > (report.input or {}).get("score", 0.0):
                     report.input = translated_verdict.to_dict()
@@ -640,7 +659,7 @@ def create_app(
                 qtype_filter=payload.qtype_filter,
                 # The translation failed (quota, network): search with the person's own Urdu words instead.
                 # For Roman Urdu the word list finds more (results/quality_retrieval.json).
-                original=payload.message if translation_failed and safety.detected_language == "urdu" else None,
+                original=question if translation_failed and safety.detected_language == "urdu" else None,
             )
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
@@ -669,7 +688,8 @@ def create_app(
             )
 
         return PreparedChat(
-            query=payload.message.strip(),
+            query=question if question == payload.message.strip() else f"{question} ({payload.message.strip()})",
+            search_text=f"{question} {retrieval_query}",
             language=safety.detected_language,
             rag_result=rag_result,
             history=[{"role": msg.role, "content": msg.content} for msg in payload.history],
@@ -681,6 +701,8 @@ def create_app(
         shield: Optional[MedShield] = application.state.firewall
         report, sources = prepared.report, prepared.rag_result.sources
         # Source cards were already masked before the LLM call
+        if not re.search(r"\[(?:source|سورس)", answer, re.IGNORECASE) and not contains_medical_signal(prepared.search_text):
+            sources = []  # chat that slipped past the small-talk check: the answer used none of the pages
         text = _append_verified_citations(answer, sources)
         if shield:
             text, phi_counts = shield.sanitize_output(text, language=prepared.language)

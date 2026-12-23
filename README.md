@@ -108,7 +108,8 @@ Design, settings, results of all evaluation phases and known limits: [docs/MEDSH
 | Next questions | under each answer | Only suggests questions the knowledge base has pages for |
 | Chat as PDF | button "Save chat as PDF" | Works without an account |
 | Medicine reminder | page "Medicine reminder" | Makes an `.ics` calendar file; the phone does the ringing. It does not check medicines or doses |
-| Find care nearby | page "Find care nearby" | Opens a Google Maps search |
+| Find care nearby | page "Find care nearby" | With permission the browser gives the position (rounded to about 100 m); OpenStreetMap lists the nearest places with distance and directions. A Google Maps search is offered too, because few specialists are on the free map |
+| Short answers | chat | About 80 words. "Explain in more detail" (button or typed) gives the long answer |
 | Knowledge gate | `POST /ingest`, `python -m scripts.review_documents` | `/ingest` needs `X-Admin-Token`; suspicious documents wait for a person |
 | Source updates | `python -m scripts.refresh_sources` (shows changes), `--apply` (saves them) | Stop the backend before `--apply` |
 | WhatsApp | `/whatsapp` webhook | Needs a Meta Business account, a public HTTPS address and the four `WHATSAPP_*` settings |

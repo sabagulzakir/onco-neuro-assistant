@@ -20,7 +20,8 @@ if ROOT not in sys.path:  # `streamlit run` only adds this file's own folder
 from frontend import brain_map, diary, history, interview, medshield_dashboard, nearby, reminder, report, theme  # noqa: E402
 from frontend.account import auth_headers, render_account  # noqa: E402
 from frontend.voice import listen_button, voice_input  # noqa: E402
-from frontend.words import FOLLOW_UPS, INDEX, LANGUAGES, SAMPLE_QUESTIONS, lang, t  # noqa: E402
+from frontend.words import FOLLOW_UPS, INDEX, LANGUAGES, MORE_DETAIL, SAMPLE_QUESTIONS, lang, t  # noqa: E402
+from src.language import wants_detail  # noqa: E402
 from src.pdf_export import build_pdf  # noqa: E402
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
@@ -220,11 +221,18 @@ def render_welcome(brain_page=None) -> None:
 def render_follow_ups(msg: dict[str, Any], key: str) -> None:
     """Questions the knowledge base can also answer about the same topic."""
     topic, kinds = msg.get("follow_up_topic"), [k for k in msg.get("follow_ups") or [] if k in FOLLOW_UPS]
-    if not topic or not kinds:
+    if not msg.get("sources"):
         return
     i = INDEX.get(msg.get("detected_language", "english"), 0)
+    asked = next((m["content"] for m in reversed(st.session_state.messages) if m["role"] == "user"), "")
+    if not topic:
+        kinds = []
+    if wants_detail(asked) and not kinds:
+        return
     st.markdown(f"**{t('You could also ask')}**")
     with st.container(key=f"rows_{key}"):
+        if not wants_detail(asked):
+            st.button(MORE_DETAIL[i], key=f"{key}_detail", type="tertiary", on_click=ask, args=(MORE_DETAIL[i],), width="stretch")
         for kind in kinds:
             question = FOLLOW_UPS[kind][i].format(x=topic)
             st.button(question, key=f"{key}_{kind}", type="tertiary", on_click=ask, args=(question,), width="stretch")

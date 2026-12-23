@@ -204,8 +204,36 @@ WORDS: dict[str, tuple[str, str]] = {
     "City or area (optional)": ("شہر یا علاقہ (ضروری نہیں)", "Shehar ya ilaqa (zaroori nahi)"),
     "For example: Gulberg, Lahore": ("مثلاً: گلبرگ، لاہور", "Maslan: Gulberg, Lahore"),
     "Search on Google Maps": ("گوگل میپس پر تلاش کریں", "Google Maps par talash karein"),
-    "Results come from Google Maps. We have not checked these places, so call before you go.": (
-        "نتائج گوگل میپس کے ہیں۔ ہم نے ان جگہوں کی جانچ نہیں کی، جانے سے پہلے فون کر لیں۔", "Nateeje Google Maps ke hain. Hum ne in jaghon ki jaanch nahi ki, jane se pehle phone kar lein."),
+    "The list comes from OpenStreetMap and Google Maps. We have not checked these places, so call before you go.": (
+        "یہ فہرست OpenStreetMap اور گوگل میپس کی ہے۔ ہم نے ان جگہوں کی جانچ نہیں کی، جانے سے پہلے فون کر لیں۔",
+        "Yeh list OpenStreetMap aur Google Maps ki hai. Hum ne in jaghon ki jaanch nahi ki, jane se pehle phone kar lein."),
+    "Use my location": ("میری لوکیشن استعمال کریں", "Meri location istemal karein"),
+    "Finding you...": ("تلاش جاری ہے...", "Location dekh rahe hain..."),
+    "Looking for places near you...": ("آپ کے قریب جگہیں تلاش ہو رہی ہیں...", "Aap ke qareeb jaghein dhoond rahe hain..."),
+    "Close to you": ("آپ کے قریب", "Aap ke qareeb"),
+    "Hospitals close to you": ("آپ کے قریب ہسپتال", "Aap ke qareeb hospital"),
+    "Directions": ("راستہ", "Rasta"),
+    "Not every hospital here has an emergency department. Call and ask before you go.": (
+        "ان میں سے ہر ہسپتال میں ایمرجنسی نہیں ہوتی۔ جانے سے پہلے فون کر کے پوچھ لیں۔", "In mein se har hospital mein emergency nahi hoti. Jane se pehle phone kar ke pooch lein."),
+    "emergency department listed": ("ایمرجنسی درج ہے", "emergency darj hai"),
+    "Your browser will ask for permission. Your position, rounded to about 100 metres, is sent to OpenStreetMap for this search. We do not save it.": (
+        "براؤزر اجازت مانگے گا۔ آپ کی لوکیشن (تقریباً 100 میٹر تک) صرف اس تلاش کے لیے OpenStreetMap کو جاتی ہے۔ ہم اسے محفوظ نہیں کرتے۔",
+        "Browser ijazat mangega. Aap ki location (taqreeban 100 meter tak) sirf is talash ke liye OpenStreetMap ko jati hai. Hum isay save nahi karte."),
+    "Your browser did not allow it. Allow location for this site in the browser settings, or write your area below.": (
+        "براؤزر نے اجازت نہیں دی۔ براؤزر کی سیٹنگ میں اس سائٹ کو لوکیشن کی اجازت دیں، یا نیچے اپنا علاقہ لکھیں۔",
+        "Browser ne ijazat nahi di. Browser ki setting mein is site ko location ki ijazat dein, ya neeche apna ilaqa likhein."),
+    "Your device could not find your position. Turn location on, or write your area below.": (
+        "آپ کی لوکیشن نہیں ملی۔ فون کی لوکیشن آن کریں، یا نیچے اپنا علاقہ لکھیں۔", "Aap ki location nahi mili. Phone ki location on karein, ya neeche apna ilaqa likhein."),
+    "Your position is only approximate, so the distances may be wrong. A phone with GPS is more exact.": (
+        "آپ کی لوکیشن اندازاً ہے، اس لیے فاصلے غلط ہو سکتے ہیں۔ GPS والا فون زیادہ درست ہے۔",
+        "Aap ki location andazan hai, is liye faasle ghalat ho sakte hain. GPS wala phone zyada durust hai."),
+    "The list of places is not available right now. Please use Google Maps below.": (
+        "فہرست اس وقت دستیاب نہیں۔ نیچے گوگل میپس استعمال کریں۔", "List is waqt dastiyab nahi. Neeche Google Maps istemal karein."),
+    "The free map shows nothing within 25 km. Please use Google Maps below.": (
+        "مفت نقشے میں 25 کلومیٹر تک کچھ نہیں ملا۔ نیچے گوگل میپس استعمال کریں۔", "Muft naqshe mein 25 km tak kuch nahi mila. Neeche Google Maps istemal karein."),
+    "The free map knows only a few specialists. Google Maps below shows more, or call a hospital and ask if they have one.": (
+        "مفت نقشے میں ماہر ڈاکٹر کم درج ہیں۔ نیچے گوگل میپس زیادہ دکھاتا ہے، یا ہسپتال فون کر کے پوچھ لیں۔",
+        "Muft naqshe mein specialist kam darj hain. Neeche Google Maps zyada dikhata hai, ya hospital phone kar ke pooch lein."),
 }
 
 SAMPLE_QUESTIONS = (
@@ -216,6 +244,9 @@ SAMPLE_QUESTIONS = (
     ("Falij ki ibtidai alamaat kya hain?", "Dimagh ki rasoli ki alamaat kya hain?", "Mirgi ka ilaaj kaise hota hai?",
      "Depression mein kya cheez madad deti hai?", "Chemotherapy se matli kyun hoti hai?"),
 )
+
+# Answers are short; this asks for the long version. src/language.py must recognise each one.
+MORE_DETAIL = ("Explain in more detail", "تفصیل سے بتائیں", "Tafseel se batayein")
 
 # Follow-up questions, by the kind of passage the knowledge base has. {x} is the topic.
 FOLLOW_UPS = {

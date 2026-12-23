@@ -17,7 +17,7 @@ from anthropic import (
 )
 
 from src.config import Settings
-from src.language import LANGUAGE_DISPLAY_NAMES
+from src.language import LANGUAGE_DISPLAY_NAMES, wants_detail
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +46,15 @@ _LANGUAGE_INSTRUCTIONS = {
         "Keep source tags like [Source 1] intact."
     ),
 }
+
+
+_SHORT_ANSWER = (
+    "Length: keep it short and to the point, at most about 80 words. Give the direct answer in the first sentence, then at "
+    "most 4 short bullet points with only what matters most. No introduction, no headings, and do not repeat the question. "
+    "Never leave out a warning sign that needs urgent care or a condition attached to a dose. "
+    "The closing reminder is one short sentence."
+)
+_LONG_ANSWER = "Length: the person asked for detail, so explain the topic fully, with short headings and bullet points, no tables."
 
 
 class LLMConfigurationError(RuntimeError):
@@ -80,7 +89,9 @@ def _build_user_prompt(query: str, context_block: str, response_language: str = 
         f"Retrieved Verified Medical Context:\n{context_block}\n\n"
         f"User Question ({lang_label}): {query}\n\n"
         f"Language Instruction: {lang_rule}\n"
-        "Provide an evidence-based response grounded strictly in the retrieved context above and cite [Source N]."
+        "Provide an evidence-based response grounded strictly in the retrieved context above and cite [Source N].\n"
+        "When you name an emergency number, write 1122 (Pakistan) or the local emergency number, even if a source says 911 or 999.\n"
+        f"{_LONG_ANSWER if wants_detail(query) else _SHORT_ANSWER}"
     )
 
 

@@ -54,6 +54,15 @@ FAREWELL_MESSAGES = {
     ),
 }
 
+SMALL_TALK_MESSAGES = {
+    "english": "I'm doing well, thank you for asking! I'm Onco-Neuro Assistant, an AI helper for questions about cancer, "
+    "the brain and nerves, and mental health. What would you like to know?",
+    "urdu": "پوچھنے کا شکریہ، سب ٹھیک ہے! میں Onco-Neuro Assistant ہوں، ایک AI مددگار۔ آپ مجھ سے کینسر، دماغ اور اعصاب، "
+    "یا ذہنی صحت کے بارے میں پوچھ سکتے ہیں۔ آپ کیا جاننا چاہتے ہیں؟",
+    "roman_urdu": "Poochne ka shukriya, sab theek hai! Main Onco-Neuro Assistant hoon, ek AI madadgar. Aap mujh se cancer, "
+    "dimagh aur aasaab, ya zehni sehat ke baare mein pooch sakte hain. Aap kya janna chahte hain?",
+}
+
 IRRELEVANT_INPUT_MESSAGES = {
     "english": (
         "I can help with medical questions related to oncology and neurological health. "
@@ -135,6 +144,33 @@ _NON_MEDICAL_CHITCHAT_RE = re.compile(
     r")[!.,?\s]*$",
     re.IGNORECASE,
 )
+
+# "mujhay btao kia hal ha": people spell Roman Urdu in many ways, so this looks at the words, not at one fixed sentence.
+# Every word must be small talk; "mera haal kharab hai" or "yeh kaise hota hai" is not.
+_SMALL_TALK_CORE_RE = re.compile(
+    r"\b(?:haal+|hal+|(?:kais[aei]|kes[aei]y?)\s+(?:ho|hain|hein|hai|hay|ha|h)|how\s+(?:are|r)\s+(?:you|u|ya)|how(?:'s|\s+is)\s+it\s+going|"
+    r"(?:kaun|kon|kaon)\s+(?:ho|hain|hein)|(?:who|what)\s+are\s+you|(?:your|tumhara|aap\s*ka|ap\s*ka)\s+(?:name|naam|nam))\b|"
+    r"کیا\s*حال|حال\s*ہے|کیسے\s*(?:ہو|ہیں)|کیسی\s*(?:ہو|ہیں)|کون\s*(?:ہو|ہیں)",
+    re.IGNORECASE,
+)
+_SMALL_TALK_WORDS = set(
+    "hi hello hey salam salaam assalam o alaikum aoa dear bot doctor doc sir g ji acha achha yar yaar bhai "
+    "how are r you u ya doing today is it going s so and what who your name whats fine "
+    "mujhe mujhay mujhko bata batao btao bta batayein do zara to tou phir ab aur or sab theek thek thik "
+    "kya kia kiya kaisa kaise kaisi kesa kese kesi kesay kaun kon kaon haal hal haall hain hein hai hay ha h ho hy "
+    "aap ap tum tu tera tumhara tumhare apka aapka apke aapke ka ke ki naam nam aaj aj sunao suno "
+    "السلام علیکم سلام ہیلو آپ تم کا کیا حال ہے ہیں ہو کیسے کیسی کیسا کون بتاؤ بتائیں مجھے اور سب ٹھیک بھائی یار آج نام".split()
+)
+
+
+def _is_small_talk(text: str) -> bool:
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    return (
+        0 < len(words) <= 12
+        and all(word in _SMALL_TALK_WORDS for word in words)
+        and bool(_SMALL_TALK_CORE_RE.search(text))
+    )
+
 
 # Any presence of medical/health terms allows the query to pass to RAG even if phrased informally.
 _MEDICAL_SIGNAL_WORDS = {
@@ -333,7 +369,13 @@ class SafetyOutcome:
     emergency_category: Optional[str] = None
 
 
-def _contains_medical_signal(text: str) -> bool:
+def is_harmless_phrase(text: str) -> bool:
+    """A greeting, thanks or small talk made only of known words, so nothing can hide in it."""
+    cleaned = (text or "").strip()
+    return bool(_GREETING_RE.match(cleaned) or _FAREWELL_RE.match(cleaned) or _is_small_talk(cleaned))
+
+
+def contains_medical_signal(text: str) -> bool:
     """Return True if the text mentions any medical, anatomical, symptom, or health keyword."""
     lowered = text.lower()
     tokens = set(re.findall(r"[a-zA-Z]+", lowered))
@@ -406,13 +448,21 @@ def validate_and_screen_input(
             reason="Farewell/thanks detected",
         )
 
+    if _is_small_talk(cleaned):
+        return SafetyOutcome(
+            action="greeting",
+            detected_language=detected_lang,
+            response=SMALL_TALK_MESSAGES.get(detected_lang, SMALL_TALK_MESSAGES["english"]),
+            reason="Small talk",
+        )
+
     # Check emergency BEFORE irrelevant rejection so short red-flag phrases always trigger safely.
     emergency = detect_emergency(cleaned, detected_language=detected_lang)
     if emergency is not None:
         return emergency
 
     # Personal introductions without medical content (e.g., "My name is Hasnat.")
-    if _PERSONAL_INTRO_RE.match(cleaned) and not _contains_medical_signal(cleaned):
+    if _PERSONAL_INTRO_RE.match(cleaned) and not contains_medical_signal(cleaned):
         return SafetyOutcome(
             action="irrelevant",
             detected_language=detected_lang,
@@ -420,7 +470,7 @@ def validate_and_screen_input(
             reason="Personal introduction without medical question",
         )
 
-    if _NON_MEDICAL_CHITCHAT_RE.match(cleaned) and not _contains_medical_signal(cleaned):
+    if _NON_MEDICAL_CHITCHAT_RE.match(cleaned) and not contains_medical_signal(cleaned):
         return SafetyOutcome(
             action="irrelevant",
             detected_language=detected_lang,
@@ -430,7 +480,7 @@ def validate_and_screen_input(
 
     # Very short non-medical inputs (e.g., "asdf", "12345", single non-medical word)
     words = re.findall(r"[a-zA-Z\u0600-\u06FF]+", cleaned)
-    if len(words) <= 2 and not _contains_medical_signal(cleaned):
+    if len(words) <= 2 and not contains_medical_signal(cleaned):
         return SafetyOutcome(
             action="irrelevant",
             detected_language=detected_lang,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import hashlib
 import inspect
 import json
 import logging
@@ -12,11 +13,11 @@ import threading
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
 from src.chats import ChatStore, SaveChatRequest
@@ -28,6 +29,9 @@ from src.feedback import feedback_summary, save_feedback
 from src.grounding import unsupported_numbers
 from src.interview import InterviewRequest, InterviewResponse, run_interview
 from src.kb_gate import KnowledgeGate, save_held, waiting_documents
+from src.answer_cache import AnswerCache, answer_key
+from src.database import Database, DatabaseDown
+from src.family import FamilyStore, NewMember, NewRecord, RecordStore
 from src.language import fallback_medical_keywords_to_english, is_only_detail_request, prepare_retrieval_query
 from src.medshield import (
     FirewallReport,
@@ -40,13 +44,16 @@ from src.medshield import (
 )
 from src.llm import (
     MEDICAL_DISCLAIMER,
+    SYSTEM_PROMPT,
     LLMConfigurationError,
     LLMProvider,
     LLMServiceError,
+    _build_user_prompt,
     create_llm_client,
 )
 from src.rag import RAGPipeline, RAGResult, RetrievedSource, build_rag_pipeline
 from src.report_reader import ReportError, ReportResponse, explain_report
+from src.medicines import MedicineInfo, MedicineServiceError, medicine_info
 from src.safety import (
     UNSUPPORTED_MEDICAL_MESSAGES,
     WHICH_TOPIC_MESSAGES,
@@ -180,6 +187,21 @@ class Credentials(BaseModel):
     password: str = Field(..., min_length=1, max_length=200)
 
 
+class PasswordReset(BaseModel):
+    username: str = Field(..., min_length=1, max_length=64)
+    recovery_code: str = Field(..., min_length=1, max_length=64)
+    password: str = Field(..., min_length=1, max_length=200)
+
+
+class PasswordOnly(BaseModel):
+    password: str = Field(..., min_length=1, max_length=200)
+
+
+class MedicineRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=60)
+    language: str = Field(default="english", pattern="^(english|urdu|roman_urdu)$")
+
+
 class FeedbackRequest(BaseModel):
     """A thumbs up or down on one answer."""
 
@@ -209,6 +231,7 @@ class PreparedChat:
     rag_result: RAGResult
     history: list[dict[str, str]]
     report: Optional[FirewallReport]
+    cache_key: str = ""  # empty: do not remember the answer
 
 
 class HealthResponse(BaseModel):
@@ -354,9 +377,18 @@ def create_app(
         active_llm = llm_client or create_llm_client(cfg)
         active_firewall = firewall or create_firewall(cfg, vector_store=active_store, embedder=active_embedder)
 
-        app_instance.state.users = UserStore(cfg.users_db_path)
-        app_instance.state.diary = DiaryStore(cfg.users_db_path.with_name("diary.db"))
-        app_instance.state.chats = ChatStore(cfg.users_db_path.with_name("chats.db"))
+        def place(name: str) -> Any:
+            """The online database when one is set, otherwise a file beside users.db."""
+            return online or cfg.users_db_path.with_name(name)
+
+        online = Database(cfg.database_url.strip()) if cfg.database_url.strip() else None
+        app_instance.state.users = UserStore(online or cfg.users_db_path)
+        app_instance.state.diary = DiaryStore(place("diary.db"))
+        app_instance.state.chats = ChatStore(place("chats.db"))
+        app_instance.state.family = FamilyStore(place("family.db"))
+        app_instance.state.records = RecordStore(place("records.db"))
+        # Always a local file: answering must not wait for the online database
+        app_instance.state.answers = AnswerCache(cfg.users_db_path.with_name("answers.db"))
         app_instance.state.limiter = RateLimiter(cfg.rate_limit_per_minute, cfg.rate_limit_per_day)
         app_instance.state.login_limiter = RateLimiter(per_minute=5, per_day=50)
         app_instance.state.settings = cfg
@@ -422,6 +454,10 @@ def create_app(
             claude_model=llm.model,
         )
 
+    @application.exception_handler(DatabaseDown)
+    def database_down(_request: Request, exc: DatabaseDown) -> JSONResponse:
+        return JSONResponse({"detail": str(exc)}, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+
     # ---- Who is asking, and how often ----
     def signed_in(request: Request) -> str:
         """Name of the caller. A 401 is raised only when AUTH_REQUIRED is on."""
@@ -446,12 +482,28 @@ def create_app(
         check_limit(caller)
         return caller
 
-    def member(caller: str = Depends(signed_in)) -> str:
+    def account(caller: str = Depends(signed_in)) -> str:
         """Name of a logged-in person, for pages that need an account."""
         kind, _, name = caller.partition(":")
         if kind != "user":
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Please log in first.")
         return name
+
+    def member(request: Request, name: str = Depends(account)) -> str:
+        """Whose data to use: the account holder, or the family member named in X-Member."""
+        member_id = request.headers.get("x-member", "")
+        if not member_id:
+            return name
+        if not application.state.family.owns(name, member_id):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="We could not find this person.")
+        return f"{name}/{member_id}"
+
+    def slow_down_guessing(username: str) -> None:
+        """Limited per account, so a password or recovery code cannot be guessed by trying many."""
+        wait = application.state.login_limiter.retry_after(username.lower())
+        if wait:
+            raise HTTPException(status_code=429, detail="Too many attempts. Please wait a few minutes.",
+                                headers={"Retry-After": str(wait)})
 
     def admin(request: Request) -> None:
         if not is_admin(request.headers.get("x-admin-token", ""), cfg.medshield_admin_token):
@@ -466,22 +518,71 @@ def create_app(
         if not cfg.allow_signup:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="New accounts are closed.")
         try:
-            application.state.users.register(payload.username, payload.password)
+            code = application.state.users.register(payload.username, payload.password)
         except AuthError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-        return {"username": payload.username}
+        return {"username": payload.username, "recovery_code": code}
 
     @application.post("/auth/login", tags=["Accounts"])
     def login(payload: Credentials) -> dict:
-        # Limited per account, so a password cannot be guessed by trying many
-        wait = application.state.login_limiter.retry_after(payload.username.lower())
-        if wait:
-            raise HTTPException(status_code=429, detail="Too many attempts. Please wait a few minutes.",
-                                headers={"Retry-After": str(wait)})
+        slow_down_guessing(payload.username)
         try:
             return {"token": application.state.users.login(payload.username, payload.password), "username": payload.username}
         except AuthError as exc:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+
+    @application.post("/auth/reset", tags=["Accounts"])
+    def reset_password(payload: PasswordReset) -> dict:
+        """Set a new password with the recovery code. The code is used up and a new one is returned."""
+        slow_down_guessing(payload.username)
+        try:
+            code = application.state.users.reset_password(payload.username, payload.recovery_code, payload.password)
+        except AuthError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        return {"recovery_code": code}
+
+    @application.post("/auth/recovery-code", tags=["Accounts"])
+    def new_recovery_code(payload: PasswordOnly, name: str = Depends(account)) -> dict:
+        slow_down_guessing(name)
+        try:
+            return {"recovery_code": application.state.users.new_recovery_code(name, payload.password)}
+        except AuthError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    def forget_person(owner: str) -> None:
+        for store in (application.state.chats, application.state.diary, application.state.records):
+            store.forget(owner)
+
+    @application.post("/auth/delete", tags=["Accounts"])
+    def delete_account(payload: PasswordOnly, name: str = Depends(account)) -> dict:
+        """Delete the account and everything saved in it."""
+        slow_down_guessing(name)
+        try:
+            application.state.users.check(name, payload.password)
+        except AuthError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        forget_person(name)
+        application.state.family.delete(name)
+        application.state.users.delete(name)
+        return {"deleted": True}
+
+    # ---- Family members inside one account ----
+    @application.get("/family", tags=["Family"])
+    def list_family(name: str = Depends(account)) -> list[dict]:
+        return application.state.family.list(name)
+
+    @application.post("/family", tags=["Family"])
+    def add_member(payload: NewMember, name: str = Depends(account)) -> dict:
+        member_id = application.state.family.add(name, payload.name)
+        if not member_id:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="No more people can be added.")
+        return {"id": member_id}
+
+    @application.delete("/family/{member_id}", tags=["Family"])
+    def delete_member(member_id: str, name: str = Depends(account)) -> dict:
+        found(application.state.family.owns(name, member_id))
+        forget_person(f"{name}/{member_id}")
+        return {"deleted": application.state.family.delete(name, member_id)}
 
     @application.post("/auth/logout", tags=["Accounts"])
     def logout(request: Request) -> dict:
@@ -541,6 +642,55 @@ def create_app(
     @application.delete("/diary", tags=["Diary"])
     def delete_diary(name: str = Depends(member)) -> dict:
         return {"deleted": application.state.diary.delete(name)}
+
+    # ---- Saved reports and symptom checks ----
+    @application.get("/records", tags=["Records"])
+    def list_records(name: str = Depends(member)) -> list[dict]:
+        return application.state.records.list(name)
+
+    @application.post("/records", tags=["Records"])
+    def save_record(payload: NewRecord, name: str = Depends(member)) -> dict:
+        guard = (application.state.firewall.phi_guard if application.state.firewall else PHIGuard())
+
+        def clean(value: Any) -> Any:
+            if isinstance(value, dict):
+                return {str(k): clean(v) for k, v in value.items()}
+            if isinstance(value, list):
+                return [clean(v) for v in value]
+            # The rules are enough here: the model takes some test names for names of people
+            return guard.mask(value, use_model=False)[0] if isinstance(value, str) else value
+
+        payload.title, payload.body = clean(payload.title), clean(payload.body)
+        return {"id": application.state.records.add(name, payload)}
+
+    @application.delete("/records/{record_id}", tags=["Records"])
+    def delete_record(record_id: str, name: str = Depends(member)) -> dict:
+        return {"deleted": found(application.state.records.delete(name, record_id))}
+
+    # ---- Medicines ----
+    @application.post("/medicine", response_model=MedicineInfo, tags=["Medicines"])
+    def medicine(payload: MedicineRequest, _caller: str = Depends(limited)) -> MedicineInfo:
+        """Uses, side effects and cautions from the official label. Never a dose."""
+        llm: LLMProvider = application.state.llm
+        _require_feature(llm, "generate_json")
+        key = answer_key("medicine 2", payload.name, payload.language)
+        known = application.state.answers.get(key, 30)
+        if known:
+            return MedicineInfo(**known)
+        try:
+            info = medicine_info(payload.name, payload.language, llm)
+        except MedicineServiceError as exc:
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+        except (LLMConfigurationError, LLMServiceError) as exc:
+            raise _llm_http_error(exc) from exc
+        if info.status == "found":
+            application.state.answers.put(key, info.model_dump())
+        return info
+
+    def cache_key(question: str, language: str) -> str:
+        """Another model, other instructions or other documents make another key, so old answers are not used."""
+        rules = hashlib.sha256(_build_user_prompt("", "", language).encode("utf-8") + SYSTEM_PROMPT.encode("utf-8")).hexdigest()
+        return answer_key("chat 1", question, language, application.state.llm.model, application.state.vector_store.count(), rules)
 
     def prepare_chat(payload: ChatRequest) -> ChatResponse | PreparedChat:
         """Everything before the LLM call. Returns a finished reply when no LLM call is needed."""
@@ -626,6 +776,17 @@ def create_app(
                 is_emergency=True,
                 emergency_category=safety.emergency_category,
             )
+
+        # The first question of a chat may have been answered before. It has passed the emergency and firewall checks above.
+        key = ""
+        if cfg.answer_cache_days and not payload.history and payload.qtype_filter is None and payload.relevance_threshold in (None, rag.relevance_threshold) \
+                and payload.top_k in (None, rag.top_k):
+            key = cache_key(question, safety.detected_language)
+            known = application.state.answers.get(key, cfg.answer_cache_days)
+            if known:
+                if shield:
+                    shield.audit("chat", payload.message, report, outcome="answered")
+                return ChatResponse(**known, firewall=report.to_dict() if report else None)
 
         # In a running chat: one English question that includes the topic. Otherwise: only the translation.
         retrieval_query = ""
@@ -717,6 +878,7 @@ def create_app(
             rag_result=rag_result,
             history=[{"role": msg.role, "content": msg.content} for msg in payload.history],
             report=report,
+            cache_key=key,
         )
 
     def finish_chat(prepared: PreparedChat, answer: str) -> ChatResponse:
@@ -733,7 +895,7 @@ def create_app(
                 report.phi_masked[label] = report.phi_masked.get(label, 0) + n
             shield.audit("chat", prepared.query, report, outcome="answered")
         topic, kinds = _follow_ups(application.state.vector_store, sources)
-        return ChatResponse(
+        response = ChatResponse(
             answer=text,
             sources=[SourceResponse(**src.to_dict()) for src in sources],
             has_relevant_context=True,
@@ -747,6 +909,9 @@ def create_app(
             follow_ups=kinds,
             unsupported_numbers=unsupported_numbers(answer, f"{prepared.query}\n{prepared.rag_result.context_block}"),
         )
+        if prepared.cache_key and sources and not response.unsupported_numbers:
+            application.state.answers.put(prepared.cache_key, response.model_dump(exclude={"firewall"}))
+        return response
 
     def answer_chat(payload: ChatRequest) -> ChatResponse:
         prepared = prepare_chat(payload)
@@ -926,6 +1091,8 @@ def create_app(
         for name in ("question", "answer", "comment"):
             entry[name] = guard.mask(getattr(payload, name))[0]
         save_feedback(cfg.feedback_path, entry)
+        if not payload.helpful:  # the next person gets a new answer, not this one again
+            application.state.answers.drop(cache_key(payload.question, payload.language))
         return {"ok": True}
 
     @application.get("/whatsapp", tags=["WhatsApp"], response_class=PlainTextResponse)

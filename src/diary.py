@@ -6,13 +6,14 @@ It records and counts. It never explains the numbers; that is the doctor's part.
 from __future__ import annotations
 
 import secrets
-import sqlite3
-import threading
 from datetime import date, time
 from pathlib import Path
-from typing import Any, Literal, Optional
+from time import time as now
+from typing import Any, Literal, Optional, Union
 
 from pydantic import BaseModel, Field, field_validator
+
+from src.database import Database, as_database, forget
 
 SYMPTOMS = ("headache", "seizure", "low_mood", "anxiety", "tremor", "dizziness", "nausea", "pain", "tiredness", "sleep", "other")
 KEEP = 1000  # entries per person
@@ -36,42 +37,42 @@ class DiaryEntry(BaseModel):
 
 
 class DiaryStore:
-    def __init__(self, path: Path | str) -> None:
-        if str(path) != ":memory:":
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self._lock = threading.Lock()
-        self._db = sqlite3.connect(str(path), check_same_thread=False)
-        with self._db:
-            self._db.execute("PRAGMA secure_delete = ON")
-            self._db.execute(
-                "CREATE TABLE IF NOT EXISTS diary (id TEXT PRIMARY KEY, owner TEXT, day TEXT, at TEXT, symptom TEXT, "
-                "severity INTEGER, minutes INTEGER, note TEXT)"
-            )
+    def __init__(self, target: Union[str, Path, Database]) -> None:
+        self._db = as_database(target)
+        self._db.setup([
+            "CREATE TABLE IF NOT EXISTS diary (id TEXT PRIMARY KEY, owner TEXT, day TEXT, at TEXT, symptom TEXT, "
+            "severity INTEGER, minutes INTEGER, note TEXT)",
+            ("diary", "created", "DOUBLE PRECISION"),
+        ])
 
     def add(self, owner: str, entry: DiaryEntry) -> str:
         """Returns the id, or "" when the diary is full."""
         entry_id = secrets.token_urlsafe(9)
-        with self._lock, self._db:
-            if self._db.execute("SELECT count(*) FROM diary WHERE owner = ?", (owner,)).fetchone()[0] >= KEEP:
+        with self._db.transaction() as run:
+            if run("SELECT count(*) FROM diary WHERE owner = ?", (owner,)).fetchone()[0] >= KEEP:
                 return ""
-            self._db.execute("INSERT INTO diary VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (
+            run("INSERT INTO diary (id, owner, day, at, symptom, severity, minutes, note, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (
                 entry_id, owner, entry.day.isoformat(), entry.at.strftime("%H:%M") if entry.at else "",
-                entry.symptom, entry.severity, entry.minutes, entry.note.strip(),
+                entry.symptom, entry.severity, entry.minutes, entry.note.strip(), now(),
             ))
         return entry_id
 
     def list(self, owner: str) -> list[dict[str, Any]]:
         """Newest first."""
-        with self._lock:
-            rows = self._db.execute(
+        with self._db.transaction() as run:
+            rows = run(
                 "SELECT id, day, at, symptom, severity, minutes, note FROM diary WHERE owner = ? "
-                "ORDER BY day DESC, at DESC, rowid DESC", (owner,)
+                "ORDER BY day DESC, at DESC, coalesce(created, 0) DESC", (owner,)
             ).fetchall()
         return [dict(zip(("id", "day", "at", "symptom", "severity", "minutes", "note"), row)) for row in rows]
 
     def delete(self, owner: str, entry_id: Optional[str] = None) -> int:
         """Delete one entry, or all of them when no id is given."""
-        with self._lock, self._db:
+        with self._db.transaction() as run:
             if entry_id is None:
-                return self._db.execute("DELETE FROM diary WHERE owner = ?", (owner,)).rowcount
-            return self._db.execute("DELETE FROM diary WHERE id = ? AND owner = ?", (entry_id, owner)).rowcount
+                return run("DELETE FROM diary WHERE owner = ?", (owner,)).rowcount
+            return run("DELETE FROM diary WHERE id = ? AND owner = ?", (entry_id, owner)).rowcount
+
+    def forget(self, owner: str) -> int:
+        with self._db.transaction() as run:
+            return forget(run, "diary", owner)

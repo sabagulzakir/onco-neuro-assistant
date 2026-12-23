@@ -15,6 +15,7 @@ h2 { font-size: 1.35rem !important; }
 h3 { font-size: 1.1rem !important; }
 .lead { font-size: 1.1rem; max-width: 38rem; color: #45555A; margin-bottom: 1rem; }
 .brain { width: 100%; max-width: 440px; display: block; margin: 0 auto; }
+.st-key-home_icon { position: absolute; height: 0; overflow: hidden; }
 [data-testid=stSidebarHeader] img { height: 2.6rem; max-width: 100%; }
 
 /* Notices are plain; only an emergency is red */

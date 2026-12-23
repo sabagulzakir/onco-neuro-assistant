@@ -37,7 +37,11 @@ def test_every_text_on_the_pages_has_a_translation():
     from frontend.nearby import PLACES
     from src.diary import SYMPTOMS
 
-    missing |= {x for x in [*NAMES.values(), *PLACES] if x not in words.WORDS}
+    from frontend import medicine, report
+
+    shown = [*NAMES.values(), *PLACES, *(title for _, title in medicine.PARTS), *(word for word, _ in report.CHANGE.values()),
+             *(word for word, _ in report.STATUS.values()), "Only in the old report", "Only in the new report"]
+    missing |= {x for x in shown if x not in words.WORDS}
     assert not missing
     assert set(NAMES) == set(SYMPTOMS)
 

@@ -14,7 +14,8 @@ medquad-rag-chatbot/
 │   ├── theme.py, words.py        # Styles and logo; every label in English, Urdu and Roman Urdu
 │   ├── report.py, interview.py   # Report explanation and symptom check pages
 │   ├── diary.py                  # Health diary page
-│   └── account.py                # Login box
+│   ├── medicine.py, visit.py     # Medicine information; one page for the doctor
+│   └── account.py                # Login, recovery code, family members
 ├── scripts/
 │   ├── download_medquad.py       # Downloads full MedQuAD XML repository from GitHub
 │   ├── ingest.py                 # Parses XMLs, cleans text, embeds & stores in ChromaDB
@@ -31,6 +32,7 @@ medquad-rag-chatbot/
 │   ├── rag.py                    # Retrieval, cosine relevance filtering, source formatting
 │   ├── medshield/                # AI firewall: input, RAG-poisoning and PHI guards
 │   ├── llm.py                    # Claude & Gemini API clients + grounded prompt rules
+│   ├── database.py               # One interface for SQLite files and an online Postgres
 │   └── api.py                    # FastAPI app (/chat, /chat/stream, /report, /feedback, /auth, /ingest, ...)
 ├── tests/                        # Pytest suite covering dataset, RAG, API, and UI helpers
 ├── .env.example
@@ -103,7 +105,15 @@ Design, settings, results of all evaluation phases and known limits: [docs/MEDSH
 | Feedback | buttons under each answer, `POST /feedback` | Stored masked in `data/private/feedback.jsonl` |
 | Accounts and limits | `AUTH_REQUIRED=true`, `RATE_LIMIT_*` | Passwords use bcrypt; limits are per server process |
 | Chats | sidebar "New chat" and "Your chats", `/chats` | Inside one chat, a follow-up such as "is ka ilaaj?" uses the questions before it; a new chat starts empty. Without an account the list lasts until the page is closed. With an account chats are saved, with a switch to turn it off. Names and numbers in questions are masked. On the free cloud they are lost when the app restarts |
-| Health diary | page "Health diary", `/diary` | Symptom, strength 0 to 10 and a note, with a chart and a PDF for the doctor. Only for people who are logged in; names and numbers in notes are masked. Lost on the free cloud when the app restarts |
+| Health diary | page "Health diary", `/diary` | Symptom, strength 0 to 10 and a note, with a chart and a PDF for the doctor. Only for people who are logged in; names and numbers in notes are masked. Lost on the free cloud when the app restarts, unless `DATABASE_URL` is set |
+| Online database | `DATABASE_URL` | Postgres, for example a free project at neon.tech. Keeps accounts, chats, diaries and reports when the cloud app restarts. Without it, files in `data/private`. The connection always uses TLS with a checked certificate, so a provider with its own certificate authority does not work |
+| Recovery code | sidebar "Forgot your password?", `/auth/reset` | Shown once after sign-up and used up by a reset. There is no email, so without the code the account is lost |
+| Family members | sidebar "Family", `/family` | Up to 8 people in one account, each with their own chats, diary and reports (`X-Member` header) |
+| Remembered answers | `ANSWER_CACHE_DAYS` | The first question of a chat is answered from `answers.db` if it was asked before in the same language. Emergency and firewall checks still run; a thumbs down removes the answer |
+| Medicine information | page "Medicine information", `POST /medicine` | RxNorm finds the ingredient, openFDA gives the label, an AI rewrites it. Lines with numbers are removed, so no dose is shown. A misspelled name is never guessed |
+| Report comparison | page "Understand my report" | Two saved reports side by side. Arithmetic only; results in different units are not compared |
+| Doctor visit | page "Prepare for a doctor visit" | Diary, symptom check, reports, medicines and questions in one PDF |
+| Icon on the phone | sidebar "Put this on your phone" | A shortcut to the website, not an installed app |
 | Website in three languages | sidebar "Language" | English, Urdu (right to left) and Roman Urdu; there is also a "Larger text" switch |
 | Next questions | under each answer | Only suggests questions the knowledge base has pages for |
 | Chat as PDF | button "Save chat as PDF" | Works without an account |
@@ -149,6 +159,7 @@ docker compose up --build
    GROQ_API_KEY = "..."
    GEMINI_API_KEY = "..."
    HF_TOKEN = "hf_..."   # read token, needed only while the index dataset is private
+   DATABASE_URL = "postgresql://..."   # optional, keeps accounts and chats when the app restarts
    ```
 3. The cloud runs the trained firewall models as small int8 copies (`models/*_onnx`, made by `python -m scripts.export_firewall_onnx`).
    When you upload a new index dataset, also run `python -m scripts.build_kb_manifest` and copy `data/medshield/kb_manifest.json`

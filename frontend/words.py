@@ -236,6 +236,151 @@ WORDS: dict[str, tuple[str, str]] = {
     "The free map knows only a few specialists. Google Maps below shows more, or call a hospital and ask if they have one.": (
         "مفت نقشے میں ماہر ڈاکٹر کم درج ہیں۔ نیچے گوگل میپس زیادہ دکھاتا ہے، یا ہسپتال فون کر کے پوچھ لیں۔",
         "Muft naqshe mein specialist kam darj hain. Neeche Google Maps zyada dikhata hai, ya hospital phone kar ke pooch lein."),
+    # Account, recovery code and family
+    "Me": ("میں خود", "Main khud"),
+    "Your recovery code": ("آپ کا ریکوری کوڈ", "Aap ka recovery code"),
+    "Write it down or take a photo. It is the only way back if you forget your password, and we show it only once.": (
+        "اسے لکھ لیں یا تصویر لے لیں۔ پاس ورڈ بھولنے پر واپسی کا یہی واحد راستہ ہے، اور ہم اسے صرف ایک بار دکھاتے ہیں۔",
+        "Ise likh lein ya tasveer le lein. Password bhoolne par wapsi ka yehi wahid raasta hai, aur hum ise sirf ek baar dikhate hain."),
+    "Save as a file": ("فائل میں محفوظ کریں", "File mein mehfooz karein"),
+    "I have saved it": ("میں نے محفوظ کر لیا", "Main ne mehfooz kar liya"),
+    "Your family list cannot be loaded right now.": ("آپ کے گھر والوں کی فہرست اس وقت نہیں کھل رہی۔", "Aap ke ghar walon ki list is waqt nahi khul rahi."),
+    "Who is this for?": ("یہ کس کے لیے ہے؟", "Yeh kis ke liye hai?"),
+    "Family": ("گھر والے", "Ghar wale"),
+    "Each person has their own chats, diary and reports.": ("ہر فرد کی چیٹس، ڈائری اور رپورٹیں الگ ہیں۔", "Har fard ki chats, diary aur reports alag hain."),
+    "Name, for example Ammi": ("نام، مثلاً امی", "Naam, maslan Ammi"),
+    "Add a person": ("فرد شامل کریں", "Fard shamil karein"),
+    "This person could not be added. An account can have up to 8 people.": (
+        "یہ فرد شامل نہیں ہو سکا۔ ایک اکاؤنٹ میں زیادہ سے زیادہ 8 افراد ہو سکتے ہیں۔",
+        "Yeh fard shamil nahi ho saka. Ek account mein zyada se zyada 8 afraad ho sakte hain."),
+    "I want to delete {name} with all chats, diary and reports": (
+        "میں {name} کو تمام چیٹس، ڈائری اور رپورٹوں سمیت حذف کرنا چاہتا/چاہتی ہوں", "Main {name} ko tamam chats, diary aur reports samait delete karna chahta/chahti hoon"),
+    "Delete this person": ("اس فرد کو حذف کریں", "Is fard ko delete karein"),
+    "Account settings": ("اکاؤنٹ کی ترتیبات", "Account ki settings"),
+    "Your password": ("آپ کا پاس ورڈ", "Aap ka password"),
+    "Make a new recovery code": ("نیا ریکوری کوڈ بنائیں", "Naya recovery code banayein"),
+    "I want to delete my account and everything in it": (
+        "میں اپنا اکاؤنٹ اور اس کی ہر چیز حذف کرنا چاہتا/چاہتی ہوں", "Main apna account aur us ki har cheez delete karna chahta/chahti hoon"),
+    "Delete my account": ("میرا اکاؤنٹ حذف کریں", "Mera account delete karein"),
+    "Please tick the box first.": ("پہلے خانے پر نشان لگائیں۔", "Pehle khane par nishan lagayein."),
+    "Forgot your password?": ("پاس ورڈ بھول گئے؟", "Password bhool gaye?"),
+    "Recovery code": ("ریکوری کوڈ", "Recovery code"),
+    "New password": ("نیا پاس ورڈ", "Naya password"),
+    "Set the new password": ("نیا پاس ورڈ لگائیں", "Naya password lagayein"),
+    "Without the recovery code we cannot open the account, because we do not have your email or phone number.": (
+        "ریکوری کوڈ کے بغیر ہم اکاؤنٹ نہیں کھول سکتے، کیونکہ ہمارے پاس آپ کا ای میل یا فون نمبر نہیں ہے۔",
+        "Recovery code ke baghair hum account nahi khol sakte, kyunke hamare paas aap ka email ya phone number nahi hai."),
+    "The server is not available right now.": ("سرور اس وقت دستیاب نہیں ہے۔", "Server is waqt dastyab nahi hai."),
+    "Please check the username and password.": ("یوزر نیم اور پاس ورڈ دوبارہ دیکھیں۔", "Username aur password dobara dekhein."),
+    "Wrong username or password.": ("یوزر نیم یا پاس ورڈ غلط ہے۔", "Username ya password ghalat hai."),
+    "That username is taken.": ("یہ یوزر نیم پہلے سے لیا جا چکا ہے۔", "Yeh username pehle se liya ja chuka hai."),
+    "The password needs at least 8 characters.": ("پاس ورڈ میں کم از کم 8 حروف ہونے چاہئیں۔", "Password mein kam az kam 8 huroof hone chahiye."),
+    "The username and the recovery code do not match.": ("یوزر نیم اور ریکوری کوڈ آپس میں نہیں ملتے۔", "Username aur recovery code aapas mein nahi milte."),
+    "Use 3 to 32 letters, numbers, dots, dashes or underscores for the username.": (
+        "یوزر نیم میں 3 سے 32 انگریزی حروف، ہندسے، نقطے یا ڈیش استعمال کریں۔", "Username mein 3 se 32 huroof, numbers, dots ya dash istemal karein."),
+    "Too many attempts. Please wait a few minutes.": ("بہت زیادہ کوششیں ہو گئیں۔ چند منٹ انتظار کریں۔", "Bohat zyada koshishein ho gayin. Chand minute intezar karein."),
+    "Saved data cannot be reached right now.": ("محفوظ معلومات اس وقت نہیں کھل رہیں۔", "Mehfooz maloomat is waqt nahi khul rahi."),
+    # Saved reports and comparison
+    "Your saved reports cannot be loaded right now.": ("آپ کی محفوظ رپورٹیں اس وقت نہیں کھل رہیں۔", "Aap ki mehfooz reports is waqt nahi khul rahi."),
+    "Without an account this is kept only until you close the page.": (
+        "اکاؤنٹ کے بغیر یہ صرف صفحہ بند کرنے تک محفوظ رہتا ہے۔", "Account ke baghair yeh sirf page band karne tak mehfooz rehta hai."),
+    "Save this report to compare it with another one": ("دوسری رپورٹ سے موازنے کے لیے یہ رپورٹ محفوظ کریں", "Doosri report se muqable ke liye yeh report mehfooz karein"),
+    "Date on the report": ("رپورٹ پر لکھی تاریخ", "Report par likhi tareekh"),
+    "Name (optional)": ("نام (اختیاری)", "Naam (ikhtiyari)"),
+    "For example: blood test": ("مثلاً: خون کا ٹیسٹ", "Maslan: khoon ka test"),
+    "Save this report": ("یہ رپورٹ محفوظ کریں", "Yeh report mehfooz karein"),
+    "This report is saved. Save another one to compare them below.": (
+        "یہ رپورٹ محفوظ ہو گئی۔ نیچے موازنے کے لیے ایک اور رپورٹ محفوظ کریں۔", "Yeh report mehfooz ho gayi. Neeche muqable ke liye ek aur report mehfooz karein."),
+    "Compare two reports": ("دو رپورٹوں کا موازنہ", "Do reports ka muqabla"),
+    "You have one saved report. Save a second one to compare them.": (
+        "آپ کی ایک رپورٹ محفوظ ہے۔ موازنے کے لیے دوسری بھی محفوظ کریں۔", "Aap ki ek report mehfooz hai. Muqable ke liye doosri bhi mehfooz karein."),
+    "Old report": ("پرانی رپورٹ", "Purani report"),
+    "New report": ("نئی رپورٹ", "Nayi report"),
+    "Choose two different reports.": ("دو الگ رپورٹیں چنیں۔", "Do alag reports chunein."),
+    "Saved reports": ("محفوظ رپورٹیں", "Mehfooz reports"),
+    "These two reports have no test in common.": ("ان دونوں رپورٹوں میں کوئی ٹیسٹ مشترک نہیں ہے۔", "In dono reports mein koi test mushtarak nahi hai."),
+    "Higher than before": ("پہلے سے زیادہ", "Pehle se zyada"),
+    "Lower than before": ("پہلے سے کم", "Pehle se kam"),
+    "No change": ("کوئی فرق نہیں", "Koi farq nahi"),
+    "Cannot be compared": ("موازنہ ممکن نہیں", "Muqabla mumkin nahi"),
+    "Before": ("پہلے", "Pehle"),
+    "Now": ("اب", "Ab"),
+    "Only in the old report": ("صرف پرانی رپورٹ میں", "Sirf purani report mein"),
+    "Only in the new report": ("صرف نئی رپورٹ میں", "Sirf nayi report mein"),
+    "Higher or lower is not the same as better or worse, and laboratories can differ. Ask your doctor what the change means.": (
+        "زیادہ یا کم ہونے کا مطلب بہتر یا بدتر ہونا نہیں، اور ہر لیب کے نتائج میں فرق ہو سکتا ہے۔ تبدیلی کا مطلب ڈاکٹر سے پوچھیں۔",
+        "Zyada ya kam hone ka matlab behtar ya badtar hona nahi, aur har lab ke nataij mein farq ho sakta hai. Tabdeeli ka matlab doctor se poochein."),
+    # Medicine information
+    "Medicine information": ("دوا کی معلومات", "Dawa ki maloomat"),
+    "Write the name on the box. We read the official medicine label and explain it in simple words.": (
+        "ڈبے پر لکھا نام لکھیں۔ ہم دوا کا سرکاری لیبل پڑھ کر آسان الفاظ میں سمجھاتے ہیں۔",
+        "Dabbe par likha naam likhein. Hum dawa ka sarkari label parh kar aasan alfaaz mein samjhate hain."),
+    "Took too much, or swelling of the face or trouble breathing after a medicine? Call 1122 now.": (
+        "دوا زیادہ کھا لی، یا دوا کے بعد چہرے پر سوجن یا سانس میں تکلیف ہے؟ فوراً 1122 پر کال کریں۔",
+        "Dawa zyada kha li, ya dawa ke baad chehre par soojan ya saans mein takleef hai? Fauran 1122 par call karein."),
+    "Name of the medicine, in English letters": ("دوا کا نام، انگریزی حروف میں", "Dawa ka naam, English huroof mein"),
+    "Look it up": ("تلاش کریں", "Talash karein"),
+    "Only the name of the medicine is sent, to US government health services and to an AI service. Do not write your own name here.": (
+        "صرف دوا کا نام امریکی حکومت کی صحت کی سروسز اور ایک اے آئی سروس کو بھیجا جاتا ہے۔ یہاں اپنا نام نہ لکھیں۔",
+        "Sirf dawa ka naam America ki sarkari health services aur ek AI service ko bheja jata hai. Yahan apna naam na likhein."),
+    "Reading the official label...": ("سرکاری لیبل پڑھا جا رہا ہے...", "Sarkari label parha ja raha hai..."),
+    "The medicine service does not answer right now. Please try again in a moment.": (
+        "دوا کی سروس اس وقت جواب نہیں دے رہی۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔", "Dawa ki service is waqt jawab nahi de rahi. Thori der baad dobara koshish karein."),
+    "We do not know this name. Do you mean one of these? Compare the spelling with your box.": (
+        "ہمیں یہ نام نہیں ملا۔ کیا آپ کا مطلب ان میں سے کوئی ہے؟ ہجے اپنے ڈبے سے ملائیں۔",
+        "Hamein yeh naam nahi mila. Kya aap ka matlab in mein se koi hai? Spelling apne dabbe se milayein."),
+    "We found no official label for this name. Try the generic name, in small print on the box, or ask a pharmacist.": (
+        "اس نام کا سرکاری لیبل نہیں ملا۔ ڈبے پر باریک لکھا جنیرک نام لکھ کر دیکھیں، یا فارماسسٹ سے پوچھیں۔",
+        "Is naam ka sarkari label nahi mila. Dabbe par bareek likha generic naam likh kar dekhein, ya pharmacist se poochein."),
+    "Check that this is the generic name printed on your box. The same brand name can be another medicine in another country.": (
+        "دیکھ لیں کہ آپ کے ڈبے پر یہی جنیرک نام لکھا ہے۔ ایک ہی برانڈ نام دوسرے ملک میں کوئی اور دوا ہو سکتا ہے۔",
+        "Dekh lein ke aap ke dabbe par yehi generic naam likha hai. Ek hi brand naam doosre mulk mein koi aur dawa ho sakta hai."),
+    "An AI put the label into simple words, so there can be mistakes. The official label counts.": (
+        "لیبل کو آسان الفاظ میں اے آئی نے لکھا ہے، اس لیے غلطی ہو سکتی ہے۔ اصل بات سرکاری لیبل کی ہے۔",
+        "Label ko aasan alfaaz mein AI ne likha hai, is liye ghalti ho sakti hai. Asal baat sarkari label ki hai."),
+    "What it is used for": ("یہ کس کام آتی ہے", "Yeh kis kaam aati hai"),
+    "Get medical help at once if you have": ("یہ ہو تو فوراً ڈاکٹر یا ہسپتال جائیں", "Yeh ho to fauran doctor ya hospital jayein"),
+    "Tell your doctor first about": ("ڈاکٹر کو پہلے یہ بتائیں", "Doctor ko pehle yeh batayein"),
+    "Common side effects": ("عام مضر اثرات", "Aam side effects"),
+    "Official label at the US National Library of Medicine": ("سرکاری لیبل، امریکی نیشنل لائبریری آف میڈیسن", "Sarkari label, US National Library of Medicine"),
+    "We do not show doses. Ask your doctor or pharmacist how much to take, and never start or stop a medicine because of this page.": (
+        "ہم خوراک کی مقدار نہیں دکھاتے۔ مقدار ڈاکٹر یا فارماسسٹ سے پوچھیں، اور اس صفحے کی وجہ سے کوئی دوا شروع یا بند نہ کریں۔",
+        "Hum dose nahi dikhate. Miqdaar doctor ya pharmacist se poochein, aur is page ki wajah se koi dawa shuru ya band na karein."),
+    # Doctor visit
+    "Prepare for a doctor visit": ("ڈاکٹر کے پاس جانے کی تیاری", "Doctor ke paas jane ki tayyari"),
+    "A visit is short. Put everything important on one page and show it to the doctor.": (
+        "ڈاکٹر کے پاس وقت کم ہوتا ہے۔ ہر ضروری بات ایک صفحے پر لائیں اور ڈاکٹر کو دکھائیں۔",
+        "Doctor ke paas waqt kam hota hai. Har zaroori baat ek page par layein aur doctor ko dikhayein."),
+    "Why are you going?": ("آپ کیوں جا رہے ہیں؟", "Aap kyun ja rahe hain?"),
+    "For example: headaches are getting more frequent": ("مثلاً: سر درد بار بار ہونے لگا ہے", "Maslan: sar dard baar baar hone laga hai"),
+    "What do you want to ask? One per line": ("آپ کیا پوچھنا چاہتے ہیں؟ ہر سطر میں ایک سوال", "Aap kya poochna chahte hain? Har line mein ek sawal"),
+    "Medicines you take, one per line, as on the box": ("جو دوائیں آپ لیتے ہیں، ہر سطر میں ایک، جیسے ڈبے پر لکھی ہے", "Jo dawayein aap lete hain, har line mein ek, jaise dabbe par likhi hai"),
+    "Allergies": ("الرجی", "Allergy"),
+    "Add from this app": ("اس ایپ سے شامل کریں", "Is app se shamil karein"),
+    "Leave out": ("شامل نہ کریں", "Shamil na karein"),
+    "Last {n} days": ("پچھلے {n} دن", "Pichle {n} din"),
+    "Log in to add your health diary.": ("صحت کی ڈائری شامل کرنے کے لیے لاگ ان کریں۔", "Sehat ki diary shamil karne ke liye log in karein."),
+    "Do the symptom check first if you want its summary here.": (
+        "یہاں علامات کا خلاصہ چاہیے تو پہلے علامات کی جانچ کریں۔", "Yahan alamaat ka khulasa chahiye to pehle alamaat ki jaanch karein."),
+    "Reports (up to two)": ("رپورٹیں (زیادہ سے زیادہ دو)", "Reports (zyada se zyada do)"),
+    "Reports you save on the page “Understand my report” can be added here.": (
+        "“میری رپورٹ سمجھائیں” والے صفحے پر محفوظ کی گئی رپورٹیں یہاں شامل ہو سکتی ہیں۔",
+        "“Meri report samjhayein” wale page par mehfooz ki gayi reports yahan shamil ho sakti hain."),
+    "Download the page for your doctor": ("ڈاکٹر کے لیے صفحہ ڈاؤن لوڈ کریں", "Doctor ke liye page download karein"),
+    "The headings are in English for the doctor. What you write here is not saved.": (
+        "سرخیاں ڈاکٹر کے لیے انگریزی میں ہیں۔ یہاں لکھی گئی باتیں محفوظ نہیں ہوتیں۔", "Headings doctor ke liye English mein hain. Yahan likhi gayi baatein mehfooz nahi hotin."),
+    "Saved. You can add it on the page “Prepare for a doctor visit”.": (
+        "محفوظ ہو گیا۔ آپ اسے “ڈاکٹر کے پاس جانے کی تیاری” والے صفحے پر شامل کر سکتے ہیں۔",
+        "Mehfooz ho gaya. Aap ise “Doctor ke paas jane ki tayyari” wale page par shamil kar sakte hain."),
+    "Keep this summary for the doctor visit": ("یہ خلاصہ ڈاکٹر کو دکھانے کے لیے محفوظ کریں", "Yeh khulasa doctor ko dikhane ke liye mehfooz karein"),
+    # Phone icon
+    "Put this on your phone": ("اسے اپنے فون پر لگائیں", "Ise apne phone par lagayein"),
+    "**Android (Chrome):** open this page, tap ⋮ and then “Add to Home screen”.": (
+        "**اینڈرائیڈ (کروم):** یہ صفحہ کھولیں، ⋮ دبائیں، پھر “Add to Home screen”۔", "**Android (Chrome):** yeh page kholein, ⋮ dabayein, phir “Add to Home screen”."),
+    "**iPhone (Safari):** open this page, tap the share button and then “Add to Home Screen”.": (
+        "**آئی فون (سفاری):** یہ صفحہ کھولیں، شیئر کا بٹن دبائیں، پھر “Add to Home Screen”۔", "**iPhone (Safari):** yeh page kholein, share ka button dabayein, phir “Add to Home Screen”."),
+    "This is a shortcut to the website, so it needs the internet.": (
+        "یہ ویب سائٹ کا شارٹ کٹ ہے، اس لیے انٹرنیٹ ضروری ہے۔", "Yeh website ka shortcut hai, is liye internet zaroori hai."),
 }
 
 SAMPLE_QUESTIONS = (

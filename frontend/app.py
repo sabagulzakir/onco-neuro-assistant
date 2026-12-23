@@ -17,7 +17,9 @@ ROOT = str(Path(__file__).resolve().parent.parent)
 if ROOT not in sys.path:  # `streamlit run` only adds this file's own folder
     sys.path.insert(0, ROOT)
 
-from frontend import brain_map, diary, history, interview, medshield_dashboard, nearby, reminder, report, theme  # noqa: E402
+from frontend import (  # noqa: E402
+    brain_map, diary, history, interview, medicine, medshield_dashboard, nearby, phone, reminder, report, theme, visit,
+)
 from frontend.account import auth_headers, render_account  # noqa: E402
 from frontend.voice import listen_button, voice_input  # noqa: E402
 from frontend.words import FOLLOW_UPS, INDEX, LANGUAGES, MORE_DETAIL, SAMPLE_QUESTIONS, lang, t  # noqa: E402
@@ -347,7 +349,7 @@ def render_chat_page(selected_language: str, brain_page=None) -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Onco-Neuro Assistant", page_icon=":material/neurology:", layout="wide",
+    st.set_page_config(page_title="Onco-Neuro Assistant", page_icon=str(phone.ICON), layout="wide",
                        initial_sidebar_state="auto")
     state = st.session_state
     init_session_state()
@@ -367,6 +369,12 @@ def main() -> None:
     def my_report() -> None:
         report.render(BACKEND_URL)
 
+    def medicines() -> None:
+        medicine.render(BACKEND_URL)
+
+    def doctor_visit() -> None:
+        visit.render(BACKEND_URL)
+
     def my_diary() -> None:
         diary.render(BACKEND_URL)
 
@@ -384,10 +392,12 @@ def main() -> None:
                 chat_page,
                 page(symptom_check, "Symptom check", "stethoscope", "symptom-check"),
                 page(my_report, "Understand my report", "lab_research", "report"),
+                page(medicines, "Medicine information", "medication", "medicine"),
                 page(nearby.render, "Find care nearby", "location_on", "nearby"),
             ],
             t("Keep track"): [
                 page(my_diary, "Health diary", "edit_calendar", "diary"),
+                page(doctor_visit, "Prepare for a doctor visit", "assignment", "doctor-visit"),
                 page(reminder.render, "Medicine reminder", "alarm", "reminder"),
             ],
             t("Learn"): [brain_page, page(safety_log, "Safety log", "shield", "medshield")],
@@ -407,6 +417,7 @@ def main() -> None:
         if fetch_backend_health(BACKEND_URL) is None:
             st.warning(t("The assistant is starting up. Please wait a minute and refresh the page."))
         render_account(BACKEND_URL)
+        phone.render()
 
     current.run()
     with chat_list:  # after the page, so that a new chat is listed as soon as it has an answer

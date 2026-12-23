@@ -96,6 +96,10 @@ class Settings(BaseSettings):
     auth_required: bool = Field(default=False, description="Ask people to log in before using the assistant")
     allow_signup: bool = Field(default=True)
     users_db_path: Path = Field(default=PROJECT_ROOT / "data" / "private" / "users.db")
+    database_url: str = Field(
+        default="", description="Postgres address (Neon, Supabase). Empty: accounts and saved data stay in files on this computer"
+    )
+    answer_cache_days: float = Field(default=7, ge=0, description="Remember answers to repeated questions; 0 = off")
     rate_limit_per_minute: int = Field(default=30, ge=0, description="AI requests per person; 0 = no limit")
     rate_limit_per_day: int = Field(default=500, ge=0)
     feedback_path: Path = Field(default=PROJECT_ROOT / "data" / "private" / "feedback.jsonl")

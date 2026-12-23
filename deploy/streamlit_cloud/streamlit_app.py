@@ -6,6 +6,7 @@ Community Cloud runs a single `streamlit run` process, so this file:
 3. runs the normal frontend/app.py UI against it.
 
 Required Streamlit secrets: GEMINI_API_KEY, and HF_TOKEN if the dataset is private.
+Optional: GROQ_API_KEY (faster answers) and DATABASE_URL (accounts, chats and diaries survive a restart).
 """
 
 from __future__ import annotations
@@ -81,7 +82,7 @@ def _backend_up() -> bool:
 def _start_backend() -> subprocess.Popen | None:
     if _backend_up():  # already running (e.g. cache cleared, process kept)
         return None
-    for name in ("GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "LLM_PROVIDER", "GEMINI_MODEL"):
+    for name in ("GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "LLM_PROVIDER", "GEMINI_MODEL", "DATABASE_URL"):
         _secret(name)
     _ensure_index()
     proc = subprocess.Popen(

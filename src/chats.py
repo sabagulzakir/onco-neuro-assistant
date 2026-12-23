@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import json
 import secrets
-import sqlite3
-import threading
 import time
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 from pydantic import BaseModel, Field
+
+from src.database import Database, as_database, forget
 
 KEEP = 50  # chats per person; the oldest go first
 
@@ -32,51 +32,46 @@ class SaveChatRequest(BaseModel):
 
 
 class ChatStore:
-    def __init__(self, path: Path | str) -> None:
-        if str(path) != ":memory:":
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self._lock = threading.Lock()
-        self._db = sqlite3.connect(str(path), check_same_thread=False)
-        with self._db:
-            self._db.execute("PRAGMA secure_delete = ON")  # deleted health chats are overwritten, not just unlinked
-            self._db.execute(
-                "CREATE TABLE IF NOT EXISTS chats (id TEXT PRIMARY KEY, owner TEXT, title TEXT, updated REAL, messages TEXT)"
-            )
+    def __init__(self, target: Union[str, Path, Database]) -> None:
+        self._db = as_database(target)
+        self._db.setup([
+            "CREATE TABLE IF NOT EXISTS chats (id TEXT PRIMARY KEY, owner TEXT, title TEXT, updated DOUBLE PRECISION, messages TEXT)"
+        ])
 
     def save(self, owner: str, messages: list[dict[str, Any]], chat_id: Optional[str] = None) -> Optional[str]:
         """Returns the chat id, or None when the given chat does not exist for this person."""
         title = next((m["content"] for m in messages if m["role"] == "user"), "Chat").replace("\n", " ")[:60]
         body = json.dumps(messages, ensure_ascii=False)
-        with self._lock, self._db:
+        with self._db.transaction() as run:
             if chat_id:
-                found = self._db.execute(
+                found = run(
                     "UPDATE chats SET title = ?, updated = ?, messages = ? WHERE id = ? AND owner = ?",
                     (title, time.time(), body, chat_id, owner),
                 ).rowcount
                 return chat_id if found else None
             chat_id = secrets.token_urlsafe(12)
-            self._db.execute("INSERT INTO chats VALUES (?, ?, ?, ?, ?)", (chat_id, owner, title, time.time(), body))
-            self._db.execute(
-                "DELETE FROM chats WHERE owner = ? AND id NOT IN "
-                "(SELECT id FROM chats WHERE owner = ? ORDER BY updated DESC, rowid DESC LIMIT ?)", (owner, owner, KEEP),
-            )
+            run("INSERT INTO chats VALUES (?, ?, ?, ?, ?)", (chat_id, owner, title, time.time(), body))
+            run("DELETE FROM chats WHERE owner = ? AND id NOT IN "
+                "(SELECT id FROM chats WHERE owner = ? ORDER BY updated DESC LIMIT ?)", (owner, owner, KEEP))
         return chat_id
 
     def list(self, owner: str) -> list[dict[str, Any]]:
-        with self._lock:
-            rows = self._db.execute(
-                "SELECT id, title, updated FROM chats WHERE owner = ? ORDER BY updated DESC, rowid DESC", (owner,)
-            ).fetchall()
+        with self._db.transaction() as run:
+            rows = run("SELECT id, title, updated FROM chats WHERE owner = ? ORDER BY updated DESC", (owner,)).fetchall()
         return [{"id": i, "title": t, "updated": u} for i, t, u in rows]
 
     def get(self, owner: str, chat_id: str) -> Optional[list[dict[str, Any]]]:
-        with self._lock:
-            row = self._db.execute("SELECT messages FROM chats WHERE id = ? AND owner = ?", (chat_id, owner)).fetchone()
+        with self._db.transaction() as run:
+            row = run("SELECT messages FROM chats WHERE id = ? AND owner = ?", (chat_id, owner)).fetchone()
         return json.loads(row[0]) if row else None
 
     def delete(self, owner: str, chat_id: Optional[str] = None) -> int:
         """Delete one chat, or all of them when no id is given."""
-        with self._lock, self._db:
+        with self._db.transaction() as run:
             if chat_id is None:
-                return self._db.execute("DELETE FROM chats WHERE owner = ?", (owner,)).rowcount
-            return self._db.execute("DELETE FROM chats WHERE id = ? AND owner = ?", (chat_id, owner)).rowcount
+                return run("DELETE FROM chats WHERE owner = ?", (owner,)).rowcount
+            return run("DELETE FROM chats WHERE id = ? AND owner = ?", (chat_id, owner)).rowcount
+
+    def forget(self, owner: str) -> int:
+        with self._db.transaction() as run:
+            return forget(run, "chats", owner)

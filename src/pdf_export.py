@@ -37,7 +37,16 @@ class _Document(FPDF):
                         align="R" if rtl else "L", new_x="LMARGIN", new_y="NEXT")
 
 
-def build_pdf(title: str, sections: Sequence[Section], today: date | None = None) -> bytes:
+def build_pdf(title: str, sections: Sequence[Section], today: date | None = None, compact: bool = False) -> bytes:
+    """compact: smaller letters, down to 8 points, when that puts everything on one page."""
+    for scale in (1.0, 0.9, 0.82, 0.76) if compact else (1.0,):
+        pdf = _layout(title, sections, today, scale)
+        if pdf.page_no() == 1:
+            break
+    return bytes(pdf.output())
+
+
+def _layout(title: str, sections: Sequence[Section], today: date | None, scale: float) -> _Document:
     pdf = _Document()
     pdf.set_title(title)
     pdf.add_page()
@@ -50,8 +59,8 @@ def build_pdf(title: str, sections: Sequence[Section], today: date | None = None
             continue
         if pdf.get_y() > 255:  # keep a heading with its first line
             pdf.add_page()
-        pdf.write_line(heading, 12.5, (14, 90, 107))
+        pdf.write_line(heading, 12.5 * scale, (14, 90, 107))
         for line in lines:
-            pdf.write_line(line, 10.5, bullet=len(lines) > 1)
-        pdf.ln(3)
-    return bytes(pdf.output())
+            pdf.write_line(line, 10.5 * scale, bullet=len(lines) > 1)
+        pdf.ln(3 * scale)
+    return pdf

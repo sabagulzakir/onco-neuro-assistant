@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import html
+from datetime import date
 from typing import Any, Callable
 
 import requests
 import streamlit as st
 
+from frontend import records
 from frontend.voice import listen_button, post, voice_input
 from frontend.words import INDEX as LANG_INDEX
 from frontend.words import t
@@ -206,6 +208,13 @@ def _render_summary(step: dict[str, Any], backend_url: str, render_sources: Call
         mime="application/pdf",
         type="primary",
     )
+    if state.get("iv_saved"):
+        st.caption(t("Saved. You can add it on the page “Prepare for a doctor visit”."))
+    elif st.button(t("Keep this summary for the doctor visit")):
+        if records.save(backend_url, "symptoms", date.today(), state.iv_data["complaint"], {"summary": summary, "data": state.iv_data}):
+            state.iv_saved = True
+            st.rerun()
+        st.error(t("This could not be saved."))
     st.download_button(
         t("Download as text"),
         data=download_text(step, state.iv_data, state.iv_turns, i).encode("utf-8-sig"),

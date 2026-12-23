@@ -19,5 +19,5 @@ pypdf>=5.0.0
 fpdf2>=2.8.0
 uharfbuzz>=0.40.0
 bcrypt>=4.1.0
-streamlit>=1.51.0
+streamlit>=1.67.0
 requests>=2.32.0

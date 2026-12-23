@@ -6,12 +6,14 @@ An end-to-end bilingual (English, Urdu, and Roman Urdu) Retrieval-Augmented Gene
 
 ```text
 medquad-rag-chatbot/
-├── .streamlit/config.toml        # Green medical Streamlit theme
+├── .streamlit/config.toml        # Colours and fonts of the website
 ├── data/
 │   └── sample/                   # Bundled MedQuAD sample XML files
 ├── frontend/
 │   ├── app.py                    # Streamlit chatbot UI with history & source cards
+│   ├── theme.py, words.py        # Styles and logo; every label in English, Urdu and Roman Urdu
 │   ├── report.py, interview.py   # Report explanation and symptom check pages
+│   ├── diary.py                  # Health diary page
 │   └── account.py                # Login box
 ├── scripts/
 │   ├── download_medquad.py       # Downloads full MedQuAD XML repository from GitHub
@@ -101,6 +103,10 @@ Design, settings, results of all evaluation phases and known limits: [docs/MEDSH
 | Feedback | buttons under each answer, `POST /feedback` | Stored masked in `data/private/feedback.jsonl` |
 | Accounts and limits | `AUTH_REQUIRED=true`, `RATE_LIMIT_*` | Passwords use bcrypt; limits are per server process |
 | Saved chats | sidebar "My earlier chats", `/chats` | Only for people who are logged in, with a switch to turn it off. Names and numbers in questions are masked. On the free cloud they are lost when the app restarts |
+| Health diary | page "Health diary", `/diary` | Symptom, strength 0 to 10 and a note, with a chart and a PDF for the doctor. Only for people who are logged in; names and numbers in notes are masked. Lost on the free cloud when the app restarts |
+| Website in three languages | sidebar "Language" | English, Urdu (right to left) and Roman Urdu; there is also a "Larger text" switch |
+| Next questions | under each answer | Only suggests questions the knowledge base has pages for |
+| Chat as PDF | button "Save chat as PDF" | Works without an account |
 | Medicine reminder | page "Medicine reminder" | Makes an `.ics` calendar file; the phone does the ringing. It does not check medicines or doses |
 | Find care nearby | page "Find care nearby" | Opens a Google Maps search |
 | Knowledge gate | `POST /ingest`, `python -m scripts.review_documents` | `/ingest` needs `X-Admin-Token`; suspicious documents wait for a person |

@@ -39,7 +39,7 @@ bcrypt>=4.1.0
 scikit-learn>=1.4.0
 
 # Frontend
-streamlit>=1.51.0
+streamlit>=1.67.0
 requests>=2.32.0
 
 # Testing

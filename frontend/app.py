@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Iterator
@@ -16,114 +17,16 @@ ROOT = str(Path(__file__).resolve().parent.parent)
 if ROOT not in sys.path:  # `streamlit run` only adds this file's own folder
     sys.path.insert(0, ROOT)
 
-from frontend import brain_map, history, interview, medshield_dashboard, nearby, reminder, report  # noqa: E402
+from frontend import brain_map, diary, history, interview, medshield_dashboard, nearby, reminder, report, theme  # noqa: E402
 from frontend.account import auth_headers, render_account  # noqa: E402
 from frontend.voice import listen_button, voice_input  # noqa: E402
+from frontend.words import FOLLOW_UPS, INDEX, LANGUAGES, SAMPLE_QUESTIONS, lang, t  # noqa: E402
+from src.pdf_export import build_pdf  # noqa: E402
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
 
-LANGUAGE_OPTIONS = {
-    "Auto-detect": "auto",
-    "English": "english",
-    "Urdu (اردو)": "urdu",
-    "Roman Urdu": "roman_urdu",
-}
-
 DEFAULT_TOP_K = 5
 DEFAULT_RELEVANCE_THRESHOLD = 0.64
-
-SAMPLE_QUESTIONS = [
-    "What are the common symptoms of brain tumors?",
-    "What are the warning signs and treatment of stroke?",
-    "How is depression diagnosed and treated?",
-    "دماغی رسولی یا برین ٹیومر کی علامات کیا ہیں؟",
-    "Dimagh ke cancer ya epilepsy ki alamat kya hain?",
-]
-
-GREEN_THEME_CSS = """
-<style>
-    .stApp {
-        background-color: #F4FAF6;
-        color: #102A1C;
-    }
-    .med-hero {
-        background: linear-gradient(135deg, #145C36 0%, #1B7F4B 65%, #2E9B63 100%);
-        padding: 1.25rem 1.5rem;
-        border-radius: 14px;
-        color: #FFFFFF;
-        margin-bottom: 1rem;
-        box-shadow: 0 4px 14px rgba(20, 92, 54, 0.16);
-    }
-    .med-hero h1 {
-        margin: 0;
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: #FFFFFF;
-    }
-    .med-hero p {
-        margin: 0.35rem 0 0 0;
-        font-size: 0.95rem;
-        color: #E2F5EA;
-    }
-    .source-card {
-        background-color: #FFFFFF;
-        border-left: 4px solid #1B7F4B;
-        border-radius: 10px;
-        padding: 0.85rem 1rem;
-        margin-bottom: 0.65rem;
-        box-shadow: 0 1px 4px rgba(16, 42, 28, 0.08);
-    }
-    .source-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.45rem;
-        margin-bottom: 0.45rem;
-        font-size: 0.8rem;
-    }
-    .badge-green {
-        background-color: #DDF3E6;
-        color: #145C36;
-        padding: 0.15rem 0.55rem;
-        border-radius: 999px;
-        font-weight: 600;
-    }
-    .badge-score {
-        background-color: #1B7F4B;
-        color: #FFFFFF;
-        padding: 0.15rem 0.55rem;
-        border-radius: 999px;
-        font-weight: 600;
-    }
-    .emergency-box {
-        background-color: #FFF0F0;
-        border: 2px solid #C62828;
-        border-left: 6px solid #C62828;
-        border-radius: 10px;
-        padding: 0.95rem 1.1rem;
-        color: #6B1111;
-        margin-bottom: 0.5rem;
-        white-space: pre-wrap;
-    }
-    .rtl-text {
-        direction: rtl;
-        text-align: right;
-        font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif;
-        line-height: 1.8;
-    }
-    .rtl-text ul {
-        padding: 0 1.4rem 0 0;
-    }
-    .disclaimer-box {
-        background-color: #E7F5EC;
-        border: 1px solid #B6DFC6;
-        border-radius: 10px;
-        padding: 0.65rem 0.9rem;
-        font-size: 0.82rem;
-        color: #16442A;
-        margin-top: 0.5rem;
-    }
-</style>
-"""
 
 
 def fetch_backend_health(backend_url: str) -> dict[str, Any] | None:
@@ -165,7 +68,7 @@ class ChatError(RuntimeError):
     def for_reader(self) -> str:
         if self.status in (401, 429) and self.detail:
             return self.detail
-        return "Sorry, something went wrong on our side. Please try again in a moment."
+        return t("Sorry, something went wrong on our side. Please try again in a moment.")
 
 
 def feedback_buttons(question: str, msg: dict[str, Any], key: str) -> None:
@@ -184,26 +87,45 @@ def feedback_buttons(question: str, msg: dict[str, Any], key: str) -> None:
             headers=auth_headers(),
             timeout=5,
         )
-        st.caption("Thank you for telling us.")
+        st.caption(t("Thank you for telling us."))
     except requests.RequestException:
         msg["rated"] = False
 
 
-def render_assistant_message(msg: dict[str, Any]) -> None:
-    """Render an assistant response with emergency alert styling, RTL support, and citations."""
-    content = msg.get("content", "")
-    is_emergency = bool(msg.get("is_emergency", False))
-    detected_lang = msg.get("detected_language", "english")
+_CITATION = re.compile(r"\s*\[((?:Source|سورس)\s*\d[^\]]*)\]", re.IGNORECASE)
+_SMALL = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 
-    if is_emergency:
-        safe_html = html.escape(content).replace("\n", "<br>")
-        rtl_cls = " rtl-text" if detected_lang == "urdu" else ""
-        st.markdown(f'<div class="emergency-box{rtl_cls}">{safe_html}</div>', unsafe_allow_html=True)
-    elif detected_lang == "urdu":
-        safe_html = html.escape(content).replace("\n", "<br>")
-        st.markdown(f'<div class="rtl-text">{safe_html}</div>', unsafe_allow_html=True)
+
+def readable(content: str, sources: list[dict[str, Any]]) -> str:
+    """Answer text for the screen: [Source 2] becomes a small linked number.
+
+    The list of sources at the end is left out, because the page shows it separately.
+    """
+    if sources:
+        content = re.split(r"\n+\**Sources:?\**:?\s*\n", content)[0]
+
+    def link(match: re.Match) -> str:
+        out = []
+        for number in dict.fromkeys(re.findall(r"\d+", match.group(1))):
+            url = str(sources[int(number) - 1].get("url") or "") if 0 < int(number) <= len(sources) else ""
+            small = number.translate(_SMALL)
+            out.append(f"[{small}]({url})" if url.startswith("http") and ")" not in url else small)
+        return "\u2009" + "\u2009".join(out)
+
+    return _CITATION.sub(link, content)
+
+
+def render_assistant_message(msg: dict[str, Any], key: str = "message") -> None:
+    """One answer, with the red emergency style, Urdu direction and its sources."""
+    content = msg.get("content", "")
+    urdu = msg.get("detected_language", "english") == "urdu"
+
+    if msg.get("is_emergency"):
+        safe_html = html.escape(content).replace("**", "")
+        st.markdown(f'<div class="urgent{" rtl" if urdu else ""}">{safe_html}</div>', unsafe_allow_html=True)
     else:
-        st.markdown(content)
+        with st.container(key=f"urdu_{key}" if urdu else f"text_{key}"):
+            st.markdown(readable(content, msg.get("sources") or []))
 
     note = medshield_note(msg.get("firewall"))
     if note:
@@ -211,8 +133,8 @@ def render_assistant_message(msg: dict[str, Any]) -> None:
 
     if msg.get("unsupported_numbers"):
         st.warning(
-            "Please check these numbers with a doctor, we could not find them in the sources: "
-            + ", ".join(msg["unsupported_numbers"][:8])
+            t("Please check these numbers with a doctor, we could not find them in the sources:")
+            + " " + ", ".join(msg["unsupported_numbers"][:8])
         )
 
     if msg.get("sources"):
@@ -233,7 +155,7 @@ def medshield_note(report: dict[str, Any] | None) -> str:
     masked = sum((report.get("phi_masked") or {}).values())
     if masked:
         parts.append(f"{masked} private detail{'s' if masked > 1 else ''} hidden")
-    return "🛡️ MedShield: " + "; ".join(parts) if parts else ""
+    return "MedShield: " + "; ".join(parts) if parts else ""
 
 
 def render_sources(sources: list[dict[str, Any]]) -> None:
@@ -241,24 +163,16 @@ def render_sources(sources: list[dict[str, Any]]) -> None:
     if not sources:
         return
 
-    with st.expander(f"Sources ({len(sources)})", expanded=False):
+    with st.expander(f"{t('Sources')} ({len(sources)})", expanded=False):
+        rows = []
         for idx, src in enumerate(sources, start=1):
             org = html.escape(str(src.get("source") or "MedQuAD"))
             title = html.escape(str(src.get("title") or src.get("focus") or "Health information"))
             url = str(src.get("url") or "").strip()
-            link = f' · <a href="{html.escape(url)}" target="_blank">Read more</a>' if url else ""
-
-            st.markdown(
-                f"""
-                <div class="source-card">
-                    <div><strong>{idx}. {title}</strong></div>
-                    <div class="source-meta" style="margin:0.3rem 0 0 0;">
-                        <span class="badge-green">{org}</span>{link}
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+            if url.startswith("http"):
+                title = f'<a href="{html.escape(url)}" target="_blank" rel="noopener">{title}</a>'
+            rows.append(f'<div class="src" dir="ltr">{idx}. {title}<br><span>{org}</span></div>')
+        st.markdown("".join(rows), unsafe_allow_html=True)
 
 
 def init_session_state() -> None:
@@ -271,50 +185,76 @@ def init_session_state() -> None:
         st.session_state.chat_id = 0
 
 
-def render_chat_page(selected_language: str) -> None:
+def chat_pdf(messages: list[dict[str, Any]]) -> bytes:
+    """The open chat as a PDF to keep or to show a doctor."""
+    sections, question = [], ""
+    for msg in messages:
+        if msg["role"] == "user":
+            question = msg["content"]
+        elif not msg.get("is_error"):
+            text = msg["content"].replace("**", "").replace("*", "").replace("#", "")
+            sections.append((question, [line.strip().lstrip("- ") for line in text.split("\n")]))
+    return build_pdf("Onco-Neuro Assistant: chat", sections)
+
+
+def ask(question: str) -> None:
+    st.session_state.pending_prompt = question
+
+
+def render_welcome(brain_page=None) -> None:
+    left, right = st.columns([13, 8], gap="medium", vertical_alignment="center")
+    with left:
+        st.title(t("What would you like to know?"))
+        st.markdown(f'<p class="lead">{t("Answers come from WHO, NHS, MedlinePlus and NIH pages, with a link to each one. Write or speak in English, Urdu or Roman Urdu.")}</p>',
+                    unsafe_allow_html=True)
+        st.markdown(f"**{t('People often ask')}**")
+        with st.container(key="rows_samples"):
+            for n, question in enumerate(SAMPLE_QUESTIONS[lang()]):
+                st.button(question, key=f"sample_{n}", type="tertiary", on_click=ask, args=(question,), width="stretch")
+    with right, st.container(key="brain_picture"):
+        st.markdown(brain_map.picture(), unsafe_allow_html=True)
+        if brain_page:
+            st.page_link(brain_page, label=t("Explore the brain"), icon=":material/arrow_forward:")
+
+
+def render_follow_ups(msg: dict[str, Any], key: str) -> None:
+    """Questions the knowledge base can also answer about the same topic."""
+    topic, kinds = msg.get("follow_up_topic"), [k for k in msg.get("follow_ups") or [] if k in FOLLOW_UPS]
+    if not topic or not kinds:
+        return
+    i = INDEX.get(msg.get("detected_language", "english"), 0)
+    st.markdown(f"**{t('You could also ask')}**")
+    with st.container(key=f"rows_{key}"):
+        for kind in kinds:
+            question = FOLLOW_UPS[kind][i].format(x=topic)
+            st.button(question, key=f"{key}_{kind}", type="tertiary", on_click=ask, args=(question,), width="stretch")
+
+
+def render_chat_page(selected_language: str, brain_page=None) -> None:
     """Question and answer page."""
     with st.sidebar:
-        st.markdown("**Try asking**")
-        for sample in SAMPLE_QUESTIONS:
-            if st.button(sample, use_container_width=True):
-                st.session_state.pending_prompt = sample
-
-        st.write("")
-        if st.button("Start a new chat", use_container_width=True):
+        if st.button(t("Start a new chat"), icon=":material/add:", use_container_width=True):
             history.new_chat()
             st.rerun()
         history.render_history(BACKEND_URL)
 
-    st.markdown(
-        """
-        <div class="med-hero">
-            <h1>Onco-Neuro Assistant</h1>
-            <p>Ask about cancer, brain and nerve conditions, or mental health. You can speak or write in English, Urdu or Roman Urdu.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    if not st.session_state.messages:
-        st.info("Type or speak your question below, or pick one from the list on the left to get started.")
-
     def show_assistant(msg: dict[str, Any], index: int, autoplay: bool = False) -> None:
-        render_assistant_message(msg)
+        key = f"{st.session_state.chat_id}_{index}"
+        render_assistant_message(msg, key)
         if not msg.get("is_error"):
-            listen_button(
-                BACKEND_URL,
-                msg["content"],
-                msg.get("detected_language", "english"),
-                key=f"chat_{st.session_state.chat_id}_{index}",
-                autoplay=autoplay,
-            )
+            listen_button(BACKEND_URL, msg["content"], msg.get("detected_language", "english"), key=f"chat_{key}", autoplay=autoplay)
             if msg.get("sources"):
                 asked = next((m["content"] for m in reversed(st.session_state.messages[:index]) if m["role"] == "user"), "")
-                feedback_buttons(asked, msg, key=f"vote_{st.session_state.chat_id}_{index}")
+                feedback_buttons(asked, msg, key=f"vote_{key}")
+
+    waiting = st.session_state.pending_prompt
+    welcome = st.empty()
+    if not st.session_state.messages and not waiting:
+        with welcome.container():
+            render_welcome(brain_page)
 
     for index, msg in enumerate(st.session_state.messages):
-        avatar = "🙂" if msg["role"] == "user" else "🌿"
-        with st.chat_message(msg["role"], avatar=avatar):
+        with st.chat_message(msg["role"]):
             if msg["role"] == "assistant":
                 show_assistant(msg, index)
             else:
@@ -322,11 +262,12 @@ def render_chat_page(selected_language: str) -> None:
 
     new_messages = st.container()
     spoken = voice_input(BACKEND_URL, selected_language, key="chat_voice")
-    typed = st.chat_input("Type your question here...", max_chars=2000)
+    typed = st.chat_input(t("Type your question here..."), max_chars=2000)
     prompt = spoken or typed or st.session_state.pending_prompt
     st.session_state.pending_prompt = None
 
     if prompt:
+        welcome.empty()
         # Error notices and blocked exchanges are for the reader, not part of the conversation
         history_payload = [
             {"role": m["role"], "content": m["content"][:8000]}
@@ -335,11 +276,11 @@ def render_chat_page(selected_language: str) -> None:
         ]
         st.session_state.messages.append({"role": "user", "content": prompt})
         with new_messages:
-            with st.chat_message("user", avatar="🙂"):
+            with st.chat_message("user"):
                 st.markdown(prompt)
 
-            with st.chat_message("assistant", avatar="🌿"):
-                live = st.empty()
+            with st.chat_message("assistant"):
+                live = st.container(key=f"{'urdu' if lang() == 1 else 'text'}_live").empty()
                 try:
                     payload = {
                         "message": prompt,
@@ -350,13 +291,13 @@ def render_chat_page(selected_language: str) -> None:
                     if selected_language != "auto":
                         payload["language"] = selected_language
                     text, result = "", None
-                    with st.spinner("Looking that up..."):
+                    with st.spinner(t("Looking that up...")):
                         for event in stream_chat_request(BACKEND_URL, payload):
                             if event["type"] == "final":
                                 result = event["response"]
                             else:
                                 text += event["text"]
-                                live.markdown(text)
+                                live.markdown(readable(text, []))
                     live.empty()  # the checked answer replaces the live text
                     if result is None:
                         raise ValueError("The answer stopped early.")
@@ -367,6 +308,8 @@ def render_chat_page(selected_language: str) -> None:
                         "is_emergency": result.get("is_emergency", False),
                         "detected_language": result.get("detected_language", "english"),
                         "firewall": result.get("firewall"),
+                        "follow_up_topic": result.get("follow_up_topic", ""),
+                        "follow_ups": result.get("follow_ups", []),
                         "unsupported_numbers": result.get("unsupported_numbers", []),
                     }
                     if result.get("response_type") == "blocked":
@@ -385,26 +328,31 @@ def render_chat_page(selected_language: str) -> None:
                 show_assistant(assistant_msg, len(st.session_state.messages) - 1, autoplay=bool(spoken))
                 history.save_chat(BACKEND_URL)
 
-    st.markdown(
-        '<div class="disclaimer-box"><strong>Please note:</strong> '
-        "This is general health information from WHO, NHS, MedlinePlus and NIH, not medical advice. "
-        "Always see a doctor for diagnosis or treatment.</div>",
-        unsafe_allow_html=True,
-    )
+    last = st.session_state.messages[-1] if st.session_state.messages else {}
+    if last.get("role") == "assistant" and not last.get("is_error"):
+        with new_messages:
+            render_follow_ups(last, key=f"next_{st.session_state.chat_id}_{len(st.session_state.messages)}")
+            messages = list(st.session_state.messages)
+            st.download_button(t("Save chat as PDF"), lambda: chat_pdf(messages), "chat.pdf", "application/pdf",
+                               icon=":material/download:", key="chat_pdf")
+    st.caption(t("Written by AI from the sources shown. General information, not medical advice. "
+                 "See a doctor for diagnosis or treatment."))
 
 
 def main() -> None:
-    st.set_page_config(
-        page_title="Onco-Neuro Assistant",
-        page_icon="🌿",
-        layout="wide",
-        initial_sidebar_state="auto",
-    )
-    st.markdown(GREEN_THEME_CSS, unsafe_allow_html=True)
+    st.set_page_config(page_title="Onco-Neuro Assistant", page_icon=":material/neurology:", layout="wide",
+                       initial_sidebar_state="auto")
+    state = st.session_state
     init_session_state()
+    theme.apply(urdu=lang() == 1, large_text=state.get("large_text", False))
+    # English on the page means: answer in whatever language the person writes
+    language = "auto" if lang() == 0 else list(INDEX)[lang()]
+
+    def page(render, title: str, icon: str, path: str = "", **kw):
+        return st.Page(render, title=t(title), icon=f":material/{icon}:", url_path=path, **kw)
 
     def chat() -> None:
-        render_chat_page(language)
+        render_chat_page(language, brain_page)
 
     def symptom_check() -> None:
         interview.render(BACKEND_URL, language, render_sources)
@@ -412,44 +360,43 @@ def main() -> None:
     def my_report() -> None:
         report.render(BACKEND_URL)
 
-    def medicine_reminder() -> None:
-        reminder.render()
-
-    def find_care() -> None:
-        nearby.render()
+    def my_diary() -> None:
+        diary.render(BACKEND_URL)
 
     def brain() -> None:
         brain_map.render(language, chat_page)
 
-    def firewall() -> None:
+    def safety_log() -> None:
         medshield_dashboard.render(BACKEND_URL)
 
-    chat_page = st.Page(chat, title="Ask a question", icon=":material/chat:", default=True)
-    page = st.navigation(
-        [
-            chat_page,
-            st.Page(symptom_check, title="Symptom check", icon=":material/stethoscope:", url_path="symptom-check"),
-            st.Page(my_report, title="Understand my report", icon=":material/lab_research:", url_path="report"),
-            st.Page(medicine_reminder, title="Medicine reminder", icon=":material/alarm:", url_path="reminder"),
-            st.Page(find_care, title="Find care nearby", icon=":material/location_on:", url_path="nearby"),
-            st.Page(brain, title="Explore the brain", icon=":material/neurology:", url_path="brain"),
-            st.Page(firewall, title="MedShield firewall", icon=":material/shield:", url_path="medshield"),
-        ]
+    chat_page = page(chat, "Ask a question", "chat", default=True)
+    brain_page = page(brain, "Explore the brain", "neurology", "brain")
+    current = st.navigation(
+        {
+            t("Get help"): [
+                chat_page,
+                page(symptom_check, "Symptom check", "stethoscope", "symptom-check"),
+                page(my_report, "Understand my report", "lab_research", "report"),
+                page(nearby.render, "Find care nearby", "location_on", "nearby"),
+            ],
+            t("Keep track"): [
+                page(my_diary, "Health diary", "edit_calendar", "diary"),
+                page(reminder.render, "Medicine reminder", "alarm", "reminder"),
+            ],
+            t("Learn"): [brain_page, page(safety_log, "Safety log", "shield", "medshield")],
+        }
     )
 
     with st.sidebar:
+        names = {code: name for name, code in LANGUAGES.items()}
+        st.segmented_control("Language · زبان", list(names), format_func=names.get, key="ui_language", required=True,
+                             default=None if "ui_language" in state else "english")
+        st.toggle(t("Larger text"), key="large_text")
         if fetch_backend_health(BACKEND_URL) is None:
-            st.warning("The assistant is starting up. Please wait a minute and refresh the page.")
+            st.warning(t("The assistant is starting up. Please wait a minute and refresh the page."))
         render_account(BACKEND_URL)
-        language = LANGUAGE_OPTIONS[
-            st.selectbox(
-                "Language",
-                options=list(LANGUAGE_OPTIONS.keys()),
-                help="Leave it on auto-detect and we will reply in the language you use.",
-            )
-        ]
 
-    page.run()
+    current.run()
 
 
 if __name__ == "__main__":

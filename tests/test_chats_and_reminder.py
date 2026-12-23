@@ -157,3 +157,61 @@ def test_small_firewall_models_work_without_torch():
 def test_cloud_fingerprints_cover_the_whole_dataset():
     manifest = json.loads((ROOT / "deploy" / "streamlit_cloud" / "kb_manifest.json").read_text(encoding="utf-8"))
     assert manifest["record_count"] == len(manifest["records"]) == 16703
+
+
+def test_diary_is_private_and_checked(tmp_path, monkeypatch):
+    client, _ = make_client(tmp_path, monkeypatch)
+    entry = {"day": date.today().isoformat(), "at": "08:30", "symptom": "headache", "severity": 7, "note": "call 0300-1234567"}
+    with client:
+        assert client.post("/diary", json=entry).status_code == 401
+        heads = []
+        for name in ("sara", "bilal"):
+            account = {"username": name, "password": "a long password"}
+            client.post("/auth/register", json=account)
+            heads.append({"Authorization": "Bearer " + client.post("/auth/login", json=account).json()["token"]})
+        sara, bilal = heads
+        entry_id = client.post("/diary", json=entry, headers=sara).json()["id"]
+        client.post("/diary", json={**entry, "day": "2026-01-05", "at": None}, headers=sara)
+        saved = client.get("/diary", headers=sara).json()
+        assert [e["day"] for e in saved] == [entry["day"], "2026-01-05"]
+        assert saved[0]["at"] == "08:30" and "0300" not in saved[0]["note"]
+        for wrong in ({"severity": 11}, {"symptom": "cancer"}, {"day": "2999-01-01"}, {"minutes": -1}):
+            assert client.post("/diary", json={**entry, **wrong}, headers=sara).status_code == 422
+        assert client.get("/diary", headers=bilal).json() == []
+        assert client.delete(f"/diary/{entry_id}", headers=bilal).status_code == 404
+        client.delete("/diary", headers=bilal)
+        assert client.delete(f"/diary/{entry_id}", headers=sara).json() == {"deleted": 1}
+        assert client.delete("/diary", headers=sara).json() == {"deleted": 1}
+
+
+def test_diary_page_shows_entries_and_makes_a_pdf(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    from frontend.diary import diary_pdf
+
+    entries = [{"id": str(n), "day": f"2026-12-0{n}", "at": "", "symptom": "seizure", "severity": n, "minutes": 2,
+                "note": "<b>x</b>"} for n in (3, 2, 1)]
+
+    def app():
+        from frontend import diary
+
+        diary.render("http://test")
+
+    monkeypatch.setattr("requests.request", lambda *a, **kw: MagicMock(ok=True, json=lambda: entries))
+    at = AppTest.from_function(app, default_timeout=30).run()
+    assert not at.exception and "Log in" in at.info[0].value
+    at.session_state["auth_token"] = "t"
+    at.run()
+    assert not at.exception and any("Seizure, 3/10" in m.value and "<b>x" not in m.value for m in at.markdown)
+    assert diary_pdf(entries).startswith(b"%PDF")
+
+
+def test_follow_ups_only_offer_what_the_sources_know():
+    from types import SimpleNamespace
+
+    from src.api import _follow_ups
+
+    source = SimpleNamespace(focus="Epilepsy", qtype="treatment")
+    store = SimpleNamespace(question_types=lambda topic: {"treatment", "causes", "outlook"} if topic == "Epilepsy" else set())
+    assert _follow_ups(store, [source]) == ("Epilepsy", ["causes", "outlook"])
+    assert _follow_ups(store, []) == ("", [])

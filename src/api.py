@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from src.chats import ChatStore, SaveChatRequest
 from src.config import Settings, get_settings
+from src.diary import DiaryEntry, DiaryStore
 from src.dataset import process_medquad_directory, save_records_jsonl
 from src.embeddings import EmbeddingProvider, create_embedder
 from src.feedback import feedback_summary, save_feedback
@@ -103,6 +104,8 @@ class ChatResponse(BaseModel):
     is_emergency: bool = False
     emergency_category: Optional[str] = None
     firewall: Optional[dict] = None
+    follow_up_topic: str = ""
+    follow_ups: list[str] = Field(default_factory=list)  # kinds of question the sources can also answer about the topic
     unsupported_numbers: list[str] = Field(default_factory=list)  # numbers in the answer that no source contains
 
 
@@ -250,6 +253,23 @@ def _append_verified_citations(answer: str, sources: list[RetrievedSource]) -> s
     return f"{answer.rstrip()}\n" + "\n".join(lines)
 
 
+FOLLOW_UP_TYPES = ("symptoms", "causes", "treatment", "prevention", "exams and tests", "outlook")
+
+
+def _follow_ups(store: ChromaVectorStore, sources: list[RetrievedSource]) -> tuple[str, list[str]]:
+    """Up to three other things the knowledge base knows about the topic of the best source."""
+    if not sources or not sources[0].focus:
+        return "", []
+    topic = sources[0].focus
+    try:
+        known = store.question_types(topic)
+    except Exception as exc:  # suggestions are an extra, never a reason to lose the answer
+        logger.warning("No follow-up questions: %s", exc)
+        return "", []
+    answered = {s.qtype for s in sources if s.focus == topic}
+    return topic, [kind for kind in FOLLOW_UP_TYPES if kind in known and kind not in answered][:3]
+
+
 def _llm_http_error(exc: Exception) -> HTTPException:
     """Map LLM failures to the status codes used across the API."""
     if isinstance(exc, LLMConfigurationError):
@@ -322,6 +342,7 @@ def create_app(
         active_firewall = firewall or create_firewall(cfg, vector_store=active_store, embedder=active_embedder)
 
         app_instance.state.users = UserStore(cfg.users_db_path)
+        app_instance.state.diary = DiaryStore(cfg.users_db_path.with_name("diary.db"))
         app_instance.state.chats = ChatStore(cfg.users_db_path.with_name("chats.db"))
         app_instance.state.limiter = RateLimiter(cfg.rate_limit_per_minute, cfg.rate_limit_per_day)
         app_instance.state.login_limiter = RateLimiter(per_minute=5, per_day=50)
@@ -457,7 +478,7 @@ def create_app(
     # ---- Earlier chats, only for people who are logged in ----
     def found(result):
         if not result:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="This chat does not exist.")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="We could not find this.")
         return result
 
     @application.get("/chats", tags=["Saved chats"])
@@ -485,6 +506,28 @@ def create_app(
     @application.delete("/chats", tags=["Saved chats"])
     def delete_all_chats(name: str = Depends(member)) -> dict:
         return {"deleted": application.state.chats.delete(name)}
+
+    # ---- Health diary, only for people who are logged in ----
+    @application.get("/diary", tags=["Diary"])
+    def read_diary(name: str = Depends(member)) -> list[dict]:
+        return application.state.diary.list(name)
+
+    @application.post("/diary", tags=["Diary"])
+    def add_to_diary(entry: DiaryEntry, name: str = Depends(member)) -> dict:
+        shield: Optional[MedShield] = application.state.firewall
+        entry.note = (shield.phi_guard if shield else PHIGuard()).mask(entry.note)[0]
+        entry_id = application.state.diary.add(name, entry)
+        if not entry_id:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="The diary is full. Please delete old entries.")
+        return {"id": entry_id}
+
+    @application.delete("/diary/{entry_id}", tags=["Diary"])
+    def delete_from_diary(entry_id: str, name: str = Depends(member)) -> dict:
+        return {"deleted": found(application.state.diary.delete(name, entry_id))}
+
+    @application.delete("/diary", tags=["Diary"])
+    def delete_diary(name: str = Depends(member)) -> dict:
+        return {"deleted": application.state.diary.delete(name)}
 
     def prepare_chat(payload: ChatRequest) -> ChatResponse | PreparedChat:
         """Everything before the LLM call. Returns a finished reply when no LLM call is needed."""
@@ -644,6 +687,7 @@ def create_app(
             for label, n in phi_counts.items():
                 report.phi_masked[label] = report.phi_masked.get(label, 0) + n
             shield.audit("chat", prepared.query, report, outcome="answered")
+        topic, kinds = _follow_ups(application.state.vector_store, sources)
         return ChatResponse(
             answer=text,
             sources=[SourceResponse(**src.to_dict()) for src in sources],
@@ -654,6 +698,8 @@ def create_app(
             response_type="medical_answer",
             is_emergency=False,
             firewall=report.to_dict() if report else None,
+            follow_up_topic=topic,
+            follow_ups=kinds,
             unsupported_numbers=unsupported_numbers(answer, f"{prepared.query}\n{prepared.rag_result.context_block}"),
         )
 

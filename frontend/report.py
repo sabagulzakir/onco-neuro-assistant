@@ -10,10 +10,10 @@ import requests
 import streamlit as st
 
 from frontend.voice import listen_button, post
+from frontend.words import LANGUAGES, lang, t
 from src.pdf_export import build_pdf
 
-LANGUAGES = {"English": "english", "اردو": "urdu", "Roman Urdu": "roman_urdu"}
-STATUS = {"low": "🔵 Low", "normal": "🟢 Normal", "high": "🔴 High", "unclear": "⚪ Ask your doctor"}
+STATUS = {"low": ("Low", "blue"), "normal": ("Normal", "gray"), "high": ("High", "red"), "unclear": ("Ask your doctor", "gray")}
 
 
 def _error_text(exc: Exception) -> str:
@@ -23,7 +23,7 @@ def _error_text(exc: Exception) -> str:
             return str(response.json()["detail"])
         except (ValueError, KeyError):
             pass
-    return "Sorry, we could not explain this report just now. Please try again in a moment."
+    return t("Sorry, we could not explain this report just now. Please try again in a moment.")
 
 
 def report_pdf(explanation: dict) -> bytes:
@@ -40,24 +40,24 @@ def report_pdf(explanation: dict) -> bytes:
 
 def render(backend_url: str) -> None:
     state = st.session_state
-    st.markdown("## Understand my report")
-    st.write("Upload a blood test, scan report or discharge letter and we will explain it in simple words.")
-    label = st.radio("Explain it in", list(LANGUAGES), horizontal=True)
-    upload = st.file_uploader("Report (PDF or photo, up to 8 MB)", type=["pdf", "png", "jpg", "jpeg", "webp"])
+    st.title(t("Understand my report"))
+    st.write(t("Upload a blood test, scan report or discharge letter and we will explain it in simple words."))
+    label = st.radio(t("Explain it in"), list(LANGUAGES), index=lang(), horizontal=True)
+    upload = st.file_uploader(t("Report (PDF or photo, up to 8 MB)"), type=["pdf", "png", "jpg", "jpeg", "webp"])
     if upload is None:
-        st.info("With a PDF, names, ID numbers, phone numbers and addresses are hidden before the text leaves this computer.")
+        st.caption(t("With a PDF, names, ID numbers, phone numbers and addresses are hidden before the text is sent to Google's AI service."))
         return
     consent = True
     if upload.type != "application/pdf":
         consent = st.checkbox(
-            "I agree to send this photo to Google's AI service. We cannot hide names in a photo, so please cover them first."
+            t("I agree to send this photo to Google's AI service. We cannot hide names in a photo, so please cover them first.")
         )
-    if st.button("Explain my report", type="primary", disabled=not consent):
+    if st.button(t("Explain my report"), type="primary", disabled=not consent):
         state.pop("report_result", None)
         for key in [k for k in state if str(k).startswith("report_audio")]:
             del state[key]
         try:
-            with st.spinner("Reading your report..."):
+            with st.spinner(t("Reading your report...")):
                 state.report_result = post(backend_url, "/report", {
                     "file_base64": base64.b64encode(upload.getvalue()).decode("ascii"),
                     "mime_type": upload.type, "language": LANGUAGES[label], "image_consent": consent,
@@ -74,27 +74,28 @@ def render(backend_url: str) -> None:
         st.warning(result["blocked_message"])
         return
     explanation = result["explanation"]
-    rtl = " rtl-text" if result["language"] == "urdu" else ""
+    rtl = " rtl" if result["language"] == "urdu" else ""
 
-    def show(text: str, css: str = "source-card") -> None:
+    def show(text: str, css: str = "lead") -> None:
         st.markdown(f'<div class="{css}{rtl}">{html.escape(text)}</div>', unsafe_allow_html=True)
 
     if explanation["urgent"]:
-        show(explanation["urgent_reason"] or "Please contact a doctor today.", "emergency-box")
+        show(explanation["urgent_reason"] or t("Please contact a doctor today."), "urgent")
     show(explanation["overview"])
     for item in explanation["items"]:
         with st.container(border=True):
             left, right = st.columns([3, 1])
-            normal = f" (normal: {item['normal_range']})" if item["normal_range"] else ""
+            normal = f" ({t('normal')}: {item['normal_range']})" if item["normal_range"] else ""
             left.markdown(f"**{html.escape(item['name'])}**: {html.escape(item['value'] + normal)}")
-            right.write(STATUS.get(item["status"], STATUS["unclear"]))
+            word, colour = STATUS.get(item["status"], STATUS["unclear"])
+            right.badge(t(word), color=colour)
             st.markdown(f'<div dir="auto">{html.escape(item["meaning"])}</div>', unsafe_allow_html=True)
     if explanation["questions_for_doctor"]:
-        st.markdown("**Questions for your doctor**")
+        st.subheader(t("Questions for your doctor"))
         for question in explanation["questions_for_doctor"]:
             st.markdown(f'<div dir="auto">• {html.escape(question)}</div>', unsafe_allow_html=True)
     if result["masked_details"]:
-        st.caption(f"🛡️ {result['masked_details']} private details were hidden before the report was read.")
-    st.warning("This explains the report in general terms. Only your doctor can say what it means for you.")
+        st.caption(t("{n} private details were hidden before the report was read.", n=result["masked_details"]))
+    st.warning(t("This explains the report in general terms. Only your doctor can say what it means for you."))
     listen_button(backend_url, explanation["overview"], result["language"], key="report_audio")
-    st.download_button("Download as PDF", report_pdf(explanation), "report-explained.pdf", "application/pdf")
+    st.download_button(t("Download as PDF"), report_pdf(explanation), "report-explained.pdf", "application/pdf")

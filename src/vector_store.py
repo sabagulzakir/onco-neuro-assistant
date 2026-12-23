@@ -49,6 +49,11 @@ class ChromaVectorStore:
         """Return total number of indexed records in the collection."""
         return self.collection.count()
 
+    def question_types(self, focus: str) -> set[str]:
+        """Kinds of question the knowledge base can answer about one topic, for example causes and treatment."""
+        found = self.collection.get(where={"focus": focus}, include=["metadatas"], limit=300)
+        return {str(m.get("qtype") or "") for m in found.get("metadatas") or []}
+
     def reset_collection(self) -> None:
         """Delete and recreate the ChromaDB collection."""
         try:

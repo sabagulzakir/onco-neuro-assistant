@@ -21,6 +21,8 @@ class SavedMessage(BaseModel):
     sources: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
     is_emergency: bool = False
     detected_language: str = Field(default="english", max_length=32)
+    follow_up_topic: str = Field(default="", max_length=300)
+    follow_ups: list[str] = Field(default_factory=list, max_length=6)
     unsupported_numbers: list[str] = Field(default_factory=list, max_length=100)
 
 

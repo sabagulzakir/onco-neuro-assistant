@@ -5,6 +5,8 @@ from __future__ import annotations
 import requests
 import streamlit as st
 
+from frontend.words import t
+
 
 def auth_headers() -> dict[str, str]:
     token = st.session_state.get("auth_token")
@@ -29,21 +31,23 @@ def _submit(backend_url: str, name: str, password: str, new_account: bool) -> st
 
 def render_account(backend_url: str) -> None:
     if st.session_state.get("auth_token"):
-        st.write(f"Logged in as **{st.session_state.auth_name}**")
-        if st.button("Log out", use_container_width=True):
+        st.write(f"{t('Logged in as')} **{st.session_state.auth_name}**")
+        if st.button(t("Log out"), use_container_width=True):
             try:
                 requests.post(f"{backend_url}/auth/logout", headers=auth_headers(), timeout=5)
             except requests.RequestException:
                 pass
-            st.session_state.clear()  # nobody else on this computer should see the chat
+            for key in list(st.session_state):  # nobody else on this computer should see the chat
+                if key not in ("ui_language", "large_text"):
+                    del st.session_state[key]
             st.rerun()
         return
-    with st.expander("Log in or create an account"):
+    with st.expander(t("Log in or create an account")):
         with st.form("login", border=False):
-            name = st.text_input("Username")
-            password = st.text_input("Password", type="password", help="At least 8 characters")
-            new_account = st.checkbox("I am new here")
-            if st.form_submit_button("Continue", type="primary", use_container_width=True):
+            name = st.text_input(t("Username"))
+            password = st.text_input(t("Password"), type="password", help=t("At least 8 characters"))
+            new_account = st.checkbox(t("I am new here"))
+            if st.form_submit_button(t("Continue"), type="primary", use_container_width=True):
                 error = _submit(backend_url, name, password, new_account)
                 if error:
                     st.error(error)

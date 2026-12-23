@@ -1,20 +1,73 @@
 """Tests for Phase 6: Streamlit frontend API helpers and theme config."""
 
+import re
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
 
-from frontend.app import LANGUAGE_OPTIONS, fetch_backend_health
+from frontend import words
+from frontend.app import chat_pdf, fetch_backend_health, readable
 
 
-def test_streamlit_green_theme_and_language_options_configured():
-    config_path = Path(__file__).resolve().parent.parent / ".streamlit" / "config.toml"
-    content = config_path.read_text(encoding="utf-8")
-    assert "#1B7F4B" in content
-    assert "#F4FAF6" in content
-    assert set(LANGUAGE_OPTIONS.values()) == {"auto", "english", "urdu", "roman_urdu"}
+def test_every_text_is_translated_with_the_same_blanks():
+    assert set(words.LANGUAGES.values()) == set(words.INDEX)
+    for english, translations in words.WORDS.items():
+        assert len(translations) == 2 and all(translations), english
+        for text in translations:
+            assert set(re.findall(r"{\w+}", text)) == set(re.findall(r"{\w+}", english)), english
+        assert not re.search(r"[\u0600-\u06FF]", translations[1]), english  # Roman Urdu uses Latin letters
+    assert all(len(q) == len(words.SAMPLE_QUESTIONS[0]) for q in words.SAMPLE_QUESTIONS)
+    assert all("{x}" in text for texts in words.FOLLOW_UPS.values() for text in texts)
+
+
+def test_every_text_on_the_pages_has_a_translation():
+    """t("...") with a text that is missing from words.py would silently stay English."""
+    import ast
+
+    folder = Path(__file__).resolve().parent.parent / "frontend"
+    missing = set()
+    for path in folder.glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "t" and isinstance(node.args[0], ast.Constant):
+                if node.args[0].value not in words.WORDS:
+                    missing.add(node.args[0].value)
+    from frontend.diary import NAMES
+    from frontend.nearby import PLACES
+    from src.diary import SYMPTOMS
+
+    missing |= {x for x in [*NAMES.values(), *PLACES] if x not in words.WORDS}
+    assert not missing
+    assert set(NAMES) == set(SYMPTOMS)
+
+
+def test_citations_become_small_links_and_the_source_list_is_not_repeated():
+    sources = [{"url": "https://a.org"}, {"url": "javascript:alert(1)"}, {"url": "https://c.org"}]
+    text = readable("Tremor [Source 1, Source 3]. Stiff [Source 2]. Odd [Source 9].\n\n**Sources:**\n- NHS", sources)
+    assert "[¹](https://a.org)" in text and "[³](https://c.org)" in text
+    assert "javascript" not in text and "Source" not in text and "NHS" not in text
+    assert readable("کپکپی [سورس 1]", sources).endswith("[¹](https://a.org)")
+
+
+def test_chat_can_be_saved_as_pdf():
+    chat = [{"role": "user", "content": "مرگی کیا ہے؟"}, {"role": "assistant", "content": "**Epilepsy** is\n- a condition"},
+            {"role": "user", "content": "x"}, {"role": "assistant", "content": "failed", "is_error": True}]
+    assert chat_pdf(chat).startswith(b"%PDF")
+
+
+@pytest.mark.parametrize("language", ["english", "urdu", "roman_urdu"])
+def test_the_whole_site_runs_in_each_language(language, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setattr("requests.get", MagicMock(side_effect=requests.ConnectionError))
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "frontend" / "app.py"), default_timeout=30)
+    at.session_state["ui_language"] = language
+    at.run()
+    assert not at.exception
+    assert at.title[0].value == ("What would you like to know?", *words.WORDS["What would you like to know?"])[words.INDEX[language]]
+    labels = [b.label for b in at.button]
+    assert all(q in labels for q in words.SAMPLE_QUESTIONS[words.INDEX[language]])
 
 
 def test_fetch_backend_health_handles_success_and_failure():

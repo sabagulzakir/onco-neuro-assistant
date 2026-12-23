@@ -1,6 +1,23 @@
 [theme]
-primaryColor = "#1B7F4B"
-backgroundColor = "#F4FAF6"
-secondaryBackgroundColor = "#E3F2E9"
-textColor = "#102A1C"
-font = "sans serif"
+primaryColor = "#0E5A6B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5F5"
+textColor = "#1C2629"
+linkColor = "#0E5A6B"
+borderColor = "#D5DCDD"
+baseRadius = "6px"
+font = "'Atkinson Hyperlegible Next', 'Noto Naskh Arabic', 'Segoe UI', sans-serif"
+headingFontWeights = [700, 700, 700]
+chartCategoricalColors = ["#0E5A6B", "#D98A5B", "#8E7BA8", "#6F9FC4", "#8FA36B", "#B3473B"]
+
+[theme.sidebar]
+backgroundColor = "#F3F5F5"
+secondaryBackgroundColor = "#FFFFFF"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = false
+
+[server]
+# Reports may be up to 8 MB; recordings are smaller
+maxUploadSize = 8

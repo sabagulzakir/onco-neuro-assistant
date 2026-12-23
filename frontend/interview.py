@@ -9,12 +9,13 @@ import requests
 import streamlit as st
 
 from frontend.voice import listen_button, post, voice_input
+from frontend.words import INDEX as LANG_INDEX
+from frontend.words import t
 from src.pdf_export import build_pdf
 
 MAX_QUESTIONS = 8  # keep in step with src/interview.py
 
 # Every text is (English, Urdu, Roman Urdu)
-LANG_INDEX = {"english": 0, "urdu": 1, "roman_urdu": 2}
 LABELS = {
     "urgency_heading": ("How soon to see a doctor", "ڈاکٹر کو کب دکھائیں", "Doctor ko kab dikhayein"),
     "told_us": ("What you told us", "آپ نے ہمیں کیا بتایا", "Aap ne hamein kya bataya"),
@@ -44,7 +45,7 @@ LABELS = {
         "Tabiyat bigre to intezar na karein.",
     ),
 }
-SEX_OPTIONS = {"Female · عورت": "female", "Male · مرد": "male", "Prefer not to say": "unspecified"}
+SEX_OPTIONS = {"Female": "female", "Male": "male", "Prefer not to say": "unspecified"}
 
 
 def summary_text(summary: dict[str, Any], i: int) -> str:
@@ -122,7 +123,7 @@ def _advance(backend_url: str, language: str) -> None:
         "finish": state.get("iv_finish", False),
     }
     try:
-        with st.spinner("One moment..."):
+        with st.spinner(t("One moment...")):
             state.iv_step = post(backend_url, "/interview", payload, timeout=180).json()
     except (requests.RequestException, ValueError):
         state.iv_step = {"type": "error"}
@@ -131,32 +132,29 @@ def _advance(backend_url: str, language: str) -> None:
 
 def _render_start(backend_url: str, language: str) -> None:
     state = st.session_state
-    st.write(
-        "Tell us what is bothering you. We will ask up to eight short questions, "
-        "then write a summary you can show to a doctor."
-    )
-    st.error(
-        "If someone has a drooping face, weakness on one side, trouble speaking or breathing, "
-        "or a seizure that will not stop, call 1122 or your local emergency number now."
-    )
+    st.write(t("Tell us what is bothering you. We will ask up to eight short questions, "
+               "then write a summary you can show to a doctor."))
+    warning = t("If someone has a drooping face, weakness on one side, trouble speaking or breathing, "
+                "or a seizure that will not stop, call 1122 or your local emergency number now.")
+    st.markdown(f'<div class="urgent">{warning}</div>', unsafe_allow_html=True)
     col1, col2 = st.columns(2)
-    age = col1.number_input("Age · عمر", min_value=0, max_value=120, value=None, step=1, key="iv_age")
-    sex = col2.selectbox("Sex · جنس", list(SEX_OPTIONS), index=None, placeholder="Choose", key="iv_sex")
+    age = col1.number_input(t("Age"), min_value=0, max_value=120, value=None, step=1, key="iv_age")
+    sex = col2.selectbox(t("Sex"), list(SEX_OPTIONS), index=None, format_func=t, placeholder=t("Choose"), key="iv_sex")
 
     spoken = voice_input(backend_url, language, key="iv_start_voice", send_label="Use this")
     if spoken:
         state.iv_complaint = spoken
     complaint = st.text_area(
-        "What is the main problem? · سب سے بڑی تکلیف کیا ہے؟",
-        placeholder="For example: I have had headaches every morning for two weeks",
+        t("What is the main problem?"),
+        placeholder=t("For example: I have had headaches every morning for two weeks"),
         max_chars=2000,
         key="iv_complaint",
     ).strip()
-    st.caption("Your answers are sent to an AI service (Groq or Google) to write the questions. Please leave out names.")
+    st.caption(t("Your answers are sent to an AI service (Groq or Google) to write the questions. Please leave out names."))
 
-    if st.button("Start", type="primary"):
+    if st.button(t("Start"), type="primary"):
         if age is None or sex is None or not complaint:
-            st.warning("Please fill in the age, sex and main problem first.")
+            st.warning(t("Please fill in the age, sex and main problem first."))
             return
         state.iv_data = {
             "age": int(age),
@@ -172,11 +170,11 @@ def _render_summary(step: dict[str, Any], backend_url: str, render_sources: Call
     state = st.session_state
     i = LANG_INDEX.get(step["language"], 0)
     summary = step["summary"]
-    rtl = " rtl-text" if i == 1 else ""
+    rtl = " rtl" if i == 1 else ""
 
     def card(title: str, body: str) -> None:
         st.markdown(
-            f'<div class="source-card{rtl}"><strong>{html.escape(title)}</strong>{body}</div>',
+            f'<div class="block{rtl}"><strong>{html.escape(title)}</strong>{body}</div>',
             unsafe_allow_html=True,
         )
 
@@ -185,7 +183,7 @@ def _render_summary(step: dict[str, Any], backend_url: str, render_sources: Call
 
     if step["emergency_message"]:
         message = html.escape(step["emergency_message"])
-        st.markdown(f'<div class="emergency-box{rtl}">{message}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="urgent{rtl}">{message}</div>', unsafe_allow_html=True)
     else:
         card(LABELS[summary["urgency"]][i], f"<p>{html.escape(summary['urgency_reason'])}</p>")
     card(LABELS["told_us"][i], bullets(summary["told_us"]))
@@ -202,14 +200,14 @@ def _render_summary(step: dict[str, Any], backend_url: str, render_sources: Call
 
     listen_button(backend_url, summary_text(summary, i), step["language"], key="iv_summary")
     st.download_button(
-        "Download as PDF for your doctor",
+        t("Download as PDF for your doctor"),
         data=summary_pdf(step, state.iv_data, state.iv_turns, i),
         file_name="symptom-summary.pdf",
         mime="application/pdf",
         type="primary",
     )
     st.download_button(
-        "Download as text",
+        t("Download as text"),
         data=download_text(step, state.iv_data, state.iv_turns, i).encode("utf-8-sig"),
         file_name="symptom-summary.txt",
         mime="text/plain",
@@ -218,12 +216,12 @@ def _render_summary(step: dict[str, Any], backend_url: str, render_sources: Call
 
 def _render_emergency(step: dict[str, Any], backend_url: str, language: str) -> None:
     state = st.session_state
-    rtl = " rtl-text" if step["language"] == "urdu" else ""
+    rtl = " rtl" if step["language"] == "urdu" else ""
     message = step["emergency_message"]
-    st.markdown(f'<div class="emergency-box{rtl}">{html.escape(message)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="urgent{rtl}">{html.escape(message)}</div>', unsafe_allow_html=True)
     listen_button(backend_url, message, step["language"], key=f"iv_emergency_{len(state.iv_turns)}")
-    st.write("Only continue if this is **not** happening now.")
-    if st.button("It is not happening now, continue · ابھی ایسا نہیں ہو رہا"):
+    st.write(t("Only continue if this is not happening now."))
+    if st.button(t("It is not happening now, continue")):
         if state.iv_turns:
             state.iv_turns[-1]["not_current"] = True
         else:
@@ -234,7 +232,7 @@ def _render_emergency(step: dict[str, Any], backend_url: str, language: str) -> 
 def _render_question(step: dict[str, Any], backend_url: str, language: str) -> None:
     state = st.session_state
     n = len(state.iv_turns)
-    st.caption(f"Question {n + 1} of up to {MAX_QUESTIONS}")
+    st.progress((n + 1) / MAX_QUESTIONS, text=t("Question {n} of up to {all}", n=n + 1, all=MAX_QUESTIONS))
     listen_button(backend_url, step["question"], step["language"], key=f"iv_question_{n}")
 
     answer = None
@@ -242,12 +240,12 @@ def _render_question(step: dict[str, Any], backend_url: str, language: str) -> N
         if st.button(option, key=f"iv_option_{n}_{k}", use_container_width=True):
             answer = option
     answer = voice_input(backend_url, language, key=f"iv_voice_{n}") or answer
-    answer = st.chat_input("Or type your own answer...", max_chars=2000, key=f"iv_typed_{n}") or answer
+    answer = st.chat_input(t("Or type your own answer..."), max_chars=2000, key=f"iv_typed_{n}") or answer
     if answer and answer.strip():
         state.iv_turns.append({"question": step["question"], "answer": answer.strip(), "not_current": False})
         _advance(backend_url, language)
 
-    if n >= 2 and st.button("Skip to the summary"):
+    if n >= 2 and st.button(t("Skip to the summary")):
         state.iv_finish = True
         _advance(backend_url, language)
 
@@ -255,21 +253,21 @@ def _render_question(step: dict[str, Any], backend_url: str, language: str) -> N
 def render(backend_url: str, language: str, render_sources: Callable) -> None:
     """Render the symptom check page."""
     state = st.session_state
-    st.markdown("## Symptom check")
+    st.title(t("Symptom check"))
 
     if "iv_step" not in state:
         _render_start(backend_url, language)
         return
 
-    st.sidebar.button("Start over", on_click=_reset, use_container_width=True)
+    st.sidebar.button(t("Start over"), on_click=_reset, use_container_width=True)
 
     def bubble(role: str, text: str) -> None:
-        with st.chat_message(role, avatar="🙂" if role == "user" else "🌿"):
+        with st.chat_message(role):
             st.markdown(f'<div dir="auto">{html.escape(text)}</div>', unsafe_allow_html=True)
 
     step = state.iv_step
     # Fold the conversation away at the end so the summary is the first thing on screen
-    with st.expander("Your answers") if step["type"] == "summary" else st.container():
+    with st.expander(t("Your answers")) if step["type"] == "summary" else st.container():
         bubble("user", state.iv_data["complaint"])
         for turn in state.iv_turns:
             bubble("assistant", turn["question"])
@@ -282,10 +280,10 @@ def render(backend_url: str, language: str, render_sources: Callable) -> None:
         _render_emergency(step, backend_url, language)
     elif step["type"] == "blocked":
         st.warning(step["blocked_message"])
-        st.button("Start again", type="primary", on_click=_reset)
+        st.button(t("Start again"), type="primary", on_click=_reset)
     elif step["type"] == "summary":
         _render_summary(step, backend_url, render_sources)
     else:
-        st.error("Sorry, we could not continue just now. Your answers are saved.")
-        if st.button("Try again", type="primary"):
+        st.error(t("Sorry, we could not continue just now. Your answers are saved."))
+        if st.button(t("Try again"), type="primary"):
             _advance(backend_url, language)

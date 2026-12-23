@@ -41,7 +41,7 @@ def build_pdf(title: str, sections: Sequence[Section], today: date | None = None
     pdf = _Document()
     pdf.set_title(title)
     pdf.add_page()
-    pdf.write_line(title, 18, (20, 92, 54))
+    pdf.write_line(title, 18, (14, 90, 107))
     pdf.write_line((today or date.today()).strftime("%d %B %Y"), 9, (110, 110, 110))
     pdf.ln(3)
     for heading, lines in sections:
@@ -50,7 +50,7 @@ def build_pdf(title: str, sections: Sequence[Section], today: date | None = None
             continue
         if pdf.get_y() > 255:  # keep a heading with its first line
             pdf.add_page()
-        pdf.write_line(heading, 12.5, (20, 92, 54))
+        pdf.write_line(heading, 12.5, (14, 90, 107))
         for line in lines:
             pdf.write_line(line, 10.5, bullet=len(lines) > 1)
         pdf.ln(3)

@@ -7,6 +7,8 @@ from typing import Any
 import requests
 import streamlit as st
 
+from frontend.words import t
+
 _OUTCOME_LABELS = {
     "answered": "Answered",
     "blocked": "Blocked prompts",
@@ -28,8 +30,8 @@ def _pretty(name: str) -> str:
 
 
 def render(backend_url: str) -> None:
-    st.title("MedShield firewall")
-    st.caption("What the AI firewall did for recent conversations. Prompts in the log are stored with patient details masked.")
+    st.title(t("Safety log"))
+    st.caption("What the MedShield firewall blocked, removed or hid in recent conversations. Messages in this log are stored with private details masked.")
 
     token = st.sidebar.text_input("Admin token", type="password", help="Needed to see individual prompts.")
     stats = fetch_stats(backend_url, token)
@@ -59,8 +61,8 @@ def render(backend_url: str) -> None:
 
     votes = stats.get("feedback") or {}
     cols = st.columns(4)
-    cols[0].metric("Helpful answers 👍", votes.get("up", 0))
-    cols[1].metric("Not helpful 👎", votes.get("down", 0))
+    cols[0].metric("Helpful answers", votes.get("up", 0))
+    cols[1].metric("Not helpful", votes.get("down", 0))
     cols[2].metric("Documents waiting for review", stats.get("documents_to_review", 0))
     if votes.get("recent_down"):
         with st.expander("Answers people did not find helpful"):

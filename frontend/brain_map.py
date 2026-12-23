@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import html
 
 import streamlit as st
@@ -173,18 +174,18 @@ CSS = """
 svg { width: 100%; height: auto; display: block; }
 .region { cursor: pointer; outline: none; }
 .shape { stroke: #ffffff; stroke-width: 5; stroke-linejoin: round; transition: fill .2s, opacity .2s; }
-.fold { fill: none; stroke: #10291c; stroke-opacity: .2; stroke-width: 3.5; stroke-linecap: round; pointer-events: none; }
-[data-region=frontal] .shape { fill: #9cc7b0; }
-[data-region=parietal] .shape { fill: #f0cf95; }
-[data-region=temporal] .shape { fill: #e9ae9b; }
-[data-region=occipital] .shape { fill: #a9bfdd; }
-[data-region=cerebellum] .shape { fill: #c6b3d6; }
-[data-region=brainstem] .shape { fill: #bfc4b4; }
-.region:not(.on) .shape { opacity: .4; }
-.region.on .shape { stroke: #145c36; stroke-width: 6; }
+.fold { fill: none; stroke: #1c2629; stroke-opacity: .2; stroke-width: 3.5; stroke-linecap: round; pointer-events: none; }
+[data-region=frontal] .shape { fill: #7fb3bd; }
+[data-region=parietal] .shape { fill: #efc88b; }
+[data-region=temporal] .shape { fill: #e39f86; }
+[data-region=occipital] .shape { fill: #9fbbdc; }
+[data-region=cerebellum] .shape { fill: #b9a4cf; }
+[data-region=brainstem] .shape { fill: #b9c0b2; }
+.region:not(.on) .shape { opacity: .45; }
+.region.on .shape { stroke: #0e5a6b; stroke-width: 6; }
 .region:hover .shape { opacity: 1; }
-.region:focus-visible .shape { stroke: #102a1c; stroke-width: 8; }
-text { font: 600 19px sans-serif; fill: #10291c; text-anchor: middle; pointer-events: none;
+.region:focus-visible .shape { stroke: #1c2629; stroke-width: 8; }
+text { font: 600 19px sans-serif; fill: #1c2629; text-anchor: middle; pointer-events: none;
        paint-order: stroke; stroke: rgba(255,255,255,.75); stroke-width: 5px; stroke-linejoin: round; }
 text.outside { text-anchor: end; }
 """
@@ -209,6 +210,18 @@ export default function ({ data, parentElement, setTriggerValue }) {
 """
 
 
+def picture() -> str:
+    """The same drawing as a plain image tag, for the first page."""
+    colours = "".join(line for line in CSS.splitlines() if line.startswith("[data-region"))
+    style = (
+        ".shape{stroke:#fff;stroke-width:5;stroke-linejoin:round}text{display:none}"
+        ".fold{fill:none;stroke:#1c2629;stroke-opacity:.22;stroke-width:3.5;stroke-linecap:round}" + colours
+    )
+    drawing = SVG.strip().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1).replace(">", f"><style>{style}</style>", 1)
+    data = base64.b64encode(drawing.encode("utf-8")).decode("ascii")
+    return f'<img class="brain" alt="" src="data:image/svg+xml;base64,{data}">'
+
+
 def regions_for_sign(sign: str) -> list[str]:
     """Return the regions whose source text mentions a symptom."""
     return [region for region, info in REGIONS.items() if sign in info["signs"]]
@@ -217,7 +230,7 @@ def regions_for_sign(sign: str) -> list[str]:
 def render(language: str, chat_page) -> None:
     """Render the brain map page."""
     i = LANG_INDEX.get(language, 0)
-    rtl = " rtl-text" if i == 1 else ""
+    rtl = " rtl" if i == 1 else ""
     state = st.session_state
     # Separate keys per language, so the drop-downs redraw in the new language
     region_key, sign_key = f"brain_region_{i}", f"brain_sign_{i}"
@@ -230,7 +243,7 @@ def render(language: str, chat_page) -> None:
             state[region_key] = state.brain_svg.region
             state[sign_key] = None
 
-    say(TEXT["title"][i], "h2")
+    st.title(TEXT["title"][i])
     say(TEXT["intro"][i])
     left, right = st.columns([3, 2], gap="large")
 
@@ -260,7 +273,7 @@ def render(language: str, chat_page) -> None:
             items = "".join(f"<li>{html.escape(SIGNS[s][i])}</li>" for s in info["signs"])
             detail = "" if sign else f"<strong>{TEXT['signs'][i]}</strong><ul>{items}</ul>"
             st.markdown(
-                f'<div class="source-card{rtl}"><strong>{html.escape(info["name"][i])}</strong>'
+                f'<div class="block{rtl}"><strong>{html.escape(info["name"][i])}</strong>'
                 f"<p>{html.escape(info['does'][i])}</p>{detail}</div>",
                 unsafe_allow_html=True,
             )
@@ -277,6 +290,6 @@ def render(language: str, chat_page) -> None:
             on_region_change=choose_region,
         )
 
-    st.markdown(f'<div class="emergency-box{rtl}">{html.escape(TEXT["urgent"][i])}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="urgent{rtl}">{html.escape(TEXT["urgent"][i])}</div>', unsafe_allow_html=True)
     say(TEXT["note"][i])
     st.caption(f"Source: [{SOURCE_NAME}]({SOURCE_URL})")

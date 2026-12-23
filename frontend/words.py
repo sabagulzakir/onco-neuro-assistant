@@ -58,6 +58,10 @@ WORDS: dict[str, tuple[str, str]] = {
     "Chats are saved for this browser, for 90 days. On a shared computer, delete them when you are done.": (
         "گفتگو اس براؤزر کے لیے 90 دن تک محفوظ رہتی ہے۔ مشترکہ کمپیوٹر پر کام ختم ہونے پر اسے حذف کر دیں۔",
         "Chats is browser ke liye 90 din tak save rehti hain. Kisi aur ka computer ho to kaam khatam hone par delete kar dein."),
+    "Your questions will be listed here.": ("آپ کے سوال یہاں نظر آئیں گے۔", "Aap ke sawal yahan nazar aayenge."),
+    "Chats are kept only until the server restarts. Save important ones as PDF.": (
+        "گفتگو صرف سرور دوبارہ چلنے تک محفوظ رہتی ہے۔ ضروری گفتگو پی ڈی ایف میں محفوظ کر لیں۔",
+        "Chats sirf server restart hone tak rehti hain. Zaroori chat PDF mein save kar lein."),
     "Link to this chat": ("اس گفتگو کا لنک", "Is chat ka link"),
     "Anyone who has the link can read this whole chat on any device, also what you add later.": (
         "جس کے پاس یہ لنک ہو وہ کسی بھی ڈیوائس پر پوری گفتگو پڑھ سکتا ہے، بعد میں لکھی گئی باتیں بھی۔",

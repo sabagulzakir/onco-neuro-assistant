@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Gives this browser a secret name, so that its chats are found again without a login. Streamlit Cloud does not pass cookies on. -->
+<html>
+<body>
+<script>
+  const send = (type, data) => window.parent.postMessage({ isStreamlitMessage: true, type, ...data }, "*");
+  let sent = "";
+  window.addEventListener("message", event => {
+    if (event.data.type !== "streamlit:render") return;
+    let name = event.data.args.proposed;
+    try {
+      name = localStorage.getItem("onco_guest") || name;
+      localStorage.setItem("onco_guest", name);
+    } catch (error) { /* storage is switched off: the chats last for this visit */ }
+    if (name !== sent) send("streamlit:setComponentValue", { value: sent = name, dataType: "json" });
+    send("streamlit:setFrameHeight", { height: 0 });
+  });
+  send("streamlit:componentReady", { apiVersion: 1 });
+</script>
+</body>
+</html>

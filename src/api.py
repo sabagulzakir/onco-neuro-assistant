@@ -243,6 +243,7 @@ class HealthResponse(BaseModel):
     embedding_model: str
     claude_model: str
     claude_configured: bool
+    storage: str = "file"  # online, file, or temporary: lost when the server restarts
 
 
 class StatsResponse(BaseModel):
@@ -437,6 +438,7 @@ def create_app(
             embedding_model=app_cfg.embedding_model_name,
             claude_model=llm.model,
             claude_configured=configured,
+            storage="online" if app_cfg.database_url.strip() else "temporary" if app_cfg.temporary_storage else "file",
         )
 
     @application.get("/stats", response_model=StatsResponse, tags=["System"])

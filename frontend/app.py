@@ -204,7 +204,7 @@ def ask(question: str) -> None:
     st.session_state.pending_prompt = question
 
 
-def render_welcome(brain_page=None) -> None:
+def render_welcome(brain_page=None, shortcuts=()) -> None:
     left, right = st.columns([13, 8], gap="medium", vertical_alignment="center")
     with left:
         st.title(t("What would you like to know?"))
@@ -218,6 +218,10 @@ def render_welcome(brain_page=None) -> None:
         st.markdown(brain_map.picture(), unsafe_allow_html=True)
         if brain_page:
             st.page_link(brain_page, label=t("Explore the brain"), icon=":material/arrow_forward:")
+    if shortcuts:
+        with st.container(key="shortcuts"):
+            for column, target in zip(st.columns(len(shortcuts)), shortcuts):
+                column.page_link(target, width="stretch")
 
 
 def render_follow_ups(msg: dict[str, Any], key: str) -> None:
@@ -240,7 +244,7 @@ def render_follow_ups(msg: dict[str, Any], key: str) -> None:
             st.button(question, key=f"{key}_{kind}", type="tertiary", on_click=ask, args=(question,), width="stretch")
 
 
-def render_chat_page(selected_language: str, brain_page=None) -> None:
+def render_chat_page(selected_language: str, brain_page=None, shortcuts=()) -> None:
     """Question and answer page."""
     def show_assistant(msg: dict[str, Any], index: int, autoplay: bool = False) -> None:
         key = f"{st.session_state.chat_id}_{index}"
@@ -255,7 +259,7 @@ def render_chat_page(selected_language: str, brain_page=None) -> None:
     welcome = st.empty()
     if not st.session_state.messages and not waiting:
         with welcome.container():
-            render_welcome(brain_page)
+            render_welcome(brain_page, shortcuts)
 
     if st.session_state.messages or waiting:
         # On a phone the sidebar is closed, so the button is here too
@@ -367,7 +371,7 @@ def main() -> None:
         return st.Page(render, title=t(title), icon=f":material/{icon}:", url_path=path, **kw)
 
     def chat() -> None:
-        render_chat_page(language, brain_page)
+        render_chat_page(language, brain_page, shortcuts)
 
     def symptom_check() -> None:
         interview.render(BACKEND_URL, language, render_sources)
@@ -392,37 +396,45 @@ def main() -> None:
 
     chat_page = page(chat, "Ask a question", "chat", default=True)
     brain_page = page(brain, "Explore the brain", "neurology", "brain")
+    check_page = page(symptom_check, "Symptom check", "stethoscope", "symptom-check")
+    report_page = page(my_report, "Understand my report", "lab_research", "report")
+    medicine_page = page(medicines, "Medicine information", "medication", "medicine")
+    visit_page = page(doctor_visit, "Prepare for a doctor visit", "assignment", "doctor-visit")
+    shortcuts = (check_page, report_page, medicine_page, visit_page)
     current = st.navigation(
         {
             t("Get help"): [
                 chat_page,
-                page(symptom_check, "Symptom check", "stethoscope", "symptom-check"),
-                page(my_report, "Understand my report", "lab_research", "report"),
-                page(medicines, "Medicine information", "medication", "medicine"),
+                check_page,
+                report_page,
+                medicine_page,
                 page(nearby.render, "Find care nearby", "location_on", "nearby"),
             ],
             t("Keep track"): [
                 page(my_diary, "Health diary", "edit_calendar", "diary"),
-                page(doctor_visit, "Prepare for a doctor visit", "assignment", "doctor-visit"),
+                visit_page,
                 page(reminder.render, "Medicine reminder", "alarm", "reminder"),
             ],
             t("Learn"): [brain_page, page(safety_log, "Safety log", "shield", "medshield")],
-        }
+        },
+        position="top",  # the side is for the chats
     )
 
     if state.pop("go_to_chat", False) and current != chat_page:
         st.switch_page(chat_page)
 
     with st.sidebar:
-        st.button(t("New chat"), icon=":material/edit_square:", key="new_chat", use_container_width=True, on_click=history.start_new_chat)
-        chat_list = st.container()
+        st.button(t("New chat"), icon=":material/edit_square:", key="new_chat", type="primary", use_container_width=True, on_click=history.start_new_chat)
+        chat_list = st.container(key="chats_box")
+        health = fetch_backend_health(BACKEND_URL)
+        if health is None:
+            st.warning(t("The assistant is starting up. Please wait a minute and refresh the page."))
+        state.storage = (health or {}).get("storage", "file")
+        render_account(BACKEND_URL)
         names = {code: name for name, code in LANGUAGES.items()}
         st.segmented_control("Language · زبان", list(names), format_func=names.get, key="ui_language", required=True,
                              default=None if "ui_language" in state else "english")
         st.toggle(t("Larger text"), key="large_text")
-        if fetch_backend_health(BACKEND_URL) is None:
-            st.warning(t("The assistant is starting up. Please wait a minute and refresh the page."))
-        render_account(BACKEND_URL)
         phone.render()
         history.remember_browser()
 

@@ -265,3 +265,14 @@ def test_llm_client_auto_selection():
 
     claude_cfg = Settings(anthropic_api_key="sk-ant-test-key", gemini_api_key="", groq_api_key="")
     assert isinstance(create_llm_client(claude_cfg), ClaudeMedicalClient)
+
+
+def test_health_says_how_long_saved_data_lasts(tmp_path):
+    client, _ = _build_test_client(tmp_path)
+    with client:
+        cfg = client.app.state.settings
+        assert client.get("/health").json()["storage"] == "file"
+        client.app.state.settings = cfg.model_copy(update={"temporary_storage": True})
+        assert client.get("/health").json()["storage"] == "temporary"
+        client.app.state.settings = cfg.model_copy(update={"temporary_storage": True, "database_url": "postgresql://x"})
+        assert client.get("/health").json()["storage"] == "online"

@@ -1,15 +1,15 @@
 """New chat, and the list of chats in the sidebar.
 
-Saved by the backend: for the account, or without a login for this browser, which keeps a secret name in a cookie.
+Saved by the backend: for the account, or without a login for this browser, which keeps a secret name.
 Only when saving is switched off are the chats kept for this visit alone. A chat can get a link that opens it on any device.
 """
 
 from __future__ import annotations
 
-import json
 import re
 import secrets
 import uuid
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -30,29 +30,23 @@ def call(method: str, url: str, **kwargs) -> Any:
         return None
 
 
-COOKIE = "onco_guest"
+_browser_name = components.declare_component("browser_name", path=str(Path(__file__).parent / "browser"))
 
 
 def know_browser() -> None:
-    """Without a login the chats belong to this browser. Runs before anything is loaded."""
+    """Without a login the chats belong to this browser. It keeps the secret name; a new browser gets one proposed."""
     state = st.session_state
     if "guest_id" not in state:
-        known = str(st.context.cookies.get(COOKIE, ""))
-        state.guest_id = known if re.fullmatch(r"[\w-]{32,64}", known, re.ASCII) else secrets.token_urlsafe(32)
+        state.guest_id = secrets.token_urlsafe(32)
 
 
 def remember_browser() -> None:
-    """Write the cookie, for 90 days from the last visit. A different one that is already there is left alone."""
-    value = json.dumps(f"{COOKIE}={st.session_state.guest_id}")
-    with st.container(key="browser_cookie"):
-        components.html(f"""<script>
-        try {{
-          const page = window.parent, mine = {value};
-          const now = page.document.cookie.split("; ").find((c) => c.startsWith("{COOKIE}="));
-          if (!now || now === mine)
-            page.document.cookie = mine + "; max-age=7776000; path=/; samesite=lax" + (page.location.protocol === "https:" ? "; secure" : "");
-        }} catch (error) {{ /* cookies are switched off: the chats last for this visit */ }}
-        </script>""", height=0)
+    state = st.session_state
+    with st.container(key="browser_name"):
+        known = _browser_name(proposed=state.guest_id, key="browser_name_value", default=None)
+    if isinstance(known, str) and known != state.guest_id and re.fullmatch(r"[\w-]{32,64}", known, re.ASCII):
+        state.guest_id = known  # it was here before: show its chats
+        st.rerun()
 
 
 def open_link(backend_url: str) -> None:
@@ -189,17 +183,21 @@ def render_history(backend_url: str) -> None:
         if call("POST", f"{backend_url}/chats/claim", json={"ids": list(state.guest_chats)}):
             state.guest_chats = set()
     saved = call("GET", f"{backend_url}/chats")
+    chats += saved or []
+    st.markdown(f"**{t('Your chats')}**")
     if saved is None:
         st.caption(t("Your chats cannot be loaded right now."))
-    chats += saved or []
+    elif not chats:
+        st.caption(t("Your questions will be listed here."))
     if chats:
-        st.markdown(f"**{t('Your chats')}**")
-        with st.container(key="chat_list", height=300 if len(chats) > 7 else "content", border=False):
+        with st.container(key="chat_list", height=420 if len(chats) > 10 else "content", border=False):
             for chat in chats:
                 is_open = chat["id"] == state.get("saved_chat_id")
                 st.button(chat["title"], key=f"{'now' if is_open else 'open'}_{chat['id']}", use_container_width=True,
                           type="secondary" if is_open else "tertiary", on_click=_open, args=(backend_url, chat["id"]))
-    if not logged_in:
+    if _keeps_chats() and state.get("storage") == "temporary":
+        st.caption(t("Chats are kept only until the server restarts. Save important ones as PDF."))
+    elif not logged_in:
         st.caption(t("Chats are saved for this browser, for 90 days. On a shared computer, delete them when you are done.")
                    if _keeps_chats() else t("Your chats disappear when you close this page."))
     with st.expander(t("Chat settings")):

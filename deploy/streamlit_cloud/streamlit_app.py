@@ -41,6 +41,7 @@ os.environ.setdefault("MEDSHIELD_MULTILINGUAL_PATH", "off")
 # Fingerprints of the passages in the dataset. Replace this file whenever the dataset is uploaded again,
 # otherwise the firewall treats the new passages as tampered with.
 os.environ.setdefault("MEDSHIELD_KB_MANIFEST_PATH", str(ROOT / "deploy" / "streamlit_cloud" / "kb_manifest.json"))
+os.environ["TEMPORARY_STORAGE"] = "true"  # without DATABASE_URL the page says that chats do not last
 os.environ["BACKEND_URL"] = BACKEND_URL
 
 

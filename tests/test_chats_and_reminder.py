@@ -311,3 +311,24 @@ def test_follow_ups_only_offer_what_the_sources_know():
     store = SimpleNamespace(question_types=lambda topic: {"treatment", "causes", "outlook"} if topic == "Epilepsy" else set())
     assert _follow_ups(store, [source]) == ("Epilepsy", ["causes", "outlook"])
     assert _follow_ups(store, []) == ("", [])
+
+
+def test_a_returning_browser_gets_its_chats_back(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    def app():
+        import streamlit as st
+
+        from frontend import history
+
+        history.know_browser()
+        history.remember_browser()
+        st.write(history.auth_headers()["X-Guest"])
+
+    from frontend import history
+
+    for stored, expected in (("k" * 43, "k" * 43), ("bad name;", None), (None, None)):
+        monkeypatch.setattr(history, "_browser_name", lambda proposed, stored=stored, **kw: stored or proposed)
+        at = AppTest.from_function(app, default_timeout=30).run()
+        shown = at.markdown[0].value
+        assert not at.exception and (shown == expected if expected else len(shown) == 43 and shown != "k" * 43)

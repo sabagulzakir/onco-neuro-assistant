@@ -96,6 +96,7 @@ class Settings(BaseSettings):
     auth_required: bool = Field(default=False, description="Ask people to log in before using the assistant")
     allow_signup: bool = Field(default=True)
     users_db_path: Path = Field(default=PROJECT_ROOT / "data" / "private" / "users.db")
+    temporary_storage: bool = False  # set on a server that loses its files at a restart
     database_url: str = Field(
         default="", description="Postgres address (Neon, Supabase). Empty: accounts and saved data stay in files on this computer"
     )

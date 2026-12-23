@@ -121,9 +121,12 @@ class UserStore:
     def user_for(self, token: str) -> Optional[str]:
         if not token:
             return None
-        with self._db.transaction() as run:
-            row = run("SELECT name, expires FROM tokens WHERE digest = ?", (_digest(token),)).fetchone()
+        row = self._db.remember("tokens", _digest(token), lambda: self._read_token(_digest(token)))
         return row[0] if row and row[1] > time.time() else None
+
+    def _read_token(self, digest: str) -> Any:
+        with self._db.transaction() as run:
+            return run("SELECT name, expires FROM tokens WHERE digest = ?", (digest,)).fetchone()
 
     def logout(self, token: str) -> None:
         with self._db.transaction() as run:

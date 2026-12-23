@@ -5,7 +5,9 @@ SQL is written once with "?" for values. {blob} and {nocase} in CREATE statement
 
 from __future__ import annotations
 
+import copy
 import logging
+import re
 import sqlite3
 import ssl
 import struct
@@ -13,12 +15,16 @@ import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator, Sequence, Union
+from typing import Any, Callable, Iterator, Sequence, Union
 from urllib.parse import unquote, urlsplit
 
 logger = logging.getLogger(__name__)
 
 IDLE_SECONDS = 20  # free online databases go to sleep and drop the connection
+
+
+REMEMBER_SECONDS = 30  # one read takes a second when the database is on another continent
+_WRITES = re.compile(r"\s*(?:INSERT INTO|UPDATE|DELETE FROM)\s+(\w+)", re.IGNORECASE)
 
 
 class DatabaseDown(RuntimeError):
@@ -33,11 +39,27 @@ class Database:
         self._conn: Any = None
         self._last_use = 0.0
         self._pending: list[Any] = []
+        self._known: dict[str, dict[Any, tuple[float, Any]]] = {}  # table -> key -> when, value
         self._down: tuple[type[BaseException], ...] = ()
         if self.postgres:
             from pg8000 import dbapi
 
             self._down = (dbapi.InterfaceError, OSError, struct.error)
+
+    def remember(self, table: str, key: Any, load: Callable[[], Any]) -> Any:
+        """load(), or for an online database its result of up to 30 seconds ago. Every change to the table forgets it."""
+        if not self.postgres:
+            return load()
+        with self._lock:  # no write can come between reading and remembering
+            known = self._known.setdefault(table, {})
+            if key in known and time.monotonic() - known[key][0] < REMEMBER_SECONDS:
+                return copy.deepcopy(known[key][1])
+            value = load()
+            known = self._known.setdefault(table, {})
+            if len(known) > 2000:
+                known.clear()
+            known[key] = (time.monotonic(), value)
+            return copy.deepcopy(value)
 
     def setup(self, statements: Sequence[Any]) -> None:
         """CREATE statements, or (table, column, type) for a column added later. They run on first use."""
@@ -70,6 +92,9 @@ class Database:
     def _run(self, sql: str, values: Sequence[Any] = ()) -> Any:
         if not self.postgres:
             return self._conn.execute(sql, tuple(values))
+        written = _WRITES.match(sql)
+        if written:
+            self._known.pop(written[1].lower(), None)
         clean = [v.replace("\x00", "") if isinstance(v, str) else v for v in values]  # Postgres refuses this character
         cursor = self._conn.cursor()
         cursor.execute(sql.replace("?", "%s"), clean)

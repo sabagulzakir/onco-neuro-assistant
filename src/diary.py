@@ -59,6 +59,9 @@ class DiaryStore:
 
     def list(self, owner: str) -> list[dict[str, Any]]:
         """Newest first."""
+        return self._db.remember("diary", ("list", owner), lambda: self._read_list(owner))
+
+    def _read_list(self, owner: str) -> Any:
         with self._db.transaction() as run:
             rows = run(
                 "SELECT id, day, at, symptom, severity, minutes, note FROM diary WHERE owner = ? "

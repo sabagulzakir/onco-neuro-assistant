@@ -62,11 +62,17 @@ class FamilyStore:
         return member_id
 
     def list(self, owner: str) -> list[dict[str, str]]:
+        return self._db.remember("members", ("list", owner), lambda: self._read_list(owner))
+
+    def _read_list(self, owner: str) -> Any:
         with self._db.transaction() as run:
             rows = run("SELECT id, name FROM members WHERE owner = ? ORDER BY created", (owner,)).fetchall()
         return [{"id": i, "name": n} for i, n in rows]
 
     def owns(self, owner: str, member_id: str) -> bool:
+        return self._db.remember("members", ("owns", owner, member_id), lambda: self._read_owns(owner, member_id))
+
+    def _read_owns(self, owner: str, member_id: str) -> Any:
         with self._db.transaction() as run:
             return run("SELECT 1 FROM members WHERE id = ? AND owner = ?", (member_id, owner)).fetchone() is not None
 
@@ -98,6 +104,9 @@ class RecordStore:
 
     def list(self, owner: str) -> list[dict[str, Any]]:
         """Newest first, by the date on the report."""
+        return self._db.remember("records", ("list", owner), lambda: self._read_list(owner))
+
+    def _read_list(self, owner: str) -> Any:
         with self._db.transaction() as run:
             rows = run("SELECT id, kind, day, title, body FROM records WHERE owner = ? ORDER BY day DESC, created DESC", (owner,)).fetchall()
         return [{"id": i, "kind": k, "day": d, "title": t, "body": json.loads(b)} for i, k, d, t, b in rows]

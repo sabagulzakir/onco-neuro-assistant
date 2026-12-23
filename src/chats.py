@@ -66,6 +66,9 @@ class ChatStore:
         return chat_id
 
     def list(self, owner: str) -> list[dict[str, Any]]:
+        return self._db.remember("chats", ("list", owner), lambda: self._read_list(owner))
+
+    def _read_list(self, owner: str) -> Any:
         with self._db.transaction() as run:
             rows = run("SELECT id, title, updated FROM chats WHERE owner = ? ORDER BY updated DESC", (owner,)).fetchall()
         return [{"id": i, "title": t, "updated": u} for i, t, u in rows]

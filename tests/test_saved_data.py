@@ -150,3 +150,19 @@ def test_an_unreachable_database_is_a_clear_error_without_the_address():
     with pytest.raises(DatabaseDown) as info:
         store.login("ali", "some password")
     assert "secret" not in str(info.value) and info.value.__cause__ is None
+
+
+def test_repeated_reads_are_remembered_until_something_changes(db):
+    chats, talk = ChatStore(db), [{"role": "user", "content": "x"}]
+    first = chats.save("sara", talk)
+    chats.list("sara").clear()  # the caller's copy, not the remembered one
+    assert [c["id"] for c in chats.list("sara")] == [first]
+    reads = []
+    original = chats._read_list
+    chats._read_list = lambda owner: reads.append(owner) or original(owner)
+    chats.list("sara")
+    assert len(reads) == (0 if db.postgres else 1)
+    second = chats.save("sara", talk)
+    assert {c["id"] for c in chats.list("sara")} == {first, second}
+    chats.delete("sara")
+    assert chats.list("sara") == []

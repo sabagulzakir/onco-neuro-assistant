@@ -14,9 +14,10 @@ UNAVAILABLE = "The server is not available right now."
 
 def auth_headers() -> dict[str, str]:
     state = st.session_state
+    guest = {"X-Guest": state.guest_id} if state.get("guest_id") else {}
     if not state.get("auth_token"):
-        return {}
-    headers = {"Authorization": f"Bearer {state.auth_token}"}
+        return guest
+    headers = {**guest, "Authorization": f"Bearer {state.auth_token}"}
     if state.get("member_id"):
         headers["X-Member"] = state.member_id
     return headers
@@ -55,7 +56,7 @@ def _submit(backend_url: str, name: str, password: str, new_account: bool) -> st
 def _clear(*keep: str) -> None:
     """Nobody else on this computer should see the chat."""
     for key in list(st.session_state):
-        if key not in ("ui_language", "large_text", *keep):
+        if key not in ("ui_language", "large_text", "guest_id", *keep):
             del st.session_state[key]
 
 

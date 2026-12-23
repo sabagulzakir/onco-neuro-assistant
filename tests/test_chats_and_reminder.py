@@ -123,8 +123,6 @@ def test_history_box_opens_a_chat_and_respects_the_switch(monkeypatch):
 
     monkeypatch.setattr("requests.request", reply)
     at = AppTest.from_function(app, default_timeout=30)
-    at.run()
-    assert not at.exception and not calls  # logged out: nothing is requested
     at.session_state["auth_token"] = "t"
     at.run()
     next(b for b in at.button if b.label == "Glioma").click().run()
@@ -139,7 +137,7 @@ def test_history_box_opens_a_chat_and_respects_the_switch(monkeypatch):
 
 
 def test_new_chat_is_empty_and_the_old_one_can_be_opened_again(monkeypatch):
-    """Not logged in: chats of this visit are listed, and nothing is sent to the server."""
+    """Saving switched off: chats of this visit are listed, and no chat is sent to the server."""
     from streamlit.testing.v1 import AppTest
 
     def app():
@@ -154,9 +152,16 @@ def test_new_chat_is_empty_and_the_old_one_can_be_opened_again(monkeypatch):
             history.save_chat("http://test")
         history.render_history("http://test")
 
-    request = MagicMock(return_value=MagicMock(ok=True, json=lambda: {"id": "server"}))
-    monkeypatch.setattr("requests.request", request)
-    at = AppTest.from_function(app, default_timeout=30).run()
+    sent = []
+
+    def reply(method, url, **kw):
+        sent.append((method, url.removeprefix("http://test"), kw.get("json")))
+        return MagicMock(ok=True, json=lambda: {"id": "server"} if method == "POST" else [])
+
+    monkeypatch.setattr("requests.request", reply)
+    at = AppTest.from_function(app, default_timeout=30)
+    at.session_state["keep_chats"] = False
+    at.run()
 
     def press(label):
         next(b for b in at.button if b.label == label).click().run()
@@ -169,16 +174,64 @@ def test_new_chat_is_empty_and_the_old_one_can_be_opened_again(monkeypatch):
     press("New")
     assert at.session_state["messages"] == [] and at.session_state["saved_chat_id"] is None
     press(title)
-    assert at.session_state["messages"] == TALK and at.session_state["go_to_chat"] and not request.called
-    press("Delete the open chat")
-    assert at.session_state["messages"] == [] and title not in [b.label for b in at.button]
+    assert at.session_state["messages"] == TALK and at.session_state["go_to_chat"]
+    assert all(method == "GET" for method, *_ in sent)
 
-    at.session_state["messages"] = TALK
-    press("save")
-    at.session_state["auth_token"] = "t"  # logging in keeps the chats of this visit
-    request.side_effect = lambda method, url, **kw: MagicMock(ok=True, json=lambda: {"id": "server"} if method == "POST" else [])
+    at.session_state["keep_chats"] = True  # now saved for this browser, without a login
     at.run()
-    assert not at.exception and not at.session_state["visit_chats"] and at.session_state["saved_chat_id"] == "server"
+    assert not at.session_state["visit_chats"] and at.session_state["saved_chat_id"] == "server"
+    press("save")
+    at.session_state["auth_token"] = "t"  # logging in takes the chats of this visit along
+    at.run()
+    assert not at.exception and ("POST", "/chats/claim", {"ids": ["server"]}) in sent
+
+
+def test_a_browser_without_login_keeps_its_own_chats(tmp_path, monkeypatch):
+    client, _ = make_client(tmp_path, monkeypatch)
+    mine, other = {"X-Guest": "a" * 43}, {"X-Guest": "b" * 43}
+    with client:
+        chat = client.post("/chats", json={"messages": TALK}, headers=mine).json()["id"]
+        assert "0300" not in client.get(f"/chats/{chat}", headers=mine).json()[0]["content"]
+        assert client.get("/chats", headers=other).json() == [] and client.get(f"/chats/{chat}", headers=other).status_code == 404
+        assert client.get("/chats", headers={"X-Guest": "short"}).status_code == 401
+        assert client.get("/diary", headers=mine).status_code == 401  # the diary still needs an account
+
+        account = {"username": "sara", "password": "a long password"}
+        client.post("/auth/register", json=account)
+        sara = {"Authorization": "Bearer " + client.post("/auth/login", json=account).json()["token"]}
+        assert client.post("/chats/claim", json={"ids": [chat]}, headers={**sara, **other}).json() == {"moved": 0}
+        assert client.post("/chats/claim", json={"ids": [chat]}, headers={**sara, **mine}).json() == {"moved": 1}
+        assert client.get("/chats", headers=mine).json() == [] and len(client.get("/chats", headers=sara).json()) == 1
+
+
+def test_a_link_opens_one_chat_on_any_device_until_it_is_switched_off(tmp_path, monkeypatch):
+    client, _ = make_client(tmp_path, monkeypatch)
+    mine, other = {"X-Guest": "a" * 43}, {"X-Guest": "b" * 43}
+    with client:
+        chat = client.post("/chats", json={"messages": TALK}, headers=mine).json()["id"]
+        assert client.get(f"/shared/{chat}").status_code == 404  # no link yet
+        assert client.post(f"/chats/{chat}/link", headers=other).status_code == 404
+        token = client.post(f"/chats/{chat}/link", headers=mine).json()["token"]
+        assert client.post(f"/chats/{chat}/link", headers=mine).json()["token"] == token
+        assert client.get(f"/shared/{token}").json()[1]["content"] == "A tumour."
+        client.post("/chats", json={"id": chat, "messages": TALK * 2}, headers=mine)
+        assert len(client.get(f"/shared/{token}").json()) == 4  # later messages too
+        assert client.delete(f"/chats/{chat}/link", headers=other).status_code == 404
+        assert client.delete(f"/chats/{chat}/link", headers=mine).status_code == 200
+        assert client.get(f"/shared/{token}").status_code == 404
+
+
+def test_old_chats_of_browsers_are_deleted_but_not_those_of_accounts(tmp_path, monkeypatch):
+    import src.chats
+
+    store = ChatStore(tmp_path / "chats.db")
+    now = src.chats.time.time()
+    monkeypatch.setattr(src.chats, "time", MagicMock(time=lambda: now - 91 * 86_400))
+    store.save("guest:a", TALK)
+    store.save("sara", TALK)
+    monkeypatch.setattr(src.chats, "time", MagicMock(time=lambda: now))
+    store.save("guest:b", TALK)
+    assert not store.list("guest:a") and len(store.list("sara")) == len(store.list("guest:b")) == 1
 
 
 def test_small_firewall_models_work_without_torch():

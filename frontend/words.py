@@ -52,12 +52,21 @@ WORDS: dict[str, tuple[str, str]] = {
     "Sorry, something went wrong on our side. Please try again in a moment.": (
         "معذرت، ہماری طرف سے مسئلہ ہوا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔", "Maazrat, hamari taraf se masla hua. Thori dair baad dobara koshish karein."),
     # Saved chats
-    "Log in to keep your chats and read them later.": (
-        "گفتگو محفوظ رکھنے کے لیے لاگ اِن کریں۔", "Chat save rakhne ke liye login karein."),
     "Your chats": ("آپ کی گفتگو", "Aap ki chats"),
     "Chat settings": ("گفتگو کی ترتیبات", "Chat ki settings"),
-    "Your chats disappear when you close this page. Log in to keep them.": (
-        "صفحہ بند کرنے پر یہ گفتگو مٹ جاتی ہے۔ محفوظ رکھنے کے لیے لاگ اِن کریں۔", "Page band karne par yeh chats mit jati hain. Rakhne ke liye login karein."),
+    "Your chats disappear when you close this page.": ("صفحہ بند کرنے پر یہ گفتگو مٹ جاتی ہے۔", "Page band karne par yeh chats mit jati hain."),
+    "Chats are saved for this browser, for 90 days. On a shared computer, delete them when you are done.": (
+        "گفتگو اس براؤزر کے لیے 90 دن تک محفوظ رہتی ہے۔ مشترکہ کمپیوٹر پر کام ختم ہونے پر اسے حذف کر دیں۔",
+        "Chats is browser ke liye 90 din tak save rehti hain. Kisi aur ka computer ho to kaam khatam hone par delete kar dein."),
+    "Link to this chat": ("اس گفتگو کا لنک", "Is chat ka link"),
+    "Anyone who has the link can read this whole chat on any device, also what you add later.": (
+        "جس کے پاس یہ لنک ہو وہ کسی بھی ڈیوائس پر پوری گفتگو پڑھ سکتا ہے، بعد میں لکھی گئی باتیں بھی۔",
+        "Jis ke paas yeh link ho woh kisi bhi device par poori chat parh sakta hai, baad mein likhi gayi baatein bhi."),
+    "Make the link": ("لنک بنائیں", "Link banayein"),
+    "Switch the link off": ("لنک بند کریں", "Link band karein"),
+    "This chat was opened from a link. New questions are saved in your own copy.": (
+        "یہ گفتگو ایک لنک سے کھلی ہے۔ نئے سوال آپ کی اپنی نقل میں محفوظ ہوں گے۔", "Yeh chat ek link se khuli hai. Naye sawal aap ki apni copy mein save honge."),
+    "This link does not work any more.": ("یہ لنک اب کام نہیں کرتا۔", "Yeh link ab kaam nahi karta."),
     "Save my chats": ("میری گفتگو محفوظ کریں", "Meri chats save karein"),
     "Names and phone numbers in your questions are hidden before saving.": (
         "محفوظ کرنے سے پہلے سوالات میں سے نام اور فون نمبر چھپا دیے جاتے ہیں۔", "Save karne se pehle sawalon mein se naam aur phone number chhupa diye jate hain."),

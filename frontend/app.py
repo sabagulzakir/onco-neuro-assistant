@@ -262,6 +262,9 @@ def render_chat_page(selected_language: str, brain_page=None) -> None:
         with st.container(key="new_chat_top", horizontal=True, horizontal_alignment="right"):
             st.button(t("New chat"), icon=":material/edit_square:", key="new_chat_page", type="tertiary", on_click=history.start_new_chat)
 
+    if st.session_state.get("link_note"):
+        st.info(t(st.session_state.link_note))
+
     for index, msg in enumerate(st.session_state.messages):
         with st.chat_message(msg["role"]):
             if msg["role"] == "assistant":
@@ -344,6 +347,7 @@ def render_chat_page(selected_language: str, brain_page=None) -> None:
             messages = list(st.session_state.messages)
             st.download_button(t("Save chat as PDF"), lambda: chat_pdf(messages), "chat.pdf", "application/pdf",
                                icon=":material/download:", key="chat_pdf")
+            history.link_box(BACKEND_URL)
     st.caption(t("Written by AI from the sources shown. General information, not medical advice. "
                  "See a doctor for diagnosis or treatment."))
 
@@ -353,6 +357,8 @@ def main() -> None:
                        initial_sidebar_state="auto")
     state = st.session_state
     init_session_state()
+    history.know_browser()
+    history.open_link(BACKEND_URL)
     theme.apply(urdu=lang() == 1, large_text=state.get("large_text", False))
     # English on the page means: answer in whatever language the person writes
     language = "auto" if lang() == 0 else list(INDEX)[lang()]
@@ -418,6 +424,7 @@ def main() -> None:
             st.warning(t("The assistant is starting up. Please wait a minute and refresh the page."))
         render_account(BACKEND_URL)
         phone.render()
+        history.remember_browser()
 
     current.run()
     with chat_list:  # after the page, so that a new chat is listed as soon as it has an answer

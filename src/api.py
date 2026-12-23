@@ -20,7 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
-from src.chats import ChatStore, SaveChatRequest
+from src.chats import GUEST, ChatIds, ChatStore, SaveChatRequest
 from src.config import Settings, get_settings
 from src.diary import DiaryEntry, DiaryStore
 from src.dataset import process_medquad_directory, save_records_jsonl
@@ -589,18 +589,27 @@ def create_app(
         application.state.users.logout(request.headers.get("authorization", "").partition(" ")[2].strip())
         return {"ok": True}
 
-    # ---- Earlier chats, only for people who are logged in ----
+    # ---- Earlier chats, of an account or of a browser without a login ----
+    def guest_of(request: Request) -> str:
+        """Owner name of a browser. Only a fingerprint of its secret is stored."""
+        secret = request.headers.get("x-guest", "")
+        return GUEST + hashlib.sha256(secret.encode("utf-8")).hexdigest() if re.fullmatch(r"[\w-]{32,64}", secret, re.ASCII) else ""
+
+    def chat_owner(request: Request, caller: str = Depends(signed_in)) -> str:
+        guest = guest_of(request)
+        return guest if guest and not caller.startswith("user:") else member(request, account(caller))
+
     def found(result):
         if not result:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="We could not find this.")
         return result
 
     @application.get("/chats", tags=["Saved chats"])
-    def list_chats(name: str = Depends(member)) -> list[dict]:
+    def list_chats(name: str = Depends(chat_owner)) -> list[dict]:
         return application.state.chats.list(name)
 
     @application.post("/chats", tags=["Saved chats"])
-    def save_chat(payload: SaveChatRequest, name: str = Depends(member)) -> dict:
+    def save_chat(payload: SaveChatRequest, name: str = Depends(chat_owner)) -> dict:
         shield: Optional[MedShield] = application.state.firewall
         guard = shield.phi_guard if shield else PHIGuard()
         messages = [m.model_dump() for m in payload.messages]
@@ -610,16 +619,33 @@ def create_app(
         return {"id": found(application.state.chats.save(name, messages, payload.id))}
 
     @application.get("/chats/{chat_id}", tags=["Saved chats"])
-    def open_chat(chat_id: str, name: str = Depends(member)) -> list[dict]:
+    def open_chat(chat_id: str, name: str = Depends(chat_owner)) -> list[dict]:
         return found(application.state.chats.get(name, chat_id))
 
     @application.delete("/chats/{chat_id}", tags=["Saved chats"])
-    def delete_chat(chat_id: str, name: str = Depends(member)) -> dict:
+    def delete_chat(chat_id: str, name: str = Depends(chat_owner)) -> dict:
         return {"deleted": found(application.state.chats.delete(name, chat_id))}
 
     @application.delete("/chats", tags=["Saved chats"])
-    def delete_all_chats(name: str = Depends(member)) -> dict:
+    def delete_all_chats(name: str = Depends(chat_owner)) -> dict:
         return {"deleted": application.state.chats.delete(name)}
+
+    @application.post("/chats/claim", tags=["Saved chats"])
+    def claim_chats(payload: ChatIds, request: Request, name: str = Depends(member)) -> dict:
+        return {"moved": application.state.chats.claim(guest_of(request), name, payload.ids)}
+
+    @application.post("/chats/{chat_id}/link", tags=["Saved chats"])
+    def make_link(chat_id: str, name: str = Depends(chat_owner)) -> dict:
+        return {"token": found(application.state.chats.share(name, chat_id))}
+
+    @application.delete("/chats/{chat_id}/link", tags=["Saved chats"])
+    def remove_link(chat_id: str, name: str = Depends(chat_owner)) -> dict:
+        return {"removed": found(application.state.chats.unshare(name, chat_id))}
+
+    @application.get("/shared/{token}", tags=["Saved chats"])
+    def open_shared(token: str) -> list[dict]:
+        """Anyone who has the link can read the chat, on any device."""
+        return found(application.state.chats.shared(token))
 
     # ---- Health diary, only for people who are logged in ----
     @application.get("/diary", tags=["Diary"])

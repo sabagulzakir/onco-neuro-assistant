@@ -11,8 +11,10 @@ Optional: GROQ_API_KEY (faster answers) and DATABASE_URL (accounts, chats and di
 
 from __future__ import annotations
 
+import hashlib
 import os
 import runpy
+import signal
 import subprocess
 import sys
 import time
@@ -43,13 +45,12 @@ os.environ["BACKEND_URL"] = BACKEND_URL
 
 
 def _secret(name: str) -> str:
-    """Read a value from env first, then Streamlit secrets."""
-    value = os.environ.get(name, "")
-    if not value:
-        try:
-            value = str(st.secrets.get(name, ""))
-        except Exception:
-            value = ""
+    """Read a value from the Streamlit secrets first (they can change while the app runs), then from env."""
+    try:
+        value = str(st.secrets.get(name, ""))
+    except Exception:
+        value = ""
+    value = value or os.environ.get(name, "")
     # Tolerate stray spaces, newlines or extra quotes pasted into the secrets box
     value = value.strip().strip('"').strip("'").strip()
     if value:
@@ -78,12 +79,55 @@ def _backend_up() -> bool:
         return False
 
 
-@st.cache_resource(show_spinner=False)
-def _start_backend() -> subprocess.Popen | None:
-    if _backend_up():  # already running (e.g. cache cleared, process kept)
+SECRETS = ("GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "LLM_PROVIDER", "GEMINI_MODEL", "DATABASE_URL")
+
+
+def _version() -> str:
+    """Changes when a push brings new code, or when a secret is changed."""
+    digest = hashlib.sha256()
+    for folder in ("src", "frontend"):
+        for path in sorted((ROOT / folder).rglob("*.py")):
+            digest.update(path.read_bytes())
+    for name in SECRETS:
+        digest.update(f"{name}={_secret(name)}".encode("utf-8"))
+    return digest.hexdigest()
+
+
+def _forget_old_code() -> None:
+    """Streamlit Cloud pulls a push into the running app, where modules that are already loaded would stay old."""
+    for name in [m for m in sys.modules if m.split(".")[0] in ("src", "frontend")]:
+        del sys.modules[name]
+
+
+def _stop_old_backend(proc_dir: Path = Path("/proc")) -> None:
+    """Linux only: stop a backend that this app started with older code. Elsewhere there is nothing in /proc."""
+    old = []
+    for path in proc_dir.glob("[0-9]*/cmdline"):
+        try:
+            words = path.read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if b"uvicorn" in words and b"src.api:app" in words:
+            old.append(int(path.parent.name))
+    for sig in (signal.SIGTERM, getattr(signal, "SIGKILL", signal.SIGTERM)) if old else ():
+        for pid in old:
+            try:
+                os.kill(pid, sig)
+            except OSError:  # already gone
+                pass
+        for _ in range(20):
+            if not _backend_up():
+                return
+            time.sleep(0.5)
+
+
+@st.cache_resource(show_spinner=False, max_entries=1)
+def _start_backend(version: str) -> subprocess.Popen | None:
+    """Runs once for each version; other visitors wait here until it is ready."""
+    _forget_old_code()
+    _stop_old_backend()
+    if _backend_up():  # not started by this app
         return None
-    for name in ("GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY", "LLM_PROVIDER", "GEMINI_MODEL", "DATABASE_URL"):
-        _secret(name)
     _ensure_index()
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "src.api:app", "--host", "127.0.0.1", "--port", "8000"],
@@ -100,5 +144,5 @@ def _start_backend() -> subprocess.Popen | None:
     return proc
 
 
-_start_backend()
+_start_backend(_version())
 runpy.run_path(str(ROOT / "frontend" / "app.py"), run_name="__main__")

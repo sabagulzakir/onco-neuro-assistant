@@ -15,6 +15,13 @@ def bio_labels(labels: list[str]) -> list[str]:
 
 class PHITagger:
     def __init__(self, model_path: str | Path, max_length: int = 256, threads: int | None = None) -> None:
+        from src.medshield.small_model import SmallModel, is_small
+
+        self.small = SmallModel(model_path, max_length) if is_small(model_path) else None
+        if self.small:
+            self.id2label = self.small.id2label
+            return
+
         import torch
         from transformers import AutoModelForTokenClassification, AutoTokenizer
 
@@ -39,6 +46,10 @@ class PHITagger:
     def batch(self, texts: list[str]) -> list[list[tuple[int, int, str]]]:
         if not texts:
             return []
+        if self.small:
+            logits, offsets = self.small(texts)
+            tags = logits.argmax(-1).tolist()
+            return [decode(text, off, [self.id2label[i] for i in t]) for text, off, t in zip(texts, offsets, tags)]
         enc = self.tok(texts, truncation=True, max_length=self.max_length, padding=True,
                        return_offsets_mapping=True, return_tensors="pt")
         offsets = enc.pop("offset_mapping").tolist()

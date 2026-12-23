@@ -32,6 +32,12 @@ os.environ.setdefault("EMBEDDING_BACKEND", "onnx")
 # These need more CPU and memory than the free tier has
 os.environ.setdefault("RERANK", "false")
 os.environ.setdefault("HYBRID_SEARCH", "false")
+# The Urdu attack classifier needs about 400 MB more. Chat messages in Urdu are still checked by the rules and,
+# once translated, by the English model.
+os.environ.setdefault("MEDSHIELD_MULTILINGUAL_PATH", "off")
+# Fingerprints of the passages in the dataset. Replace this file whenever the dataset is uploaded again,
+# otherwise the firewall treats the new passages as tampered with.
+os.environ.setdefault("MEDSHIELD_KB_MANIFEST_PATH", str(ROOT / "deploy" / "streamlit_cloud" / "kb_manifest.json"))
 os.environ["BACKEND_URL"] = BACKEND_URL
 
 

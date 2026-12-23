@@ -208,7 +208,7 @@ def test_report_hides_private_details_before_the_llm(tmp_path, monkeypatch):
         reply = client.post("/report", json=body)
         assert reply.status_code == 200, reply.text
         assert reply.json()["explanation"]["items"][0]["status"] == "low" and reply.json()["masked_details"] >= 2
-        assert "42101" not in prompts[0] and "1234567" not in prompts[0] and "Hemoglobin 9.1" in prompts[0]
+        assert "42101" not in str(prompts[0]) and "1234567" not in str(prompts[0]) and "Hemoglobin 9.1" in str(prompts[0])
         # A photo needs consent, and other files are refused
         photo = {**body, "mime_type": "image/png"}
         assert client.post("/report", json=photo).status_code == 400

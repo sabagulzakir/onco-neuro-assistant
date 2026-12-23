@@ -126,7 +126,7 @@ def explain_report(
                 return ReportResponse(language=language, blocked_message=shield.blocked_message(language))
             text, counts = shield.sanitize_output(text)
             masked = sum(counts.values())
-        prompt: Any = f"Report:\n{text}\n\n{rule}"
+        prompt: Any = [{"text": f"Report:\n{text}\n\n{rule}"}]  # a list, so it goes to Gemini, not Groq
     elif mime_type in IMAGE_TYPES:
         if not image_consent:
             raise ReportError("Please confirm that the photo may be sent to Google's AI service.")

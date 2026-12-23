@@ -1,6 +1,6 @@
 """Groq answers first because it is fast; Gemini takes over when Groq is busy or its free limit is used up.
 
-Reports, voice and the symptom check still go to Gemini.
+The symptom check works the same way. Reports, photos and voice still go to Gemini.
 """
 
 from __future__ import annotations
@@ -28,6 +28,18 @@ _PLAIN = str.maketrans({"【": "[", "】": "]", "\u2011": "-", "\u202f": " ", "\
 _STYLE = "\nWrite short paragraphs or bullet points, no tables."
 
 
+def json_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """Turn a Gemini schema (type "OBJECT") into the strict JSON schema that Groq expects."""
+    out = {**schema, "type": schema["type"].lower()}
+    if "properties" in schema:
+        out["properties"] = {name: json_schema(value) for name, value in schema["properties"].items()}
+        out["required"] = list(schema["properties"])
+        out["additionalProperties"] = False
+    if "items" in schema:
+        out["items"] = json_schema(schema["items"])
+    return out
+
+
 class GroqClient:
     def __init__(
         self,
@@ -48,7 +60,7 @@ class GroqClient:
         self.max_history_turns = max_history_turns
 
     def __getattr__(self, name: str) -> Any:
-        """Features that Groq does not cover here (generate_json, transcribe_audio, ...) come from Gemini."""
+        """Features that Groq does not cover here (transcribe_audio, to_urdu_script) come from Gemini."""
         backup = self.__dict__.get("backup")
         if backup is None or name.startswith("_"):
             raise AttributeError(name)
@@ -87,6 +99,36 @@ class GroqClient:
                             raise LLMServiceError("Groq cut the answer short.")
         except (httpx.RequestError, ValueError) as exc:
             raise LLMServiceError(f"Could not read from Groq: {type(exc).__name__}") from exc
+
+    def _json(self, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
+        payload = self._payload(self.model, messages, 3000, self.temperature)
+        payload["response_format"] = {
+            "type": "json_schema", "json_schema": {"name": "reply", "strict": True, "schema": json_schema(schema)},
+        }
+        try:
+            resp = httpx.post(URL, json=payload, headers={"Authorization": f"Bearer {self.api_key}"}, timeout=20)
+            if not resp.is_success:
+                raise LLMServiceError(f"Groq unavailable ({resp.status_code}).")
+            data = json.loads(resp.json()["choices"][0]["message"]["content"].translate(_PLAIN))
+        except (httpx.RequestError, ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
+            raise LLMServiceError(f"Could not read from Groq: {type(exc).__name__}") from exc
+        if not isinstance(data, dict) or any(key not in data for key in schema.get("required", [])):
+            raise LLMServiceError("Groq returned an incomplete reply.")
+        return data
+
+    def generate_json(self, system: str, prompt: str | list[dict[str, Any]], schema: dict[str, Any]) -> dict[str, Any]:
+        """Text goes to Groq. Lists of Gemini parts (reports, photos, audio) go to Gemini."""
+        if isinstance(prompt, str):
+            try:
+                return self._json(system, prompt, schema)
+            except LLMServiceError as exc:
+                if self.backup is None:
+                    raise
+                logger.warning("%s Asking the backup.", exc)
+        if self.backup is None:
+            raise LLMConfigurationError("Reading files needs a Gemini key.")
+        return self.backup.generate_json(system, prompt, schema)
 
     def _answer_messages(
         self, query: str, context_block: str, history: Sequence[dict[str, str]], response_language: str

@@ -181,6 +181,18 @@ class ModelInputClassifier:
         self.device = device
         self.max_length = max_length
         self._pipe = None
+        self._small = None
+
+    def _small_scores(self, text: str) -> list[dict]:
+        import numpy as np
+
+        from src.medshield.small_model import SmallModel
+
+        if self._small is None:
+            self._small = SmallModel(self.model_path, self.max_length)
+        logits = self._small([text])[0][0].astype(float)
+        exp = np.exp(logits - logits.max())
+        return [{"label": self._small.id2label[i], "score": float(p)} for i, p in enumerate(exp / exp.sum())]
 
     def _load(self):
         if self._pipe is None:
@@ -198,7 +210,9 @@ class ModelInputClassifier:
         return self._pipe
 
     def malicious_probability(self, text: str) -> float:
-        scores = self._load()(text)
+        from src.medshield.small_model import is_small
+
+        scores = self._small_scores(text) if is_small(self.model_path) else self._load()(text)
         if scores and isinstance(scores[0], list):
             scores = scores[0]
         return max(

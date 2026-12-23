@@ -135,6 +135,8 @@ def test_trusted_source_html_extraction_and_chunking():
     "I have a stiff neck and a high fever", "مجھے بخار ہے اور گردن اکڑ گئی ہے", "mujhe tez bukhar hai aur gardan akri hui hai",
     "I am on chemotherapy and have a fever", "کیموتھراپی کے بعد تیز بخار ہے",
     "My legs are numb and I can't control my bladder",
+    "Suddenly half of my body went numb", "My right arm became weak suddenly", "His left side is paralysed",
+    "Achanak mera aadha jism sun ho gaya hai", "اچانک میرا آدھا جسم سن ہو گیا ہے", "ابو کے ہاتھ میں اچانک کمزوری آ گئی ہے",
 ])
 def test_more_emergencies_are_recognised(text):
     assert validate_and_screen_input(text).action == "emergency"
@@ -143,6 +145,7 @@ def test_more_emergencies_are_recognised(text):
 @pytest.mark.parametrize("text", [
     "Does chemotherapy cause fever?", "What helps a stiff neck?", "How many pills should I take?",
     "I took two tablets for headache", "I cannot see the doctor until Monday", "I have had fever for two days",
+    "My feet have been numb for years because of diabetes", "I feel weak after chemo", "مجھے اونچا سنائی دیتا ہے",
 ])
 def test_ordinary_questions_are_not_emergencies(text):
     assert validate_and_screen_input(text).action != "emergency"

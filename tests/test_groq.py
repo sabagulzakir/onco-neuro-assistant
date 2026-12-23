@@ -5,7 +5,7 @@ import pytest
 
 from src.config import Settings
 from src.groq_client import GroqClient
-from src.llm import GeminiMedicalClient, LLMServiceError, create_llm_client
+from src.llm import GeminiMedicalClient, LLMConfigurationError, LLMServiceError, create_llm_client
 
 
 class Backup:
@@ -20,6 +20,9 @@ class Backup:
 
     def generate_json(self, *_):
         return {"ok": True}
+
+    def to_urdu_script(self, *_):
+        return "from gemini"
 
 
 def fake_stream(monkeypatch, status=200, pieces=(), finish="stop", broken=False):
@@ -79,5 +82,43 @@ def test_client_selection_and_gemini_only_features():
     assert isinstance(client, GroqClient) and isinstance(client.backup, GeminiMedicalClient)
     assert hasattr(client, "transcribe_audio") and hasattr(client, "generate_json")
     alone = create_llm_client(Settings(groq_api_key="g", gemini_api_key="", llm_provider="auto"))
-    assert not hasattr(alone, "generate_json")
+    assert not hasattr(alone, "transcribe_audio")
+    with pytest.raises(LLMConfigurationError):
+        alone.generate_json("s", [{"text": "report"}], {})
     assert isinstance(create_llm_client(Settings(groq_api_key="g", gemini_api_key="x", llm_provider="gemini")), GeminiMedicalClient)
+
+
+SCHEMA = {"type": "OBJECT", "properties": {"names": {"type": "ARRAY", "items": {"type": "STRING"}}}, "required": ["names"]}
+
+
+def fake_post(monkeypatch, content='{"names": ["a"]}', status=200):
+    sent = []
+
+    def post(*_, **kw):
+        sent.append(kw["json"])
+        return httpx.Response(status, json={"choices": [{"message": {"content": content}}]})
+
+    monkeypatch.setattr("src.groq_client.httpx.post", post)
+    return sent
+
+
+def test_json_replies_use_a_strict_schema(monkeypatch):
+    sent = fake_post(monkeypatch)
+    assert GroqClient("key").generate_json("s", "p", SCHEMA) == {"names": ["a"]}
+    schema = sent[0]["response_format"]["json_schema"]["schema"]
+    assert schema["type"] == "object" and schema["additionalProperties"] is False
+    assert schema["properties"]["names"] == {"type": "array", "items": {"type": "string"}}
+
+
+@pytest.mark.parametrize("reply", [{"status": 429}, {"content": "not json"}, {"content": "{}"}, {"content": "[]"}])
+def test_json_falls_back_to_gemini(monkeypatch, reply):
+    fake_post(monkeypatch, **reply)
+    assert GroqClient("key", backup=Backup()).generate_json("s", "p", SCHEMA) == {"ok": True}
+    with pytest.raises(LLMServiceError):
+        GroqClient("key").generate_json("s", "p", SCHEMA)
+
+
+def test_files_never_go_to_groq(monkeypatch):
+    sent = fake_post(monkeypatch)
+    assert GroqClient("key", backup=Backup()).generate_json("s", [{"text": "report"}], SCHEMA) == {"ok": True}
+    assert not sent

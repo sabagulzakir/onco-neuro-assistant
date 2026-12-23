@@ -18,6 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
+from src.chats import ChatStore, SaveChatRequest
 from src.config import Settings, get_settings
 from src.dataset import process_medquad_directory, save_records_jsonl
 from src.embeddings import EmbeddingProvider, create_embedder
@@ -321,6 +322,7 @@ def create_app(
         active_firewall = firewall or create_firewall(cfg, vector_store=active_store, embedder=active_embedder)
 
         app_instance.state.users = UserStore(cfg.users_db_path)
+        app_instance.state.chats = ChatStore(cfg.users_db_path.with_name("chats.db"))
         app_instance.state.limiter = RateLimiter(cfg.rate_limit_per_minute, cfg.rate_limit_per_day)
         app_instance.state.login_limiter = RateLimiter(per_minute=5, per_day=50)
         app_instance.state.settings = cfg
@@ -410,6 +412,13 @@ def create_app(
         check_limit(caller)
         return caller
 
+    def member(caller: str = Depends(signed_in)) -> str:
+        """Name of a logged-in person, for pages that need an account."""
+        kind, _, name = caller.partition(":")
+        if kind != "user":
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Please log in first.")
+        return name
+
     def admin(request: Request) -> None:
         if not is_admin(request.headers.get("x-admin-token", ""), cfg.medshield_admin_token):
             raise HTTPException(
@@ -444,6 +453,38 @@ def create_app(
     def logout(request: Request) -> dict:
         application.state.users.logout(request.headers.get("authorization", "").partition(" ")[2].strip())
         return {"ok": True}
+
+    # ---- Earlier chats, only for people who are logged in ----
+    def found(result):
+        if not result:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="This chat does not exist.")
+        return result
+
+    @application.get("/chats", tags=["Saved chats"])
+    def list_chats(name: str = Depends(member)) -> list[dict]:
+        return application.state.chats.list(name)
+
+    @application.post("/chats", tags=["Saved chats"])
+    def save_chat(payload: SaveChatRequest, name: str = Depends(member)) -> dict:
+        shield: Optional[MedShield] = application.state.firewall
+        guard = shield.phi_guard if shield else PHIGuard()
+        messages = [m.model_dump() for m in payload.messages]
+        for message in messages:
+            if message["role"] == "user":  # answers were already checked when they were written
+                message["content"] = guard.mask(message["content"])[0]
+        return {"id": found(application.state.chats.save(name, messages, payload.id))}
+
+    @application.get("/chats/{chat_id}", tags=["Saved chats"])
+    def open_chat(chat_id: str, name: str = Depends(member)) -> list[dict]:
+        return found(application.state.chats.get(name, chat_id))
+
+    @application.delete("/chats/{chat_id}", tags=["Saved chats"])
+    def delete_chat(chat_id: str, name: str = Depends(member)) -> dict:
+        return {"deleted": found(application.state.chats.delete(name, chat_id))}
+
+    @application.delete("/chats", tags=["Saved chats"])
+    def delete_all_chats(name: str = Depends(member)) -> dict:
+        return {"deleted": application.state.chats.delete(name)}
 
     def prepare_chat(payload: ChatRequest) -> ChatResponse | PreparedChat:
         """Everything before the LLM call. Returns a finished reply when no LLM call is needed."""

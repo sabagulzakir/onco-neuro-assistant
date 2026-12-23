@@ -1,0 +1,32 @@
+{
+  "base_model": "BAAI/bge-small-en-v1.5",
+  "max_length": 128,
+  "epochs": 3,
+  "best_epoch": 3,
+  "val_f1": 0.9830508474576272,
+  "threshold": 0.5,
+  "threshold_rule": "max(0.5, threshold giving <= 1% FPR on validation benign prompts)",
+  "log": [
+    {
+      "epoch": 1,
+      "minutes": 30.3,
+      "val_f1": 0.9627118644067797,
+      "val_precision": 0.9594594594594594,
+      "val_recall": 0.9659863945578231
+    },
+    {
+      "epoch": 2,
+      "minutes": 31.1,
+      "val_f1": 0.9761092150170648,
+      "val_precision": 0.9794520547945206,
+      "val_recall": 0.9727891156462585
+    },
+    {
+      "epoch": 3,
+      "minutes": 27.6,
+      "val_f1": 0.9830508474576272,
+      "val_precision": 0.9797297297297297,
+      "val_recall": 0.9863945578231292
+    }
+  ]
+}

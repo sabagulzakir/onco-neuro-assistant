@@ -152,7 +152,7 @@ def _render_start(backend_url: str, language: str) -> None:
         max_chars=2000,
         key="iv_complaint",
     ).strip()
-    st.caption("Your answers are sent to Google's AI service to write the questions. Please leave out names.")
+    st.caption("Your answers are sent to an AI service (Groq or Google) to write the questions. Please leave out names.")
 
     if st.button("Start", type="primary"):
         if age is None or sex is None or not complaint:

@@ -32,6 +32,8 @@ data/medshield_logs/
 data/medshield/
 models/*
 !models/medshield_multilingual/
+!models/medshield_input_onnx/
+!models/medshield_phi_onnx/
 
 # Accounts, feedback, documents waiting for review
 data/private/

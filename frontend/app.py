@@ -16,7 +16,7 @@ ROOT = str(Path(__file__).resolve().parent.parent)
 if ROOT not in sys.path:  # `streamlit run` only adds this file's own folder
     sys.path.insert(0, ROOT)
 
-from frontend import brain_map, interview, medshield_dashboard, report  # noqa: E402
+from frontend import brain_map, history, interview, medshield_dashboard, nearby, reminder, report  # noqa: E402
 from frontend.account import auth_headers, render_account  # noqa: E402
 from frontend.voice import listen_button, voice_input  # noqa: E402
 
@@ -281,10 +281,9 @@ def render_chat_page(selected_language: str) -> None:
 
         st.write("")
         if st.button("Start a new chat", use_container_width=True):
-            st.session_state.messages = []
-            st.session_state.pending_prompt = None
-            st.session_state.chat_id += 1
+            history.new_chat()
             st.rerun()
+        history.render_history(BACKEND_URL)
 
     st.markdown(
         """
@@ -384,6 +383,7 @@ def render_chat_page(selected_language: str) -> None:
                 # Save before the audio step so the answer is never lost
                 st.session_state.messages.append(assistant_msg)
                 show_assistant(assistant_msg, len(st.session_state.messages) - 1, autoplay=bool(spoken))
+                history.save_chat(BACKEND_URL)
 
     st.markdown(
         '<div class="disclaimer-box"><strong>Please note:</strong> '
@@ -412,6 +412,12 @@ def main() -> None:
     def my_report() -> None:
         report.render(BACKEND_URL)
 
+    def medicine_reminder() -> None:
+        reminder.render()
+
+    def find_care() -> None:
+        nearby.render()
+
     def brain() -> None:
         brain_map.render(language, chat_page)
 
@@ -424,6 +430,8 @@ def main() -> None:
             chat_page,
             st.Page(symptom_check, title="Symptom check", icon=":material/stethoscope:", url_path="symptom-check"),
             st.Page(my_report, title="Understand my report", icon=":material/lab_research:", url_path="report"),
+            st.Page(medicine_reminder, title="Medicine reminder", icon=":material/alarm:", url_path="reminder"),
+            st.Page(find_care, title="Find care nearby", icon=":material/location_on:", url_path="nearby"),
             st.Page(brain, title="Explore the brain", icon=":material/neurology:", url_path="brain"),
             st.Page(firewall, title="MedShield firewall", icon=":material/shield:", url_path="medshield"),
         ]

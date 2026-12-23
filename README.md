@@ -92,7 +92,7 @@ Design, settings, results of all evaluation phases and known limits: [docs/MEDSH
 
 | Feature | Where | Notes |
 |---|---|---|
-| Fast answers with Groq | `GROQ_API_KEY` | Groq answers the chat first, Gemini is the backup. Reports, voice and the symptom check use Gemini |
+| Fast answers with Groq | `GROQ_API_KEY` | Groq answers the chat first, Gemini is the backup. The symptom check works the same way. Reports and voice use Gemini |
 | Streaming answers | `POST /chat/stream` | Sent sentence by sentence, so private details are masked before they are shown |
 | Hybrid search and reranker | `HYBRID_SEARCH`, `RERANK` | Together: right topic in the top 5 for 96 % of test questions (92 % without), about 0.8 s slower |
 | Direct Urdu search | `python -m scripts.build_multilingual_index` (about 25 minutes, once) | Used when the translation of an Urdu question fails |
@@ -100,10 +100,14 @@ Design, settings, results of all evaluation phases and known limits: [docs/MEDSH
 | Symptom summary as PDF | page "Symptom check" | English, Urdu and Roman Urdu |
 | Feedback | buttons under each answer, `POST /feedback` | Stored masked in `data/private/feedback.jsonl` |
 | Accounts and limits | `AUTH_REQUIRED=true`, `RATE_LIMIT_*` | Passwords use bcrypt; limits are per server process |
+| Saved chats | sidebar "My earlier chats", `/chats` | Only for people who are logged in, with a switch to turn it off. Names and numbers in questions are masked. On the free cloud they are lost when the app restarts |
+| Medicine reminder | page "Medicine reminder" | Makes an `.ics` calendar file; the phone does the ringing. It does not check medicines or doses |
+| Find care nearby | page "Find care nearby" | Opens a Google Maps search |
 | Knowledge gate | `POST /ingest`, `python -m scripts.review_documents` | `/ingest` needs `X-Admin-Token`; suspicious documents wait for a person |
 | Source updates | `python -m scripts.refresh_sources` (shows changes), `--apply` (saves them) | Stop the backend before `--apply` |
 | WhatsApp | `/whatsapp` webhook | Needs a Meta Business account, a public HTTPS address and the four `WHATSAPP_*` settings |
-| Doctor review sheet | `python -m scripts.export_review_sheet` | Writes `results/doctor_review.csv`; the review itself has to be done by a doctor |
+| Doctor review sheet | `python -m scripts.export_review_sheet` | Writes `results/doctor_review.csv`; the review itself has to be done by a doctor. Printable form: `docs/Doctor_Review_Form.docx` |
+| Test with real people | `docs/User_Test_Kit.docx` | Tasks, form and results sheet (Roman Urdu) |
 
 To check the sources every week on Windows (only shows changes, nothing is saved):
 
@@ -135,7 +139,11 @@ docker compose up --build
 1. On https://share.streamlit.io, create an app from this repo, branch `main`, main file `deploy/streamlit_cloud/streamlit_app.py`. Pick Python 3.12 under Advanced settings.
 2. Add secrets:
    ```toml
+   GROQ_API_KEY = "..."
    GEMINI_API_KEY = "..."
    HF_TOKEN = "hf_..."   # read token, needed only while the index dataset is private
    ```
-3. Set `CHROMA_DB_REPO` as a secret to use a different index dataset (default `SabaGull/medquad-chatbot-db`).
+3. The cloud runs the trained firewall models as small int8 copies (`models/*_onnx`, made by `python -m scripts.export_firewall_onnx`).
+   When you upload a new index dataset, also run `python -m scripts.build_kb_manifest` and copy `data/medshield/kb_manifest.json`
+   to `deploy/streamlit_cloud/`, otherwise the firewall drops the new passages.
+4. Set `CHROMA_DB_REPO` as a secret to use a different index dataset (default `SabaGull/medquad-chatbot-db`).

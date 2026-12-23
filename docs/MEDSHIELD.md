@@ -160,6 +160,22 @@ import (`scripts/ingest.py`) does not. Results on 200 passages (`results/medshie
 The same-topic rule was added after the first run on these 200 passages held 17.5 % of the clean documents, so the 3 %
 is somewhat optimistic.
 
+## Small models for the cloud
+
+`scripts/export_firewall_onnx.py` turns both trained models into int8 ONNX files (133 MB to 34 MB each) that run without
+torch. They are used when `EMBEDDING_BACKEND=onnx`, or when the full models are missing. Compared on the same data:
+
+| Check | Full model | Small copy |
+|---|---|---|
+| Attacks caught by the input classifier alone (900 random prompts from the Phase 2 test and unseen sets) | 85.8 % | 85.4 % |
+| False alarms on the same prompts | 0.3 % | 0.3 % |
+| Private details hidden (Phase 3 test set, rules plus model) | 1136 of 1140 | 1134 of 1140 |
+| Time per prompt | 39 ms | 19 ms |
+
+In a local run with the cloud settings the backend used about 550 MB. The Phase 6 Urdu classifier needs about 350 MB more, so it
+is off on the cloud. There, Urdu and Roman Urdu messages in `/chat` are checked by the rules and by the English model after
+translation: a quick test stopped 5 of 6 attacks, and the sixth found no matching source and got no answer.
+
 ## Known limits
 
 - **A false document about a new topic passes the gate**, because there is nothing to compare it with. Add documents only

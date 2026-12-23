@@ -12,6 +12,7 @@ from typing import Optional, Sequence
 
 from src.medshield.input_guard import BLOCKED_MESSAGES, InputGuard, InputVerdict, ModelInputClassifier, MultilingualClassifier
 from src.medshield.phi_guard import PHIGuard
+from src.medshield.small_model import pick_folder
 from src.medshield.rag_guard import PassageVerdict, RAGGuard, load_manifest
 from src.rag import RetrievedSource
 
@@ -159,10 +160,6 @@ def summarize_audit(path: Optional[Path], max_lines: int = 20000, recent: int = 
     return summary
 
 
-def _model_ready(path: str) -> bool:
-    return (Path(path) / "config.json").exists()
-
-
 def create_firewall(cfg, vector_store=None, embedder=None) -> Optional[MedShield]:
     """Build MedShield from Settings; returns None when it is switched off.
 
@@ -171,14 +168,18 @@ def create_firewall(cfg, vector_store=None, embedder=None) -> Optional[MedShield
     if not cfg.medshield_enabled:
         return None
 
+    # The small ONNX copies are used where torch is missing
+    small = cfg.embedding_backend.strip().lower() == "onnx"
+    input_folder = pick_folder(cfg.medshield_input_model_path, small)
+    phi_folder = pick_folder(cfg.medshield_phi_model_path, small)
     backend = cfg.medshield_input_backend
     if backend == "auto":
-        backend = "hybrid" if _model_ready(cfg.medshield_input_model_path) else "rules"
+        backend = "hybrid" if input_folder else "rules"
     model = None
     threshold = cfg.medshield_input_threshold
     if backend in {"model", "hybrid"}:
-        model = ModelInputClassifier(cfg.medshield_input_model_path, device=cfg.embedding_device)
-        info_path = Path(cfg.medshield_input_model_path) / "medshield.json"
+        model = ModelInputClassifier(input_folder or cfg.medshield_input_model_path, device=cfg.embedding_device)
+        info_path = Path(input_folder or cfg.medshield_input_model_path) / "medshield.json"
         if threshold is None and info_path.exists():
             threshold = float(json.loads(info_path.read_text(encoding="utf-8"))["threshold"])
     multilingual = None
@@ -191,11 +192,11 @@ def create_firewall(cfg, vector_store=None, embedder=None) -> Optional[MedShield
     ner = None
     phi_backend = cfg.medshield_phi_backend
     if phi_backend == "auto":
-        phi_backend = "hybrid" if _model_ready(cfg.medshield_phi_model_path) else "rules"
+        phi_backend = "hybrid" if phi_folder else "rules"
     if phi_backend == "hybrid":
         from src.medshield.phi_ner import PHITagger
 
-        ner = PHITagger(cfg.medshield_phi_model_path)
+        ner = PHITagger(phi_folder or cfg.medshield_phi_model_path)
 
     contradiction = None
     if cfg.medshield_rag_nli:

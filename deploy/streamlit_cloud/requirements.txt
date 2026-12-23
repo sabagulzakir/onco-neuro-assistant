@@ -1,23 +1,25 @@
 # Lightweight requirements for Streamlit Community Cloud (no torch).
 # Embeddings run through ONNX Runtime (EMBEDDING_BACKEND=onnx).
-python-dotenv>=1.0.1
-pydantic>=2.7.0
-pydantic-settings>=2.2.1
-lxml>=5.2.0
-beautifulsoup4>=4.12.3
+# Exact versions: these are the ones the tests ran with. A newer tokenizers (1.0.0) stopped the app from starting.
+# To update, install the new versions locally, run the tests, then change the numbers here.
+python-dotenv==1.2.4
+pydantic==2.14.4
+pydantic-settings==2.16.3
+lxml==6.2.0
+beautifulsoup4==4.15.0
 chromadb==1.5.9
-numpy>=1.26.4
-onnxruntime>=1.17.0
-tokenizers>=0.19.0
-huggingface_hub>=0.23.0
-fastapi>=0.111.0
-uvicorn[standard]>=0.30.0
-anthropic>=0.34.0
-httpx>=0.27.0
-edge-tts>=7.0.0
-pypdf>=5.0.0
-fpdf2>=2.8.0
-uharfbuzz>=0.40.0
-bcrypt>=4.1.0
-streamlit>=1.67.0
-requests>=2.32.0
+numpy==2.5.5
+onnxruntime==1.32.0
+tokenizers==0.23.3
+huggingface_hub==2.5.0
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+anthropic==2.14.0
+httpx==0.29.0
+edge-tts==7.4.2
+pypdf==7.4.2
+fpdf2==2.9.0
+uharfbuzz==0.57.0
+bcrypt==5.0.0
+streamlit==1.67.0
+requests==2.34.2

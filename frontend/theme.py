@@ -57,10 +57,14 @@ h3 { font-size: 1.1rem !important; }
 /* On a phone the picture would push the title off the first screen */
 @media (min-width: 641px) { .st-key-new_chat_top { display: none; } }
 @media (max-width: 640px) { .st-key-brain_picture { display: none; } h1 { font-size: 1.7rem !important; } [data-testid=stMainBlockContainer] { padding-top: 3.5rem; } }
-[data-testid=stBottomBlockContainer] { padding-bottom: 1rem; }
+/* Streamlit Cloud puts its badge in the bottom corner: the Send button has to stay above it */
+[data-testid=stBottomBlockContainer] { padding-bottom: 3.2rem; }
 /* A page with a chat field opens at its end, so the home page has to fit on a small screen */
 @media (max-height: 700px) { .st-key-rows_samples > :nth-child(n+4) { display: none; } }
-@media (max-height: 700px) and (max-width: 640px) { .st-key-rows_samples > :nth-child(n+3) { display: none; } }
+@media (max-height: 700px) and (max-width: 640px) {
+    .st-key-rows_samples > :nth-child(n+3) { display: none; }
+    [data-testid=stMainBlockContainer] { padding-top: 3rem; padding-bottom: 0; }
+}
 </style>
 """
 

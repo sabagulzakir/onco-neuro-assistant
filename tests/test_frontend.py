@@ -174,3 +174,43 @@ def test_chat_shows_the_stream_result_and_server_messages(monkeypatch):
     with pytest.raises(ChatError) as error:
         list(stream_chat_request("http://test", {}))
     assert error.value.for_reader() == "Please wait"
+
+
+def test_a_recording_is_checked_before_it_is_sent_and_stays_in_its_own_chat(monkeypatch):
+    from types import SimpleNamespace
+
+    from streamlit.testing.v1 import AppTest
+
+    def app():
+        import streamlit as st
+
+        from frontend.app import init_session_state
+        from frontend.voice import chat_box
+
+        init_session_state()
+        text, spoken = chat_box("http://test", "auto", key="v")
+        if text:
+            st.success(f"{text} {spoken}")
+
+    given = SimpleNamespace(text="", audio=SimpleNamespace(getvalue=lambda: b"RIFF"))
+    heard = MagicMock(return_value=MagicMock(json=lambda: {"text": "What is epilepsi"}))
+    monkeypatch.setattr("frontend.voice.post", heard)
+    at = AppTest.from_function(app, default_timeout=30)
+    with patch("streamlit.chat_input", return_value=given):
+        at.run()
+    with patch("streamlit.chat_input", return_value=None):
+        assert not at.success and at.text_area[0].value == "What is epilepsi"
+        at.text_area[0].input("What is epilepsy").run()
+        at.button(key="v_send_0").click().run()
+        assert at.success[0].value == "What is epilepsy True"
+        assert not at.text_area  # the box goes away as soon as the question is sent
+        assert not at.run().text_area and heard.call_count == 1
+    for change in ({"chat_id": 5}, {"pending_prompt": "Another question"}):
+        with patch("streamlit.chat_input", return_value=given):
+            assert at.run().text_area
+        with patch("streamlit.chat_input", return_value=None):
+            for name, value in change.items():
+                at.session_state[name] = value
+            assert not at.run().text_area  # another chat, another person or another question
+            at.session_state["pending_prompt"] = None
+    assert not at.exception

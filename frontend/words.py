@@ -17,9 +17,7 @@ WORDS: dict[str, tuple[str, str]] = {
     "Find care nearby": ("قریبی علاج", "Qareebi ilaaj"),
     "Explore the brain": ("دماغ کو جانیں", "Dimagh ko janein"),
     "Safety log": ("حفاظتی ریکارڈ", "Hifazati record"),
-    "Get help": ("مدد لیں", "Madad lein"),
-    "Keep track": ("ریکارڈ رکھیں", "Record rakhein"),
-    "Learn": ("جانیں", "Janein"),
+    "More": ("مزید", "Mazeed"),
     "Larger text": ("بڑا متن", "Bara text"),
     "The assistant is starting up. Please wait a minute and refresh the page.": (
         "سروس شروع ہو رہی ہے۔ ایک منٹ بعد صفحہ دوبارہ کھولیں۔", "Service shuru ho rahi hai. Ek minute baad page dobara kholein."),
@@ -92,6 +90,9 @@ WORDS: dict[str, tuple[str, str]] = {
     "This is what we heard. Correct it if needed.": ("ہم نے یہ سنا۔ غلطی ہو تو درست کریں۔", "Hum ne yeh suna. Ghalti ho to theek karein."),
     "Send": ("بھیجیں", "Bhejein"),
     "Use this": ("یہ استعمال کریں", "Yeh istemal karein"),
+    "Cancel": ("رہنے دیں", "Rehne dein"),
+    "The microphone sends your recording to Google to turn it into text.": (
+        "مائیک آپ کی ریکارڈنگ کو تحریر میں بدلنے کے لیے گوگل کو بھیجتا ہے۔", "Mic aap ki recording ko text mein badalne ke liye Google ko bhejta hai."),
     "Listen": ("سنیں", "Sunein"),
     "The text is sent to Microsoft's voice service.": ("متن مائیکروسافٹ کی آواز سروس کو جاتا ہے۔", "Text Microsoft ki awaaz service ko jata hai."),
     "Preparing the audio...": ("آواز تیار ہو رہی ہے...", "Awaaz tayyar ho rahi hai..."),

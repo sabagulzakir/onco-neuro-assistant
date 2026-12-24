@@ -21,7 +21,7 @@ from frontend import (  # noqa: E402
     brain_map, diary, history, interview, medicine, medshield_dashboard, nearby, phone, reminder, report, theme, visit,
 )
 from frontend.account import auth_headers, render_account  # noqa: E402
-from frontend.voice import listen_button, voice_input  # noqa: E402
+from frontend.voice import chat_box, listen_button  # noqa: E402
 from frontend.words import FOLLOW_UPS, INDEX, LANGUAGES, MORE_DETAIL, SAMPLE_QUESTIONS, lang, t  # noqa: E402
 from src.language import wants_detail  # noqa: E402
 from src.pdf_export import build_pdf  # noqa: E402
@@ -204,12 +204,19 @@ def ask(question: str) -> None:
     st.session_state.pending_prompt = question
 
 
-def render_welcome(brain_page=None, shortcuts=()) -> None:
+def about_the_answers() -> None:
+    st.caption(t("Written by AI from the sources shown. General information, not medical advice. "
+                 "See a doctor for diagnosis or treatment.")
+               + " " + t("The microphone sends your recording to Google to turn it into text."))
+
+
+def render_welcome(brain_page=None) -> None:
     left, right = st.columns([13, 8], gap="medium", vertical_alignment="center")
     with left:
         st.title(t("What would you like to know?"))
         st.markdown(f'<p class="lead">{t("Answers come from WHO, NHS, MedlinePlus and NIH pages, with a link to each one. Write or speak in English, Urdu or Roman Urdu.")}</p>',
                     unsafe_allow_html=True)
+        about_the_answers()
         st.markdown(f"**{t('People often ask')}**")
         with st.container(key="rows_samples"):
             for n, question in enumerate(SAMPLE_QUESTIONS[lang()]):
@@ -218,10 +225,6 @@ def render_welcome(brain_page=None, shortcuts=()) -> None:
         st.markdown(brain_map.picture(), unsafe_allow_html=True)
         if brain_page:
             st.page_link(brain_page, label=t("Explore the brain"), icon=":material/arrow_forward:")
-    if shortcuts:
-        with st.container(key="shortcuts"):
-            for column, target in zip(st.columns(len(shortcuts)), shortcuts):
-                column.page_link(target, width="stretch")
 
 
 def render_follow_ups(msg: dict[str, Any], key: str) -> None:
@@ -244,7 +247,7 @@ def render_follow_ups(msg: dict[str, Any], key: str) -> None:
             st.button(question, key=f"{key}_{kind}", type="tertiary", on_click=ask, args=(question,), width="stretch")
 
 
-def render_chat_page(selected_language: str, brain_page=None, shortcuts=()) -> None:
+def render_chat_page(selected_language: str, brain_page=None) -> None:
     """Question and answer page."""
     def show_assistant(msg: dict[str, Any], index: int, autoplay: bool = False) -> None:
         key = f"{st.session_state.chat_id}_{index}"
@@ -259,7 +262,7 @@ def render_chat_page(selected_language: str, brain_page=None, shortcuts=()) -> N
     welcome = st.empty()
     if not st.session_state.messages and not waiting:
         with welcome.container():
-            render_welcome(brain_page, shortcuts)
+            render_welcome(brain_page)
 
     if st.session_state.messages or waiting:
         # On a phone the sidebar is closed, so the button is here too
@@ -277,9 +280,8 @@ def render_chat_page(selected_language: str, brain_page=None, shortcuts=()) -> N
                 st.markdown(msg["content"])
 
     new_messages = st.container()
-    spoken = voice_input(BACKEND_URL, selected_language, key="chat_voice")
-    typed = st.chat_input(t("Type your question here..."), max_chars=2000)
-    prompt = spoken or typed or st.session_state.pending_prompt
+    asked, spoken = chat_box(BACKEND_URL, selected_language, key="chat_voice")
+    prompt = asked or st.session_state.pending_prompt
     st.session_state.pending_prompt = None
 
     if prompt:
@@ -352,8 +354,7 @@ def render_chat_page(selected_language: str, brain_page=None, shortcuts=()) -> N
             st.download_button(t("Save chat as PDF"), lambda: chat_pdf(messages), "chat.pdf", "application/pdf",
                                icon=":material/download:", key="chat_pdf")
             history.link_box(BACKEND_URL)
-    st.caption(t("Written by AI from the sources shown. General information, not medical advice. "
-                 "See a doctor for diagnosis or treatment."))
+            about_the_answers()
 
 
 def main() -> None:
@@ -371,7 +372,7 @@ def main() -> None:
         return st.Page(render, title=t(title), icon=f":material/{icon}:", url_path=path, **kw)
 
     def chat() -> None:
-        render_chat_page(language, brain_page, shortcuts)
+        render_chat_page(language, brain_page)
 
     def symptom_check() -> None:
         interview.render(BACKEND_URL, language, render_sources)
@@ -400,22 +401,16 @@ def main() -> None:
     report_page = page(my_report, "Understand my report", "lab_research", "report")
     medicine_page = page(medicines, "Medicine information", "medication", "medicine")
     visit_page = page(doctor_visit, "Prepare for a doctor visit", "assignment", "doctor-visit")
-    shortcuts = (check_page, report_page, medicine_page, visit_page)
     current = st.navigation(
         {
-            t("Get help"): [
-                chat_page,
-                check_page,
-                report_page,
-                medicine_page,
-                page(nearby.render, "Find care nearby", "location_on", "nearby"),
-            ],
-            t("Keep track"): [
+            "": [chat_page, check_page, report_page, medicine_page, visit_page],
+            t("More"): [
                 page(my_diary, "Health diary", "edit_calendar", "diary"),
-                visit_page,
                 page(reminder.render, "Medicine reminder", "alarm", "reminder"),
+                page(nearby.render, "Find care nearby", "location_on", "nearby"),
+                brain_page,
+                page(safety_log, "Safety log", "shield", "medshield"),
             ],
-            t("Learn"): [brain_page, page(safety_log, "Safety log", "shield", "medshield")],
         },
         position="top",  # the side is for the chats
     )

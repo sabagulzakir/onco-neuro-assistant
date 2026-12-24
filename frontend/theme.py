@@ -44,11 +44,6 @@ h3 { font-size: 1.1rem !important; }
 .st-key-chat_list button:hover { background: #E6ECEC; }
 .st-key-chat_list [class*="st-key-now_"] button { background: #DDE5E6; font-weight: 700; }
 
-/* Doors to the other pages under the sample questions */
-.st-key-shortcuts [data-testid=stPageLink] a { border: 1px solid #D5DCDD; border-radius: 6px; padding: .5rem .8rem; min-height: 3.6rem; }
-.st-key-shortcuts [data-testid=stPageLink] p { white-space: normal; overflow: visible; line-height: 1.25; }
-.st-key-shortcuts [data-testid=stPageLink] a:hover { border-color: #0E5A6B; background: #F3F7F7; }
-
 /* Sample questions and follow-ups: ruled rows */
 [class*="st-key-rows"] { gap: 0; }
 [class*="st-key-rows"] button { width: 100%; justify-content: flex-start; text-align: start; border: 0; border-radius: 0;
@@ -61,7 +56,11 @@ h3 { font-size: 1.1rem !important; }
 .rtl ul, [class*="st-key-urdu"] ul { padding: 0 1.4rem 0 0; }
 /* On a phone the picture would push the title off the first screen */
 @media (min-width: 641px) { .st-key-new_chat_top { display: none; } }
-@media (max-width: 640px) { .st-key-brain_picture, .st-key-shortcuts { display: none; } h1 { font-size: 1.7rem !important; } [data-testid=stMainBlockContainer] { padding-top: 3.5rem; } }
+@media (max-width: 640px) { .st-key-brain_picture { display: none; } h1 { font-size: 1.7rem !important; } [data-testid=stMainBlockContainer] { padding-top: 3.5rem; } }
+[data-testid=stBottomBlockContainer] { padding-bottom: 1rem; }
+/* A page with a chat field opens at its end, so the home page has to fit on a small screen */
+@media (max-height: 700px) { .st-key-rows_samples > :nth-child(n+4) { display: none; } }
+@media (max-height: 700px) and (max-width: 640px) { .st-key-rows_samples > :nth-child(n+3) { display: none; } }
 </style>
 """
 

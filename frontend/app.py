@@ -204,18 +204,10 @@ def ask(question: str) -> None:
     st.session_state.pending_prompt = question
 
 
-def about_the_answers() -> None:
-    st.caption(t("Your AI guide to understanding health. For diagnosis and treatment, your doctor knows best.")
-               + " " + t("If you speak, Google turns your voice into text."))
-
-
 def render_welcome(brain_page=None) -> None:
     left, right = st.columns([13, 8], gap="medium", vertical_alignment="center")
     with left:
         st.title(t("What would you like to know?"))
-        st.markdown(f'<p class="lead">{t("Answers come from WHO, NHS, MedlinePlus and NIH pages, with a link to each one. Write or speak in English, Urdu or Roman Urdu.")}</p>',
-                    unsafe_allow_html=True)
-        about_the_answers()
         st.markdown(f"**{t('People often ask')}**")
         with st.container(key="rows_samples"):
             for n, question in enumerate(SAMPLE_QUESTIONS[lang()]):
@@ -353,7 +345,7 @@ def render_chat_page(selected_language: str, brain_page=None) -> None:
             st.download_button(t("Save chat as PDF"), lambda: chat_pdf(messages), "chat.pdf", "application/pdf",
                                icon=":material/download:", key="chat_pdf")
             history.link_box(BACKEND_URL)
-            about_the_answers()
+            st.caption(t("Your AI guide to understanding health. For diagnosis and treatment, your doctor knows best."))
 
 
 def main() -> None:
@@ -398,18 +390,15 @@ def main() -> None:
     brain_page = page(brain, "Explore the brain", "neurology", "brain")
     check_page = page(symptom_check, "Symptom check", "stethoscope", "symptom-check")
     report_page = page(my_report, "My report", "lab_research", "report")
-    medicine_page = page(medicines, "Medicines", "medication", "medicine")
+    medicine_page = page(medicines, "Medicine information", "medication", "medicine")
     visit_page = page(doctor_visit, "Doctor visit", "assignment", "doctor-visit")
     current = st.navigation(
         {
-            "": [chat_page, check_page, report_page, medicine_page, visit_page],
-            t("More"): [
-                page(my_diary, "Health diary", "edit_calendar", "diary"),
-                page(reminder.render, "Medicine reminder", "alarm", "reminder"),
-                page(nearby.render, "Find care nearby", "location_on", "nearby"),
-                brain_page,
-                page(safety_log, "Safety log", "shield", "medshield"),
-            ],
+            "": [chat_page],
+            t("Health check"): [check_page, report_page, page(my_diary, "Health diary", "edit_calendar", "diary")],
+            t("Medicines"): [medicine_page, page(reminder.render, "Medicine reminder", "alarm", "reminder")],
+            t("Doctor"): [visit_page, page(nearby.render, "Find care nearby", "location_on", "nearby")],
+            t("Learn"): [brain_page, page(safety_log, "Safety log", "shield", "medshield")],
         },
         position="top",  # the side is for the chats
     )

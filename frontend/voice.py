@@ -44,7 +44,12 @@ def chat_box(backend_url: str, language: str, key: str) -> tuple[str | None, boo
     if waiting in state:
         box = st.empty()
         with box.container(border=True):
-            text = _confirm(backend_url, language, state[waiting][1], key, "Send")
+            text = None
+            if state.get("google_voice"):
+                text = _confirm(backend_url, language, state[waiting][1], key, "Send")
+            else:  # asked once, before the first recording leaves this app
+                st.markdown(t("Google turns your voice into text. Please leave out names and phone numbers."))
+                st.button(t("Continue"), key=f"{key}_agree", type="primary", on_click=lambda: state.update(google_voice=True))
             if text:
                 del state[waiting]
                 box.empty()

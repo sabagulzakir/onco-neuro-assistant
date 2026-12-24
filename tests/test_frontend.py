@@ -199,6 +199,8 @@ def test_a_recording_is_checked_before_it_is_sent_and_stays_in_its_own_chat(monk
     with patch("streamlit.chat_input", return_value=given):
         at.run()
     with patch("streamlit.chat_input", return_value=None):
+        assert not heard.called and not at.text_area  # nothing goes to Google before the reader agrees
+        at.button(key="v_agree").click().run()
         assert not at.success and at.text_area[0].value == "What is epilepsi"
         at.text_area[0].input("What is epilepsy").run()
         at.button(key="v_send_0").click().run()

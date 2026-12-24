@@ -65,9 +65,8 @@ h3 { font-size: 1.1rem !important; }
 /* Streamlit Cloud puts its badge in the bottom corner: the Send button has to stay above it */
 [data-testid=stBottomBlockContainer] { padding-bottom: 3.2rem; }
 /* A page with a chat field opens at its end, so the home page has to fit on a small screen */
-@media (max-height: 700px) { .st-key-rows_samples > :nth-child(n+4) { display: none; } }
 @media (max-height: 700px) and (max-width: 640px) {
-    .st-key-rows_samples > :nth-child(n+3) { display: none; }
+    .st-key-rows_samples > :nth-child(n+5) { display: none; }
     [data-testid=stMainBlockContainer] { padding-top: 3rem; padding-bottom: 0; }
 }
 </style>

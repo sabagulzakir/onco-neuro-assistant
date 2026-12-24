@@ -9,8 +9,6 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-from frontend.words import t
-
 ICON = Path(__file__).resolve().parent.parent / "assets" / "icon-192.png"
 
 
@@ -40,9 +38,5 @@ def _script() -> str:
 
 
 def render() -> None:
-    with st.expander(t("Put this on your phone")):
-        st.markdown(t("**Android (Chrome):** open this page, tap ⋮ and then “Add to Home screen”."))
-        st.markdown(t("**iPhone (Safari):** open this page, tap the share button and then “Add to Home Screen”."))
-        st.caption(t("This is a shortcut to the website, so it needs the internet."))
     with st.container(key="home_icon"):
         components.html(_script(), height=0)

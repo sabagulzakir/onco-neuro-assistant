@@ -20,7 +20,9 @@ WORDS: dict[str, tuple[str, str]] = {
     "Medicines": ("دوائیں", "Dawayein"),
     "My report": ("میری رپورٹ", "Meri report"),
     "Doctor visit": ("ڈاکٹر سے ملاقات", "Doctor se mulaqat"),
-    "More": ("مزید", "Mazeed"),
+    "Health check": ("صحت کی جانچ", "Sehat ki jaanch"),
+    "Doctor": ("ڈاکٹر", "Doctor"),
+    "Learn": ("جانیں", "Janein"),
     "Larger text": ("بڑا متن", "Bara text"),
     "The assistant is starting up. Please wait a minute and refresh the page.": (
         "سروس شروع ہو رہی ہے۔ ایک منٹ بعد صفحہ دوبارہ کھولیں۔", "Service shuru ho rahi hai. Ek minute baad page dobara kholein."),
@@ -34,9 +36,6 @@ WORDS: dict[str, tuple[str, str]] = {
     "Continue": ("جاری رکھیں", "Jari rakhein"),
     # Chat
     "What would you like to know?": ("آپ کیا جاننا چاہتے ہیں؟", "Aap kya janna chahte hain?"),
-    "Answers come from WHO, NHS, MedlinePlus and NIH pages, with a link to each one. Write or speak in English, Urdu or Roman Urdu.": (
-        "جوابات WHO، NHS، MedlinePlus اور NIH کے صفحات سے آتے ہیں، ہر ایک کے لنک کے ساتھ۔ انگریزی، اردو یا رومن اردو میں لکھیں یا بولیں۔",
-        "Jawab WHO, NHS, MedlinePlus aur NIH ke pages se aate hain, har ek ke link ke sath. English, Urdu ya Roman Urdu mein likhein ya bolein."),
     "People often ask": ("لوگ اکثر پوچھتے ہیں", "Log aksar poochte hain"),
     "New chat": ("نئی گفتگو", "Nayi chat"),
     "Type your question here...": ("اپنا سوال یہاں لکھیں...", "Apna sawal yahan likhein..."),
@@ -96,8 +95,8 @@ WORDS: dict[str, tuple[str, str]] = {
     "Send": ("بھیجیں", "Bhejein"),
     "Use this": ("یہ استعمال کریں", "Yeh istemal karein"),
     "Cancel": ("رہنے دیں", "Rehne dein"),
-    "If you speak, Google turns your voice into text.": (
-        "اگر آپ بولیں تو گوگل آپ کی آواز کو تحریر میں بدلتا ہے۔", "Agar aap bolein to Google aap ki awaaz ko text mein badalta hai."),
+    "Google turns your voice into text. Please leave out names and phone numbers.": (
+        "گوگل آپ کی آواز کو تحریر میں بدلتا ہے۔ نام اور فون نمبر نہ بولیں۔", "Google aap ki awaaz ko text mein badalta hai. Naam aur phone number na bolein."),
     "Listen": ("سنیں", "Sunein"),
     "The text is sent to Microsoft's voice service.": ("متن مائیکروسافٹ کی آواز سروس کو جاتا ہے۔", "Text Microsoft ki awaaz service ko jata hai."),
     "Preparing the audio...": ("آواز تیار ہو رہی ہے...", "Awaaz tayyar ho rahi hai..."),
@@ -393,13 +392,6 @@ WORDS: dict[str, tuple[str, str]] = {
         "Mehfooz ho gaya. Aap ise “Doctor se mulaqat” wale page par shamil kar sakte hain."),
     "Keep this summary for the doctor visit": ("یہ خلاصہ ڈاکٹر کو دکھانے کے لیے محفوظ کریں", "Yeh khulasa doctor ko dikhane ke liye mehfooz karein"),
     # Phone icon
-    "Put this on your phone": ("اسے اپنے فون پر لگائیں", "Ise apne phone par lagayein"),
-    "**Android (Chrome):** open this page, tap ⋮ and then “Add to Home screen”.": (
-        "**اینڈرائیڈ (کروم):** یہ صفحہ کھولیں، ⋮ دبائیں، پھر “Add to Home screen”۔", "**Android (Chrome):** yeh page kholein, ⋮ dabayein, phir “Add to Home screen”."),
-    "**iPhone (Safari):** open this page, tap the share button and then “Add to Home Screen”.": (
-        "**آئی فون (سفاری):** یہ صفحہ کھولیں، شیئر کا بٹن دبائیں، پھر “Add to Home Screen”۔", "**iPhone (Safari):** yeh page kholein, share ka button dabayein, phir “Add to Home Screen”."),
-    "This is a shortcut to the website, so it needs the internet.": (
-        "یہ ویب سائٹ کا شارٹ کٹ ہے، اس لیے انٹرنیٹ ضروری ہے۔", "Yeh website ka shortcut hai, is liye internet zaroori hai."),
 }
 
 SAMPLE_QUESTIONS = (

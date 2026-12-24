@@ -398,9 +398,9 @@ def main() -> None:
     chat_page = page(chat, "Ask a question", "chat", default=True)
     brain_page = page(brain, "Explore the brain", "neurology", "brain")
     check_page = page(symptom_check, "Symptom check", "stethoscope", "symptom-check")
-    report_page = page(my_report, "Understand my report", "lab_research", "report")
+    report_page = page(my_report, "My report", "lab_research", "report")
     medicine_page = page(medicines, "Medicine information", "medication", "medicine")
-    visit_page = page(doctor_visit, "Prepare for a doctor visit", "assignment", "doctor-visit")
+    visit_page = page(doctor_visit, "Doctor visit", "assignment", "doctor-visit")
     current = st.navigation(
         {
             "": [chat_page, check_page, report_page, medicine_page, visit_page],

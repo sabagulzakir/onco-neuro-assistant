@@ -209,7 +209,7 @@ def _render_summary(step: dict[str, Any], backend_url: str, render_sources: Call
         type="primary",
     )
     if state.get("iv_saved"):
-        st.caption(t("Saved. You can add it on the page “Prepare for a doctor visit”."))
+        st.caption(t("Saved. You can add it on the page “Doctor visit”."))
     elif st.button(t("Keep this summary for the doctor visit")):
         if records.save(backend_url, "symptoms", date.today(), state.iv_data["complaint"], {"summary": summary, "data": state.iv_data}):
             state.iv_saved = True

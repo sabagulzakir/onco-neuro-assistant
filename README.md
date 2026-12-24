@@ -100,7 +100,7 @@ Design, settings, results of all evaluation phases and known limits: [docs/MEDSH
 | Streaming answers | `POST /chat/stream` | Sent sentence by sentence, so private details are masked before they are shown |
 | Hybrid search and reranker | `HYBRID_SEARCH`, `RERANK` | Together: right topic in the top 5 for 96 % of test questions (92 % without), about 0.8 s slower |
 | Direct Urdu search | `python -m scripts.build_multilingual_index` (about 25 minutes, once) | Used when the translation of an Urdu question fails |
-| Report explanation | page "Understand my report", `POST /report` | PDF text is masked on this computer; a photo needs the person's consent |
+| Report explanation | page "My report", `POST /report` | PDF text is masked on this computer; a photo needs the person's consent |
 | Symptom summary as PDF | page "Symptom check" | English, Urdu and Roman Urdu |
 | Feedback | buttons under each answer, `POST /feedback` | Stored masked in `data/private/feedback.jsonl` |
 | Accounts and limits | `AUTH_REQUIRED=true`, `RATE_LIMIT_*` | Passwords use bcrypt; limits are per server process |
@@ -112,8 +112,8 @@ Design, settings, results of all evaluation phases and known limits: [docs/MEDSH
 | Family members | sidebar "Family", `/family` | Up to 8 people in one account, each with their own chats, diary and reports (`X-Member` header) |
 | Remembered answers | `ANSWER_CACHE_DAYS` | The first question of a chat is answered from `answers.db` if it was asked before in the same language. Emergency and firewall checks still run; a thumbs down removes the answer |
 | Medicine information | page "Medicine information", `POST /medicine` | RxNorm finds the ingredient, openFDA gives the label, an AI rewrites it. Lines with numbers are removed, so no dose is shown. A misspelled name is never guessed |
-| Report comparison | page "Understand my report" | Two saved reports side by side. Arithmetic only; results in different units are not compared |
-| Doctor visit | page "Prepare for a doctor visit" | Diary, symptom check, reports, medicines and questions in one PDF |
+| Report comparison | page "My report" | Two saved reports side by side. Arithmetic only; results in different units are not compared |
+| Doctor visit | page "Doctor visit" | Diary, symptom check, reports, medicines and questions in one PDF |
 | Icon on the phone | sidebar "Put this on your phone" | A shortcut to the website, not an installed app |
 | Website in three languages | sidebar "Language" | English, Urdu (right to left) and Roman Urdu; there is also a "Larger text" switch |
 | Next questions | under each answer | Only suggests questions the knowledge base has pages for |

@@ -17,6 +17,8 @@ WORDS: dict[str, tuple[str, str]] = {
     "Find care nearby": ("قریبی علاج", "Qareebi ilaaj"),
     "Explore the brain": ("دماغ کو جانیں", "Dimagh ko janein"),
     "Safety log": ("حفاظتی ریکارڈ", "Hifazati record"),
+    "My report": ("میری رپورٹ", "Meri report"),
+    "Doctor visit": ("ڈاکٹر سے ملاقات", "Doctor se mulaqat"),
     "More": ("مزید", "Mazeed"),
     "Larger text": ("بڑا متن", "Bara text"),
     "The assistant is starting up. Please wait a minute and refresh the page.": (
@@ -377,15 +379,15 @@ WORDS: dict[str, tuple[str, str]] = {
     "Do the symptom check first if you want its summary here.": (
         "یہاں علامات کا خلاصہ چاہیے تو پہلے علامات کی جانچ کریں۔", "Yahan alamaat ka khulasa chahiye to pehle alamaat ki jaanch karein."),
     "Reports (up to two)": ("رپورٹیں (زیادہ سے زیادہ دو)", "Reports (zyada se zyada do)"),
-    "Reports you save on the page “Understand my report” can be added here.": (
-        "“میری رپورٹ سمجھائیں” والے صفحے پر محفوظ کی گئی رپورٹیں یہاں شامل ہو سکتی ہیں۔",
-        "“Meri report samjhayein” wale page par mehfooz ki gayi reports yahan shamil ho sakti hain."),
+    "Reports you save on the page “My report” can be added here.": (
+        "“میری رپورٹ” والے صفحے پر محفوظ کی گئی رپورٹیں یہاں شامل ہو سکتی ہیں۔",
+        "“Meri report” wale page par mehfooz ki gayi reports yahan shamil ho sakti hain."),
     "Download the page for your doctor": ("ڈاکٹر کے لیے صفحہ ڈاؤن لوڈ کریں", "Doctor ke liye page download karein"),
     "The headings are in English for the doctor. What you write here is not saved.": (
         "سرخیاں ڈاکٹر کے لیے انگریزی میں ہیں۔ یہاں لکھی گئی باتیں محفوظ نہیں ہوتیں۔", "Headings doctor ke liye English mein hain. Yahan likhi gayi baatein mehfooz nahi hotin."),
-    "Saved. You can add it on the page “Prepare for a doctor visit”.": (
-        "محفوظ ہو گیا۔ آپ اسے “ڈاکٹر کے پاس جانے کی تیاری” والے صفحے پر شامل کر سکتے ہیں۔",
-        "Mehfooz ho gaya. Aap ise “Doctor ke paas jane ki tayyari” wale page par shamil kar sakte hain."),
+    "Saved. You can add it on the page “Doctor visit”.": (
+        "محفوظ ہو گیا۔ آپ اسے “ڈاکٹر سے ملاقات” والے صفحے پر شامل کر سکتے ہیں۔",
+        "Mehfooz ho gaya. Aap ise “Doctor se mulaqat” wale page par shamil kar sakte hain."),
     "Keep this summary for the doctor visit": ("یہ خلاصہ ڈاکٹر کو دکھانے کے لیے محفوظ کریں", "Yeh khulasa doctor ko dikhane ke liye mehfooz karein"),
     # Phone icon
     "Put this on your phone": ("اسے اپنے فون پر لگائیں", "Ise apne phone par lagayein"),

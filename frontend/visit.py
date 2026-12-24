@@ -120,7 +120,7 @@ def render(backend_url: str) -> None:
         chosen = [ids[i] for i in st.multiselect(t("Reports (up to two)"), list(ids), default=list(ids)[:2], max_selections=2,
                                                  format_func=lambda i: records.label(ids[i]))]
     else:
-        st.caption(t("Reports you save on the page “Understand my report” can be added here."))
+        st.caption(t("Reports you save on the page “My report” can be added here."))
 
     st.download_button(
         t("Download the page for your doctor"),

@@ -205,9 +205,8 @@ def ask(question: str) -> None:
 
 
 def about_the_answers() -> None:
-    st.caption(t("Written by AI from the sources shown. General information, not medical advice. "
-                 "See a doctor for diagnosis or treatment.")
-               + " " + t("The microphone sends your recording to Google to turn it into text."))
+    st.caption(t("Your AI guide to understanding health. For diagnosis and treatment, your doctor knows best.")
+               + " " + t("If you speak, Google turns your voice into text."))
 
 
 def render_welcome(brain_page=None) -> None:
@@ -399,7 +398,7 @@ def main() -> None:
     brain_page = page(brain, "Explore the brain", "neurology", "brain")
     check_page = page(symptom_check, "Symptom check", "stethoscope", "symptom-check")
     report_page = page(my_report, "My report", "lab_research", "report")
-    medicine_page = page(medicines, "Medicine information", "medication", "medicine")
+    medicine_page = page(medicines, "Medicines", "medication", "medicine")
     visit_page = page(doctor_visit, "Doctor visit", "assignment", "doctor-visit")
     current = st.navigation(
         {

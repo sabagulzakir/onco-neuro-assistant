@@ -153,10 +153,36 @@ def _open(backend_url: str, chat_id: str) -> None:
         st.session_state.go_to_chat = True
 
 
-def _delete_open(backend_url: str) -> None:
-    chat_id = st.session_state.get("saved_chat_id")
+def _delete(backend_url: str, chat_id: str) -> None:
+    state = st.session_state
+    state.chat_to_delete = None
     if _visit_chats().pop(chat_id, None) or call("DELETE", f"{backend_url}/chats/{chat_id}"):
-        new_chat()
+        state.get("guest_chats", set()).discard(chat_id)
+        if state.get("saved_chat_id") == chat_id:
+            _forget_link()
+            new_chat()
+    else:
+        state.delete_failed = True
+
+
+def _name(title: str) -> str:
+    """The title for the list. A hidden name ("[NAME]") is not shown as a title."""
+    title = re.sub(r"\s*\[[A-Z_]+\]\s*", " … ", title).strip()
+    return title if re.search(r"\w", title) else t("Chat")
+
+
+def _row(backend_url: str, chat: dict[str, Any], is_open: bool) -> None:
+    """One chat: open it, or delete it after a second click."""
+    state, chat_id = st.session_state, chat["id"]
+    with st.container(key=f"row_{chat_id}", horizontal=True, vertical_alignment="center", gap=None):
+        st.button(_name(chat["title"]), key=f"{'now' if is_open else 'open'}_{chat_id}", width="stretch",
+                  type="secondary" if is_open else "tertiary", on_click=_open, args=(backend_url, chat_id))
+        st.button("", key=f"bin_{chat_id}", type="tertiary", icon=":material/delete:", help=t("Delete this chat"),
+                  on_click=lambda: state.update(chat_to_delete=chat_id))
+    if state.get("chat_to_delete") == chat_id:
+        with st.container(key=f"sure_{chat_id}", horizontal=True, vertical_alignment="center", gap="small"):
+            st.button(t("Delete"), key=f"yes_{chat_id}", type="primary", on_click=_delete, args=(backend_url, chat_id))
+            st.button(t("Cancel"), key=f"no_{chat_id}", on_click=lambda: state.update(chat_to_delete=None))
 
 
 def _delete_all(backend_url: str) -> None:
@@ -192,9 +218,9 @@ def render_history(backend_url: str) -> None:
     if chats:
         with st.container(key="chat_list", height=420 if len(chats) > 10 else "content", border=False):
             for chat in chats:
-                is_open = chat["id"] == state.get("saved_chat_id")
-                st.button(chat["title"], key=f"{'now' if is_open else 'open'}_{chat['id']}", use_container_width=True,
-                          type="secondary" if is_open else "tertiary", on_click=_open, args=(backend_url, chat["id"]))
+                _row(backend_url, chat, chat["id"] == state.get("saved_chat_id"))
+    if state.pop("delete_failed", False):
+        st.warning(t("This chat could not be deleted. Please try again."))
     if _keeps_chats() and state.get("storage") == "temporary":
         st.caption(t("Chats are kept only until the server restarts. Save important ones as PDF."))
     elif not logged_in:
@@ -205,7 +231,5 @@ def render_history(backend_url: str) -> None:
         state.keep_box = state.get("keep_chats", True)
         st.checkbox(t("Save my chats"), key="keep_box", on_change=lambda: state.update(keep_chats=state.keep_box),
                     help=t("Names and phone numbers in your questions are hidden before saving."))
-        if any(chat["id"] == state.get("saved_chat_id") for chat in chats):
-            st.button(t("Delete the open chat"), use_container_width=True, on_click=_delete_open, args=(backend_url,))
         if st.checkbox(t("I want to delete all my chats"), key="sure_delete"):
             st.button(t("Delete all"), use_container_width=True, on_click=_delete_all, args=(backend_url,))

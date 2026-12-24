@@ -111,7 +111,7 @@ Design, settings, results of all evaluation phases and known limits: [docs/MEDSH
 | Recovery code | sidebar "Forgot your password?", `/auth/reset` | Shown once after sign-up and used up by a reset. There is no email, so without the code the account is lost |
 | Family members | sidebar "Family", `/family` | Up to 8 people in one account, each with their own chats, diary and reports (`X-Member` header) |
 | Remembered answers | `ANSWER_CACHE_DAYS` | The first question of a chat is answered from `answers.db` if it was asked before in the same language. Emergency and firewall checks still run; a thumbs down removes the answer |
-| Medicine information | page "Medicine information", `POST /medicine` | RxNorm finds the ingredient, openFDA gives the label, an AI rewrites it. Lines with numbers are removed, so no dose is shown. A misspelled name is never guessed |
+| Medicine information | page "Medicines", `POST /medicine` | RxNorm finds the ingredient, openFDA gives the label, an AI rewrites it. Lines with numbers are removed, so no dose is shown. A misspelled name is never guessed |
 | Report comparison | page "My report" | Two saved reports side by side. Arithmetic only; results in different units are not compared |
 | Doctor visit | page "Doctor visit" | Diary, symptom check, reports, medicines and questions in one PDF |
 | Icon on the phone | sidebar "Put this on your phone" | A shortcut to the website, not an installed app |

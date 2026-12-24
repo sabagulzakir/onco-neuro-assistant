@@ -17,6 +17,7 @@ WORDS: dict[str, tuple[str, str]] = {
     "Find care nearby": ("قریبی علاج", "Qareebi ilaaj"),
     "Explore the brain": ("دماغ کو جانیں", "Dimagh ko janein"),
     "Safety log": ("حفاظتی ریکارڈ", "Hifazati record"),
+    "Medicines": ("دوائیں", "Dawayein"),
     "My report": ("میری رپورٹ", "Meri report"),
     "Doctor visit": ("ڈاکٹر سے ملاقات", "Doctor se mulaqat"),
     "More": ("مزید", "Mazeed"),
@@ -46,9 +47,9 @@ WORDS: dict[str, tuple[str, str]] = {
     "Thank you for telling us.": ("بتانے کا شکریہ۔", "Batane ka shukriya."),
     "Please check these numbers with a doctor, we could not find them in the sources:": (
         "یہ اعداد ہمیں ذرائع میں نہیں ملے، براہِ کرم ڈاکٹر سے تصدیق کریں:", "Yeh numbers hamein sources mein nahi mile, doctor se tasdeeq karein:"),
-    "Written by AI from the sources shown. General information, not medical advice. See a doctor for diagnosis or treatment.": (
-        "یہ جوابات AI دکھائے گئے ذرائع سے لکھتا ہے۔ یہ عام معلومات ہیں، طبی مشورہ نہیں۔ تشخیص یا علاج کے لیے ڈاکٹر سے ملیں۔",
-        "Yeh jawab AI dikhaye gaye sources se likhta hai. Yeh aam maloomat hain, tibbi mashwara nahi. Tashkhees ya ilaaj ke liye doctor se milein."),
+    "Your AI guide to understanding health. For diagnosis and treatment, your doctor knows best.": (
+        "صحت کو سمجھنے میں آپ کا AI رہنما۔ تشخیص اور علاج کے لیے آپ کا ڈاکٹر ہی بہتر جانتا ہے۔",
+        "Sehat ko samajhne mein aap ka AI rehnuma. Tashkhees aur ilaaj ke liye aap ka doctor hi behtar janta hai."),
     "Sorry, something went wrong on our side. Please try again in a moment.": (
         "معذرت، ہماری طرف سے مسئلہ ہوا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔", "Maazrat, hamari taraf se masla hua. Thori dair baad dobara koshish karein."),
     # Saved chats
@@ -75,7 +76,9 @@ WORDS: dict[str, tuple[str, str]] = {
     "Names and phone numbers in your questions are hidden before saving.": (
         "محفوظ کرنے سے پہلے سوالات میں سے نام اور فون نمبر چھپا دیے جاتے ہیں۔", "Save karne se pehle sawalon mein se naam aur phone number chhupa diye jate hain."),
     "Your chats cannot be loaded right now.": ("ابھی گفتگو نہیں کھل سکتی۔", "Abhi chats nahi khul saktin."),
-    "Delete the open chat": ("کھلی گفتگو مٹائیں", "Khuli chat mitayein"),
+    "Delete this chat": ("یہ گفتگو مٹائیں", "Yeh chat mitayein"),
+    "This chat could not be deleted. Please try again.": ("یہ گفتگو نہیں مٹ سکی۔ دوبارہ کوشش کریں۔", "Yeh chat delete na ho saki. Dobara koshish karein."),
+    "Chat": ("گفتگو", "Chat"),
     "I want to delete all my chats": ("جی ہاں، میری تمام گفتگو مٹا دیں", "Ji haan, meri tamam chats mita dein"),
     "Delete all": ("سب مٹائیں", "Sab mitayein"),
     "This chat could not be saved.": ("یہ گفتگو محفوظ نہ ہو سکی۔", "Yeh chat save na ho saki."),
@@ -93,8 +96,8 @@ WORDS: dict[str, tuple[str, str]] = {
     "Send": ("بھیجیں", "Bhejein"),
     "Use this": ("یہ استعمال کریں", "Yeh istemal karein"),
     "Cancel": ("رہنے دیں", "Rehne dein"),
-    "The microphone sends your recording to Google to turn it into text.": (
-        "مائیک آپ کی ریکارڈنگ کو تحریر میں بدلنے کے لیے گوگل کو بھیجتا ہے۔", "Mic aap ki recording ko text mein badalne ke liye Google ko bhejta hai."),
+    "If you speak, Google turns your voice into text.": (
+        "اگر آپ بولیں تو گوگل آپ کی آواز کو تحریر میں بدلتا ہے۔", "Agar aap bolein to Google aap ki awaaz ko text mein badalta hai."),
     "Listen": ("سنیں", "Sunein"),
     "The text is sent to Microsoft's voice service.": ("متن مائیکروسافٹ کی آواز سروس کو جاتا ہے۔", "Text Microsoft ki awaaz service ko jata hai."),
     "Preparing the audio...": ("آواز تیار ہو رہی ہے...", "Awaaz tayyar ho rahi hai..."),

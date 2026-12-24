@@ -38,10 +38,15 @@ h3 { font-size: 1.1rem !important; }
 
 /* New chat and the list of chats */
 .st-key-chat_list { gap: .1rem; }
-.st-key-chat_list button { justify-content: flex-start; text-align: start; border: 0; border-radius: 6px; padding: .3rem .6rem; min-height: 36px; }
-.st-key-chat_list button > div { justify-content: flex-start; overflow: hidden; width: 100%; }
+.st-key-chat_list [class*="st-key-row_"] { flex-wrap: nowrap; }
+.st-key-chat_list [class*="st-key-row_"] > :first-child { min-width: 0; flex: 1 1 0; }
+.st-key-chat_list [class*="st-key-row_"] button { justify-content: flex-start; text-align: start; border: 0; border-radius: 6px; padding: .3rem .6rem; min-height: 36px; }
+.st-key-chat_list [class*="st-key-row_"] button > div { justify-content: flex-start; overflow: hidden; width: 100%; }
 .st-key-chat_list button p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.st-key-chat_list button:hover { background: #E6ECEC; }
+.st-key-chat_list [class*="st-key-row_"] button:hover { background: #E6ECEC; }
+.st-key-chat_list [class*="st-key-bin_"] button { color: #5B6B70; min-width: 36px; }
+.st-key-chat_list [class*="st-key-bin_"] button:hover { color: #A32020; }
+.st-key-chat_list [class*="st-key-sure_"] { padding: .2rem 0 .6rem .6rem; }
 .st-key-chat_list [class*="st-key-now_"] button { background: #DDE5E6; font-weight: 700; }
 
 /* Sample questions and follow-ups: ruled rows */

@@ -214,3 +214,40 @@ def test_a_recording_is_checked_before_it_is_sent_and_stays_in_its_own_chat(monk
             assert not at.run().text_area  # another chat, another person or another question
             at.session_state["pending_prompt"] = None
     assert not at.exception
+
+
+def test_a_chat_is_deleted_from_the_list_after_a_second_click(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    def app():
+        import streamlit as st
+
+        from frontend.app import init_session_state
+        from frontend.history import render_history
+
+        init_session_state()
+        st.session_state.setdefault("saved_chat_id", "a1")
+        render_history("http://test")
+
+    chats, working = [{"id": "a1", "title": "[NAME]"}, {"id": "b2", "title": "Is [NAME] ill?"}], [False]
+
+    def call(method, url, **_):
+        if method == "DELETE":
+            chats[:] = [c for c in chats if not (working[0] and url.endswith(c["id"]))]
+            return {"ok": True} if working[0] else None
+        return list(chats)
+
+    monkeypatch.setattr("frontend.history.call", call)
+    at = AppTest.from_function(app, default_timeout=30).run()
+    assert at.button(key="now_a1").label == "Chat" and at.button(key="open_b2").label == "Is … ill?"
+    at.button(key="bin_a1").click().run()
+    assert len(chats) == 2  # nothing is deleted by one click
+    at.button(key="no_a1").click().run()
+    assert "yes_a1" not in [b.key for b in at.button]
+    at.button(key="bin_a1").click().run()
+    at.button(key="yes_a1").click().run()
+    assert at.warning and at.session_state["saved_chat_id"] == "a1"  # a failed delete is said
+    working[0] = True
+    at.button(key="bin_a1").click().run()
+    at.button(key="yes_a1").click().run()
+    assert [c["id"] for c in chats] == ["b2"] and at.session_state["saved_chat_id"] is None and not at.exception
